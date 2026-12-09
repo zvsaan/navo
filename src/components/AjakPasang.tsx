@@ -53,7 +53,7 @@ export default function AjakPasang() {
   const [siap, setSiap] = useState(false); // beri jeda sebentar supaya tidak langsung menutupi layar
 
   useEffect(() => {
-    const t = setTimeout(() => setSiap(true), 1500);
+    const t = setTimeout(() => setSiap(true), 3200);
     return () => clearTimeout(t);
   }, []);
   useEffect(() => {

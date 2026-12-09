@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FREKUENSI, PERUBAHAN, PERJALANAN_KRL, kelompok, statusJalur, jamSibuk } from "./jadwal";
+import { FREKUENSI, PERUBAHAN, PERJALANAN_KRL, DAFTAR_KELOMPOK, LABEL_KELOMPOK, kelompok, ringkasan, statusJalur, suasana, jamSibuk } from "./jadwal";
 import { SUMBER } from "./sumber";
 import { jaringan } from "./jaringan";
 
@@ -53,4 +53,30 @@ test("status buka/tutup memakai WIB", () => {
   const malam = statusJalur("krl-priok", wib(8, 22));
   assert.equal(malam.label, "Sudah tutup");
   assert.equal(malam.progres, null);
+});
+
+test("suasana & ringkasan status", () => {
+  assert.equal(suasana(wib(8, 7, 30)), "Jam sibuk pagi · sampai 09.00");
+  assert.equal(suasana(wib(8, 12)), "Di luar jam sibuk · sibuk lagi 16.00");
+  assert.equal(suasana(wib(8, 22)), "Di luar jam sibuk");
+  assert.equal(suasana(wib(12, 8)), "Akhir pekan, tanpa jam sibuk");
+  const siang = ringkasan(wib(8, 12));
+  assert.equal(siang.buka, siang.total);
+  const dini = ringkasan(wib(8, 2));
+  assert.equal(dini.buka, 0);
+  assert.match(dini.keterangan, /^Kereta pertama ±0\d\.\d\d$/);
+});
+
+test("filter kelompok mengikuti data", () => {
+  assert.deepEqual(DAFTAR_KELOMPOK, ["krl", "mrt", "lrt", "bandara"]);
+  for (const k of DAFTAR_KELOMPOK) assert.ok(LABEL_KELOMPOK[k]);
+});
+
+test("teks singkat banner muat satu baris", () => {
+  for (const [tgl, jam] of [[8, 2], [8, 7], [8, 12], [8, 17], [8, 22], [12, 10]] as const) {
+    const s = ringkasan(wib(tgl, jam)).singkat;
+    assert.ok(s.judul.length <= 18, `judul terlalu panjang: ${s.judul}`);
+    assert.ok(s.keterangan.length <= 28, `keterangan terlalu panjang: ${s.keterangan}`);
+  }
+  assert.equal(ringkasan(wib(8, 12)).singkat.keterangan, "Jam sibuk mulai 16.00");
 });

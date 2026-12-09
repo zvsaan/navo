@@ -136,7 +136,6 @@ button:active:not(:disabled) { transform: scale(.97); }
   background: var(--kartu); color: var(--teks); box-shadow: var(--bayang-kecil);
 }
 .tombol-ikon--kecil { width: 34px; height: 34px; box-shadow: none; background: var(--latar); color: var(--redup-2); }
-.tombol-ikon--titik::after { content: ""; position: absolute; top: 11px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 2px #fff; display: none; }
 .tombol-bulat-biru {
   flex: none; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center;
   background: var(--biru); color: #fff; box-shadow: var(--bayang-biru);
@@ -164,11 +163,14 @@ button:active:not(:disabled) { transform: scale(.97); }
 .legenda button i { width: 10px; height: 10px; border-radius: 50%; }
 .legenda button.aktif { background: var(--biru); color: #fff; }
 
+/* notifikasi: selebar layar di HP (maks 520px), di atas */
 .toast {
-  position: fixed; z-index: 20; left: 50%; top: calc(18px + var(--aman-t)); transform: translateX(-50%);
-  max-width: calc(100% - 32px); padding: 13px 20px; border-radius: 18px; background: var(--teks); color: #fff;
-  font-size: 13.5px; font-weight: 600; box-shadow: var(--bayang); animation: muncul .25s ease both;
+  position: fixed; z-index: 20; left: 16px; right: 16px; top: calc(14px + var(--aman-t)); max-width: 520px; margin: 0 auto;
+  display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 18px; background: var(--teks); color: #fff;
+  font-size: 14px; font-weight: 600; line-height: 1.45; box-shadow: var(--bayang); animation: turun .3s var(--lentur) both;
 }
+.toast svg { flex: none; color: var(--biru-terang); }
+@keyframes turun { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
 
 .maplibregl-ctrl-bottom-right { bottom: auto; top: calc(var(--aman-t) + 86px); }
 .maplibregl-ctrl-attrib.maplibregl-compact { margin: 6px 16px; }
@@ -261,17 +263,31 @@ button:active:not(:disabled) { transform: scale(.97); }
 .tombol--garis[aria-pressed="true"] { color: var(--pink); border-color: var(--pink-muda); background: var(--pink-muda); }
 .aksi-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-.kosong {
-  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
-  padding: 40px 24px; color: var(--redup); background: var(--kartu); border-radius: var(--r); box-shadow: var(--bayang-kecil);
-}
-.kosong p { margin: 0; font-size: 14px; line-height: 1.6; }
-.kosong-ikon { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--biru-muda); color: var(--biru); }
+/* keadaan kosong: langsung di latar halaman (tanpa kartu) — maskot tidur + judul + petunjuk + aksi */
+.kosong { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 40px 24px 24px; color: var(--redup); }
+.kosong b { font-size: 16px; font-weight: 800; color: var(--teks); }
+.kosong p { margin: 0; max-width: 260px; font-size: 13.5px; line-height: 1.55; }
+.kosong-maskot { width: 96px; height: 96px; margin-bottom: 8px; border-radius: 50%; display: grid; place-items: center; background: var(--biru); }
+.kosong-maskot svg { width: 78px; height: auto; margin: 8px 0 0 4px; }
+.kosong-aksi { width: auto; min-height: 44px; margin-top: 10px; padding: 0 20px; }
 
 .chip-jalur { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; gap: 6px; background: #eef2f7; color: var(--teks); font-weight: 700; }
 .chip-jalur--kecil { height: 20px; padding: 0 8px; font-size: 11px; }
 .chip-jalur i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
 .chip-jalur--kecil i { width: 7px; height: 7px; }
+/* filter jenis kereta: chip selebar isi, digeser ke samping sampai tepi layar */
+.chip-filter {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  margin: 0 calc(-1 * var(--tepi)); padding: 2px var(--tepi); scroll-padding-inline: var(--tepi);
+}
+.chip-filter::-webkit-scrollbar { display: none; }
+.chip-filter button {
+  flex: none; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px 0 16px; border-radius: 999px;
+  background: var(--kartu); border: 1.5px solid var(--garis); font-size: 13.5px; font-weight: 700; color: var(--redup-2); white-space: nowrap;
+}
+.chip-filter button span { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; background: var(--latar); font-size: 11px; font-weight: 800; color: var(--redup); }
+.chip-filter button.aktif { background: var(--biru); border-color: var(--biru); color: #fff; }
+.chip-filter button.aktif span { background: rgba(255, 255, 255, .22); color: #fff; }
 .titik-warna { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .titik-warna--kecil { width: 7px; height: 7px; }
 
@@ -299,6 +315,7 @@ button:active:not(:disabled) { transform: scale(.97); }
    BERANDA
    ========================================================= */
 .b-kepala { display: flex; align-items: center; gap: 14px; padding-top: 4px; }
+.b-logo { flex: none; border-radius: 15px; }
 .b-sapa { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .b-sapa small { font-size: 13px; color: var(--redup); font-weight: 600; }
 .b-sapa b { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
@@ -309,6 +326,25 @@ button:active:not(:disabled) { transform: scale(.97); }
 }
 .b-cari > span:nth-child(2) { flex: 1; }
 .b-cari-aksi { flex: none; width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; background: var(--biru); color: #fff; }
+
+/* banner status: biru polos, teks kiri, maskot Navo kanan */
+.b-banner {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 20px 14px 20px 20px; border-radius: 24px; background: var(--biru); color: #fff; text-align: left;
+}
+.b-banner::before { content: ""; position: absolute; right: -36px; bottom: -70px; width: 190px; height: 190px; border-radius: 50%; background: rgba(255, 255, 255, .1); }
+.b-banner-teks { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.b-banner-teks b { font-size: 19px; font-weight: 800; line-height: 1.25; letter-spacing: -.015em; }
+.b-banner-teks small { font-size: 13px; opacity: .88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-banner-tombol { align-self: flex-start; margin-top: 12px; padding: 8px 16px; border-radius: 999px; background: #fff; color: var(--biru-teks); font-size: 13px; font-weight: 700; }
+.b-banner-maskot { position: relative; flex: none; width: 112px; height: auto; align-self: flex-end; margin-bottom: -6px; }
+.maskot-laju { animation: laju 2.4s ease-in-out infinite; }
+@keyframes laju { 0%, 100% { transform: translate(19.5px, 0); } 50% { transform: translate(31px, -8px); } }
+
+/* aksi cepat: ikon bulat + label, semua satu warna */
+.aksi-cepat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.aksi-cepat button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0; font-size: 12.5px; font-weight: 700; color: var(--teks); }
+.aksi-cepat span { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: var(--biru-muda); color: var(--biru); }
 
 .chip-stasiun { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip-stasiun button {
@@ -365,18 +401,6 @@ button:active:not(:disabled) { transform: scale(.97); }
 .tetangga-ini { width: 18px; height: 18px; border-radius: 50%; border: 4px solid var(--warna); background: #fff; justify-self: center; }
 .tetangga-ujung { font-size: 12px; color: var(--redup); padding: 0 12px; }
 .tetangga-ujung:last-child { text-align: right; }
-
-/* =========================================================
-   TERSIMPAN
-   ========================================================= */
-.tab-garis { display: flex; gap: 26px; overflow-x: auto; scrollbar-width: none; border-bottom: 1.5px solid var(--garis); margin-top: -10px; }
-.tab-garis button { position: relative; flex: none; padding: 10px 0 14px; font-size: 15px; font-weight: 600; color: var(--redup); }
-.tab-garis button.aktif { color: var(--teks); font-weight: 800; }
-.tab-garis button::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -1.5px; height: 3px; border-radius: 9px; background: var(--biru);
-  transform: scaleX(0); transition: transform .3s var(--lentur);
-}
-.tab-garis button.aktif::after { transform: scaleX(1); }
 
 /* =========================================================
    CARI RUTE
@@ -614,11 +638,11 @@ button:active:not(:disabled) { transform: scale(.97); }
 .jd-ringkas b { font-size: 15px; font-weight: 800; }
 .jd-ringkas small { font-size: 12.5px; color: var(--redup); }
 .jd-ringkas-titik { flex: none; position: relative; width: 10px; height: 10px; border-radius: 50%; background: var(--hijau); }
+.jd-ringkas-titik--mati { background: var(--redup); }
+.jd-ringkas-titik--mati::after { display: none; }
 .jd-ringkas-titik::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--hijau); animation: denyut 1.8s ease-out infinite; }
 @keyframes denyut { from { opacity: .8; transform: scale(.6); } to { opacity: 0; transform: scale(1.6); } }
 
-.tab-pil--5 { grid-template-columns: repeat(5, 1fr); gap: 2px; }
-.tab-pil--5 button { font-size: 12.5px; padding: 0 2px; }
 
 .jd-status { flex: none; font-size: 12px; font-weight: 700; color: var(--hijau); }
 .jd-status--tutup { color: var(--redup); }
@@ -713,7 +737,7 @@ button:active:not(:disabled) { transform: scale(.97); }
   .skema-legenda { top: 92px; left: 24px; }
   .skema-zoom { right: 24px; }
   .maplibregl-ctrl-bottom-right { top: auto; bottom: 0; }
-  .toast { left: calc(var(--kiri-peta) + (100vw - var(--kiri-peta)) / 2); }
+  .toast { left: calc(var(--kiri-peta) + 24px); right: 24px; }
 
   .isi { padding-top: 30px; }
 
@@ -729,11 +753,36 @@ button:active:not(:disabled) { transform: scale(.97); }
   .jd-baris:hover, .jd-baru summary:hover { background: var(--biru-muda); }
   .jd-resmi a:hover { border-color: var(--biru-muda-2); background: var(--biru-muda); }
   .jd-hapus:hover { background: var(--latar); color: var(--teks); }
-  .chip-stasiun button:hover { background: var(--biru-muda); border-color: var(--biru-muda-2); }
+  .chip-stasiun button:hover, .chip-filter button:hover:not(.aktif) { background: var(--biru-muda); border-color: var(--biru-muda-2); }
+  .aksi-cepat button:hover span { background: var(--biru-muda-2); }
+  .b-banner:hover { background: #2f80dc; }
 
   .pasang-latar { align-items: center; }
   .pasang { border-radius: 28px; padding-bottom: 24px; }
 }
+
+/* =========================================================
+   SPLASH PEMBUKA NAVO (60fps SVG shape-morphing)
+   ========================================================= */
+.splash-navo {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: grid;
+  place-items: center;
+  background: var(--biru);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  will-change: transform, border-radius;
+}
+.splash-navo-svg {
+  width: min(86vw, 420px);
+  height: auto;
+  display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   .jd-ringkas-titik::after { animation: none; }

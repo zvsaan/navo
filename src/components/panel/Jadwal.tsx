@@ -1,21 +1,15 @@
 "use client";
-// Halaman "Jadwal" (versi ringkas): status sekarang, daftar jalur 1 baris per jalur,
+// Halaman "Jadwal": status sekarang, daftar jalur 1 baris per jalur,
 // perubahan GAPEKA 2026 yang bisa dibuka-tutup, dan tautan ke jadwal resmi per menit.
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { jaringan, jalurById } from "@/lib/jaringan";
 import { JAM, tampilJam, waktuWib } from "@/lib/operasional";
-import { FREKUENSI, GAPEKA, PERJALANAN_KRL, PERUBAHAN, kelompok, statusJalur, jamSibuk, type Kelompok } from "@/lib/jadwal";
+import { FREKUENSI, GAPEKA, PERJALANAN_KRL, PERUBAHAN, ringkasan, statusJalur } from "@/lib/jadwal";
+import { useKini } from "@/lib/kini";
 import { SUMBER, type IdSumber } from "@/lib/sumber";
 import Ikon from "../Ikon";
 import BarisJalur from "../BarisJalur";
-
-const FILTER: { id: "semua" | Kelompok; label: string }[] = [
-  { id: "semua", label: "Semua" },
-  { id: "krl", label: "KRL" },
-  { id: "mrt", label: "MRT" },
-  { id: "lrt", label: "LRT" },
-  { id: "bandara", label: "Bandara" },
-];
+import FilterJenis, { cocokFilter, type Filter } from "../FilterJenis";
 
 const RESMI: { id: IdSumber; nama: string }[] = [
   { id: "resmiKci", nama: "KRL" },
@@ -23,21 +17,6 @@ const RESMI: { id: IdSumber; nama: string }[] = [
   { id: "resmiKai", nama: "LRT Jabodebek" },
   { id: "resmiLrtj", nama: "LRT Jakarta" },
 ];
-
-/** Waktu sekarang dibulatkan ke menit (null saat render server supaya tidak beda dengan klien). */
-const langganJam = (ubah: () => void) => { const t = setInterval(ubah, 15_000); return () => clearInterval(t); };
-const menitKini = () => Math.floor(Date.now() / 60_000);
-function useKini() {
-  const menit = useSyncExternalStore(langganJam, menitKini, () => null);
-  return useMemo(() => (menit === null ? null : new Date(menit * 60_000)), [menit]);
-}
-
-function suasana(kini: Date) {
-  const w = waktuWib(kini);
-  if (w.hari === 0 || w.hari === 6) return "Akhir pekan";
-  if (!jamSibuk("krl-bogor", kini)) return "Di luar jam sibuk";
-  return w.jam < 12 ? "Jam sibuk pagi" : "Jam sibuk sore";
-}
 
 function BarisStatus({ id, kini, onBuka }: { id: string; kini: Date | null; onBuka: () => void }) {
   const f = FREKUENSI[id];
@@ -54,9 +33,9 @@ function BarisStatus({ id, kini, onBuka }: { id: string; kini: Date | null; onBu
 
 export default function Jadwal({ onJalur, onSumber }: { onJalur: (id: string) => void; onSumber: () => void }) {
   const kini = useKini();
-  const [filter, setFilter] = useState<(typeof FILTER)[number]["id"]>("semua");
-  const daftar = jaringan.jalur.filter((j) => filter === "semua" || kelompok(j.id) === filter);
-  const buka = kini ? jaringan.jalur.filter((j) => statusJalur(j.id, kini).buka).length : null;
+  const [filter, setFilter] = useState<Filter>("semua");
+  const daftar = jaringan.jalur.filter((j) => cocokFilter(filter, j.id));
+  const r = kini ? ringkasan(kini) : null;
   const w = kini ? waktuWib(kini) : null;
   const k = PERJALANAN_KRL.kerja;
 
@@ -68,19 +47,15 @@ export default function Jadwal({ onJalur, onSumber }: { onJalur: (id: string) =>
       </header>
 
       <div className="jd-ringkas">
-        <span className="jd-ringkas-titik" />
+        <span className={`jd-ringkas-titik ${r && r.buka === 0 ? "jd-ringkas-titik--mati" : ""}`} />
         <span>
-          <b>{buka === null ? "Memuat…" : `${buka} dari ${jaringan.jalur.length} jalur beroperasi`}</b>
-          <small>{kini ? suasana(kini) : " "}</small>
+          <b>{r?.judul ?? "Memuat…"}</b>
+          <small>{r?.keterangan ?? " "}</small>
         </span>
       </div>
 
       <section className="jadwal-blok">
-        <div className="tab-pil tab-pil--5" role="tablist" aria-label="Jenis kereta">
-          {FILTER.map((x) => (
-            <button key={x.id} type="button" role="tab" aria-selected={filter === x.id} className={filter === x.id ? "aktif" : ""} onClick={() => setFilter(x.id)}>{x.label}</button>
-          ))}
-        </div>
+        <FilterJenis nilai={filter} onUbah={setFilter} />
         <ul className="jd-daftar" key={filter}>
           {daftar.map((j) => <BarisStatus key={j.id} id={j.id} kini={kini} onBuka={() => onJalur(j.id)} />)}
         </ul>

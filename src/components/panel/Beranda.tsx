@@ -1,20 +1,17 @@
 "use client";
-// Beranda: sapaan, cari rute, rute terakhir, daftar jalur (dengan filter), stasiun transit, pintasan.
+// Beranda: sapaan, cari, banner status kereta, aksi cepat, rute terakhir, jalur (dengan filter), stasiun transit.
 import { useState } from "react";
+import Image from "next/image";
 import { jaringan, jalurById, stasiunById } from "@/lib/jaringan";
-import { kelompok, type Kelompok } from "@/lib/jadwal";
+import { ringkasan } from "@/lib/jadwal";
+import { waktuWib } from "@/lib/operasional";
+import { useKini } from "@/lib/kini";
 import { useRiwayat, type TitikLabel } from "@/lib/simpanan";
 import { namaPendek } from "@/lib/skema-tata";
 import BarisJalur from "../BarisJalur";
-import Ikon from "../Ikon";
-
-const FILTER: { id: "semua" | Kelompok; label: string }[] = [
-  { id: "semua", label: "Semua" },
-  { id: "krl", label: "KRL" },
-  { id: "mrt", label: "MRT" },
-  { id: "lrt", label: "LRT" },
-  { id: "bandara", label: "Bandara" },
-];
+import FilterJenis, { cocokFilter, type Filter } from "../FilterJenis";
+import Ikon, { type NamaIkon } from "../Ikon";
+import MaskotNavo from "../MaskotNavo";
 
 const TRANSIT_UTAMA = ["krl-manggarai", "mrt-dukuh-atas-bni", "krl-tanah-abang", "krl-jatinegara", "krl-duri", "krl-jakarta-kota", "lrtjbd-cawang", "krl-kampung-bandan"];
 
@@ -24,9 +21,29 @@ export function jalurSimpul(id: string) {
   return [...new Set([id, ...tetangga].flatMap((x) => stasiunById(x)?.jalur ?? []))];
 }
 
-function sapaan() {
-  const jam = new Date().getHours();
-  return jam < 11 ? "Selamat pagi" : jam < 15 ? "Selamat siang" : jam < 18 ? "Selamat sore" : "Selamat malam";
+function sapaan(kini: Date | null) {
+  if (!kini) return "Halo";
+  const jam = waktuWib(kini).jam;
+  return jam < 4 ? "Selamat malam" : jam < 11 ? "Selamat pagi" : jam < 15 ? "Selamat siang" : jam < 18 ? "Selamat sore" : "Selamat malam";
+}
+
+const duaDigit = (n: number) => String(n).padStart(2, "0");
+
+/** Banner status kereta + maskot (tidur kalau belum/tidak ada kereta); ketuk untuk membuka Jadwal. */
+function Banner({ kini, onJadwal }: { kini: Date | null; onJadwal: () => void }) {
+  const r = kini ? ringkasan(kini) : null;
+  const w = kini ? waktuWib(kini) : null;
+  return (
+    <button type="button" className="b-banner" onClick={onJadwal} aria-label={r ? `${r.judul}. ${r.keterangan}. Lihat jadwal` : "Lihat jadwal"}>
+      <span className="b-banner-teks">
+        <small>Sekarang{w && ` · ${duaDigit(w.jam)}.${duaDigit(w.menit)} WIB`}</small>
+        <b>{r?.singkat.judul ?? "Memuat…"}</b>
+        <small>{r?.singkat.keterangan ?? " "}</small>
+        <span className="b-banner-tombol">Lihat jadwal</span>
+      </span>
+      <MaskotNavo className="b-banner-maskot" tidur={r?.buka === 0} />
+    </button>
+  );
 }
 
 export default function Beranda(props: {
@@ -37,20 +54,30 @@ export default function Beranda(props: {
   onTanya: () => void;
   onPetaRute: () => void;
   onTerdekat: () => void;
+  onTarif: () => void;
+  onJadwal: () => void;
   onSumber: () => void;
 }) {
-  const [filter, setFilter] = useState<(typeof FILTER)[number]["id"]>("semua");
+  const kini = useKini();
+  const [filter, setFilter] = useState<Filter>("semua");
   const [riwayat] = useRiwayat();
-  const daftar = jaringan.jalur.filter((j) => filter === "semua" || kelompok(j.id) === filter);
+  const daftar = jaringan.jalur.filter((j) => cocokFilter(filter, j.id));
+
+  const aksiCepat: { label: string; ikon: NamaIkon; aksi: () => void }[] = [
+    { label: "Tanya AI", ikon: "tanya", aksi: props.onTanya },
+    { label: "Terdekat", ikon: "arahku", aksi: props.onTerdekat },
+    { label: "Peta rute", ikon: "peta", aksi: props.onPetaRute },
+    { label: "Tarif", ikon: "info", aksi: props.onTarif },
+  ];
 
   return (
     <div className="isi isi--beranda">
       <header className="b-kepala">
+        <Image className="b-logo" src="/icon-192.png" alt="Navo" width={46} height={46} priority />
         <div className="b-sapa">
-          <small suppressHydrationWarning>{sapaan()}</small>
+          <small>{sapaan(kini)}</small>
           <b>Mau ke mana hari ini?</b>
         </div>
-        <button type="button" className="tombol-ikon tombol-ikon--titik" onClick={props.onTanya} aria-label="Tanya AI"><Ikon nama="tanya" ukuran={21} /></button>
       </header>
 
       <button type="button" className="b-cari" onClick={props.onCari}>
@@ -58,6 +85,17 @@ export default function Beranda(props: {
         <span>Cari stasiun atau tempat tujuan</span>
         <span className="b-cari-aksi"><Ikon nama="rute" ukuran={18} /></span>
       </button>
+
+      <Banner kini={kini} onJadwal={props.onJadwal} />
+
+      <nav className="aksi-cepat" aria-label="Aksi cepat">
+        {aksiCepat.map((a) => (
+          <button key={a.label} type="button" onClick={a.aksi}>
+            <span><Ikon nama={a.ikon} ukuran={22} /></span>
+            {a.label}
+          </button>
+        ))}
+      </nav>
 
       {riwayat.length > 0 && (
         <section className="seksi">
@@ -78,21 +116,14 @@ export default function Beranda(props: {
 
       <section className="seksi">
         <h2 className="judul-seksi">Jalur kereta</h2>
-        <div className="tab-pil tab-pil--5" role="tablist" aria-label="Jenis kereta">
-          {FILTER.map((x) => (
-            <button key={x.id} type="button" role="tab" aria-selected={filter === x.id} className={filter === x.id ? "aktif" : ""} onClick={() => setFilter(x.id)}>{x.label}</button>
-          ))}
-        </div>
+        <FilterJenis nilai={filter} onUbah={setFilter} />
         <ul className="jd-daftar" key={filter}>
           {daftar.map((j) => <li key={j.id}><BarisJalur id={j.id} onBuka={() => props.onJalur(j.id)} /></li>)}
         </ul>
       </section>
 
       <section className="seksi">
-        <div className="seksi-kepala">
-          <h2 className="judul-seksi">Stasiun transit</h2>
-          <button type="button" className="tautan" onClick={props.onTerdekat}>Terdekat</button>
-        </div>
+        <h2 className="judul-seksi">Stasiun transit</h2>
         <div className="chip-stasiun">
           {TRANSIT_UTAMA.map((id) => {
             const s = stasiunById(id);
@@ -108,13 +139,6 @@ export default function Beranda(props: {
       </section>
 
       <ul className="jd-daftar">
-        <li>
-          <button type="button" className="jd-baris" onClick={props.onPetaRute}>
-            <Ikon nama="peta" ukuran={18} className="jd-ikon" />
-            <span className="jd-teks"><b>Peta rute</b><small>KRL, MRT & LRT dalam satu peta</small></span>
-            <Ikon nama="maju" ukuran={16} className="jd-panah" />
-          </button>
-        </li>
         <li>
           <button type="button" className="jd-baris" onClick={props.onSumber}>
             <Ikon nama="buku" ukuran={18} className="jd-ikon" />

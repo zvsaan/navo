@@ -9,6 +9,7 @@ import PetaSkema from "./PetaSkema";
 import LapisPeta, { type ModePeta } from "./LapisPeta";
 import Ikon, { type NamaIkon } from "./Ikon";
 import AjakPasang from "./AjakPasang";
+import SplashNavo from "./SplashNavo";
 import Beranda from "./panel/Beranda";
 import PanelRute from "./panel/Rute";
 import { DaftarJalur, DetailJalur } from "./panel/Jalur";
@@ -20,6 +21,9 @@ import Jadwal from "./panel/Jadwal";
 import { stasiunById, stasiunTerdekat, jarak, type Koordinat } from "@/lib/jaringan";
 import { pilihanRute, koordinatTitik } from "@/lib/rute";
 import { useRiwayat, samaTitik, type TitikLabel } from "@/lib/simpanan";
+
+/** Browser hanya mengizinkan lokasi di alamat aman (HTTPS), jadi fitur ini aktif setelah Navo online. */
+const PESAN_LOKASI_MATI = "Lokasi belum bisa dipakai di alamat ini. Nanti aktif setelah Navo online.";
 
 type Layar =
   | { j: "beranda" } | { j: "semua" } | { j: "jalur"; id: string } | { j: "stasiun"; id: string }
@@ -91,7 +95,7 @@ export default function Aplikasi() {
   }
   useEffect(() => () => { if (pantau.current !== null) navigator.geolocation.clearWatch(pantau.current); }, []);
   function mulaiIkuti() {
-    if (!navigator.geolocation || !window.isSecureContext) { setGalatIkuti("Lokasi butuh HTTPS (aktif setelah di-deploy) atau buka lewat localhost."); return; }
+    if (!navigator.geolocation || !window.isSecureContext) { setGalatIkuti(PESAN_LOKASI_MATI); return; }
     setIkuti(true); setGalatIkuti("");
     const urut = urutStasiun;
     pantau.current = navigator.geolocation.watchPosition(
@@ -116,7 +120,7 @@ export default function Aplikasi() {
   }
 
   function terdekat() {
-    if (!navigator.geolocation || !window.isSecureContext) { setPesan("Lokasi butuh HTTPS (aktif setelah di-deploy) atau buka lewat localhost."); return; }
+    if (!navigator.geolocation || !window.isSecureContext) { setPesan(PESAN_LOKASI_MATI); return; }
     setPesan("Mencari stasiun terdekat…");
     navigator.geolocation.getCurrentPosition(
       (p) => {
@@ -171,6 +175,8 @@ export default function Aplikasi() {
       onTanya={() => buka({ j: "tanya" })}
       onPetaRute={() => { setMode("skema"); bukaPetaJalur(null); }}
       onTerdekat={terdekat}
+      onTarif={() => buka({ j: "sumber", tab: "tarif" })}
+      onJadwal={() => pilihNav({ j: "jadwal" })}
       onSumber={() => buka({ j: "sumber" })}
     />;
   } else if (h.j === "semua") {
@@ -205,7 +211,8 @@ export default function Aplikasi() {
   } else if (h.j === "sumber") {
     isi = <Sumber onKembali={kembali} tabAwal={h.tab} />;
   } else {
-    isi = <Simpan onRute={(a, t) => { aturRute(a, t); buka({ j: "rute" }); }} onStasiun={(id) => buka({ j: "stasiun", id })} onJalur={(id) => buka({ j: "jalur", id })} />;
+    isi = <Simpan onRute={(a, t) => { aturRute(a, t); buka({ j: "rute" }); }} onStasiun={(id) => buka({ j: "stasiun", id })} onJalur={(id) => buka({ j: "jalur", id })}
+      onSemuaJalur={() => buka({ j: "semua" })} onCari={() => buka({ j: "rute", fokusKe: true })} />;
   }
   const navAktif = diPeta ? "peta" : h.j;
   const navBawah = !desktop && (diPeta || ["beranda", "simpan", "jadwal"].includes(h.j));
@@ -282,8 +289,9 @@ export default function Aplikasi() {
         </nav>
       )}
 
-      {pesan && <div className="toast" role="status">{pesan}</div>}
+      {pesan && <div className="toast" role="status"><Ikon nama="info" ukuran={20} /><span>{pesan}</span></div>}
       <AjakPasang />
+      <SplashNavo />
     </div>
   );
 }
