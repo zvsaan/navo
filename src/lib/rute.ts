@@ -281,6 +281,16 @@ export function modaRute(r: Rute): Kelompok[] {
 const labelModa = (m: Kelompok[]) => (m.length === 1 ? `Lewat ${LABEL_KELOMPOK[m[0]]}` : m.map((k) => LABEL_KELOMPOK[k]).join(" + "));
 const MAKS_PILIHAN = 3;
 
+/** Rute yang sengaja lewat moda tertentu (orang minta "naik TJ"), atau null kalau moda itu memang tidak terpakai. */
+export function ruteLewat(asal: Titik, tujuan: Titik, k: Kelompok): PilihanRute | null {
+  if ([asal, tujuan].some((t) => t.jenis === "stasiun" && !stasiunById(t.id))) return null;
+  const r = cariRute(asal, tujuan, "cepat", new Set(), k);
+  if (r && modaRute(r).includes(k)) return { ...r, label: labelModa(modaRute(r)) };
+  // kalah cepat dari moda lain: cari yang hanya memakai moda itu (+ jalan/ojek di ujung)
+  const lain = (["krl", "mrt", "lrt", "tj"] as const).filter((x) => x !== k);
+  return pilihanRute(asal, tujuan, { akses: "otomatis", hindari: [...lain] }).find((p) => !p.abaikanHindari && modaRute(p).includes(k)) ?? null;
+}
+
 /** Rute tanpa kereta: jalan kaki, ojek/angkot, atau motor sendiri langsung dari asal ke tujuan. */
 export function ruteLangsung(asal: Titik, tujuan: Titik, cara: Akses = "otomatis"): Rute {
   const [lonA, latA] = koordinatTitik(asal), [lonB, latB] = koordinatTitik(tujuan);

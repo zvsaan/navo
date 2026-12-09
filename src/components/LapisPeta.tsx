@@ -34,6 +34,8 @@ export default function LapisPeta(props: {
   tampilTj: boolean;
   onTampilTj: (v: boolean) => void;
   bawah?: React.ReactNode;
+  onLokasi?: () => void;
+  lokasiAktif?: boolean;
 }) {
   const s = props.stasiun ? stasiunById(props.stasiun) : null;
   // peta skema hanya kereta; TransJakarta ada di peta asli (bisa dinyalakan)
@@ -48,6 +50,11 @@ export default function LapisPeta(props: {
       </header>
 
       <div className="peta-bawah">
+        {props.onLokasi && (
+          <button type="button" className={`tombol-lokasi${props.lokasiAktif ? " aktif" : ""}`} onClick={props.onLokasi} aria-label="Lokasi saya">
+            <Ikon nama="arahku" ukuran={22} />
+          </button>
+        )}
         {s ? (
           <div className="kartu-peta" key={s.id}>
             <span className="kartu-peta-gambar"><PetaStasiun id={s.id} /></span>

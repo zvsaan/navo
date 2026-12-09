@@ -103,10 +103,13 @@ export function stasiunYakin(teks: string): Stasiun | null {
 
 /** Skor: cocok persis 100 > awalan 80 > bagian 60 > semua kata 50 > sebagian kata (≤40). */
 export function nilaiStasiun(teks: string, batas = 8): { s: Stasiun; skor: number }[] {
-  const awal = normal(teks).match(/^(stasiun|st|halte|mrt|krl|lrt|tj)\s+/)?.[1];
-  const q = normal(teks).replace(/^(stasiun|st|halte|mrt|krl|lrt|tj)\s+/, "");
+  // penanda jenis boleh di depan/belakang & bertumpuk: "Stasiun KRL Jurang Mangu", "Jurangmangu KRL"
+  const t = normal(teks);
+  const depan = t.match(/^((stasiun|st|halte|mrt|krl|lrt|tj)\s+)+/)?.[0] ?? "";
+  const q = t.slice(depan.length).replace(/(\s+(stasiun|halte|mrt|krl|lrt|tj))+$/, "") || t;
+  const rapat = q.replace(/ /g, ""); // "jurang mangu" = "jurangmangu"
   // nama sama di halte & stasiun: stasiun didahulukan, kecuali yang dicari memang halte
-  const mauHalte = awal === "halte" || awal === "tj";
+  const mauHalte = /\b(halte|tj)\b/.test(depan);
   if (!q) return [];
   const kataQ = q.split(" ");
   const hasil: { s: Stasiun; skor: number }[] = [];
@@ -115,7 +118,10 @@ export function nilaiStasiun(teks: string, batas = 8): { s: Stasiun; skor: numbe
     const semua = [nama, ...(ALIAS[s.id] ?? [])];
     let skor = 0;
     for (const n of semua) {
+      const nRapat = n.replace(/ /g, "");
       if (n === q) skor = Math.max(skor, 100);
+      else if (nRapat === rapat) skor = Math.max(skor, 98);
+      else if (rapat.length >= 4 && nRapat.startsWith(rapat)) skor = Math.max(skor, 78);
       else if (n.startsWith(q)) skor = Math.max(skor, 80);
       else if (n.includes(q)) skor = Math.max(skor, 60);
       else {

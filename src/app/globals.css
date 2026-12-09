@@ -118,6 +118,11 @@ button:active:not(:disabled) { transform: scale(.97); }
 .peta-atas { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 10px; }
 .peta-atas .sakelar { justify-self: center; }
 .peta-bawah { display: flex; flex-direction: column; gap: 12px; }
+.tombol-lokasi {
+  align-self: flex-end; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  border: 0; background: var(--kartu); color: var(--teks); box-shadow: var(--bayang-kecil); cursor: pointer;
+}
+.tombol-lokasi.aktif { color: var(--biru-teks); }
 .lapis-peta--skema .legenda { display: none; }
 
 .sakelar {

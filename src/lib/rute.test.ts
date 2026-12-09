@@ -213,3 +213,9 @@ test("nama kembar diberi penanda; halte yang sama nama dengan stasiun ditulis 'H
   assert.equal(stasiunYakin("cawang"), null, "Cawang ambigu: KRL atau LRT");
   assert.ok(stasiunYakin("bogor"));
 });
+
+test("nama stasiun ditulis bebas: spasi, awalan 'Stasiun KRL', akhiran 'KRL'", () => {
+  for (const q of ["Stasiun KRL Jurang Mangu", "jurang mangu", "jurangmangu krl", "st jurangmangu"]) assert.equal(stasiunYakin(q)?.id, "krl-jurangmangu", q);
+  assert.equal(stasiunYakin("halte blok m")?.id, "tj-blok-m");
+  assert.equal(stasiunYakin("blok m")?.id, "mrt-blok-m-bca");
+});

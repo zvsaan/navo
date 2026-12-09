@@ -137,6 +137,32 @@ export default function Aplikasi() {
     );
   }
 
+  // tombol "Lokasi saya" di peta: titik biru yang ikut bergerak, peta dipusatkan sekali per ketukan
+  const [lokasiku, setLokasiku] = useState<Koordinat | null>(null);
+  const [pusat, setPusat] = useState(0);
+  const pantauPeta = useRef<number | null>(null);
+  useEffect(() => () => { if (pantauPeta.current !== null) navigator.geolocation.clearWatch(pantauPeta.current); }, []);
+  function lokasiSaya() {
+    if (!navigator.geolocation || !window.isSecureContext) { setPesan(PESAN_LOKASI_MATI); return; }
+    if (mode === "skema") setMode("asli");
+    if (lokasiku) { setPusat((n) => n + 1); return; }
+    if (pantauPeta.current !== null) return;
+    setPesan("Mencari lokasimu…");
+    let pertama = true;
+    pantauPeta.current = navigator.geolocation.watchPosition(
+      (p) => {
+        setLokasiku([p.coords.longitude, p.coords.latitude]);
+        if (pertama) { pertama = false; setPusat((n) => n + 1); setPesan(""); }
+      },
+      () => {
+        if (pantauPeta.current !== null) navigator.geolocation.clearWatch(pantauPeta.current);
+        pantauPeta.current = null;
+        setPesan("Izin lokasi ditolak atau GPS lemah.");
+      },
+      { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 },
+    );
+  }
+
   const bukaPetaRute = () => { setMode("asli"); buka({ j: "peta", fokus: "rute" }); };
   const bukaPetaJalur = (id: string | null) => {
     // jalur TransJakarta tidak ada di peta skema: buka peta asli
@@ -237,7 +263,8 @@ export default function Aplikasi() {
           stasiunPilih={petaStasiun}
           titikAsal={petaRute && asal?.jenis === "tempat" ? koordinatTitik(asal) : null}
           titikTujuan={petaRute && tujuan?.jenis === "tempat" ? koordinatTitik(tujuan) : null}
-          posisiku={posisiku}
+          posisiku={posisiku ?? lokasiku}
+          pusatkanKe={pusat}
           padding={padding}
           onStasiun={ketukStasiun}
         />
@@ -287,6 +314,8 @@ export default function Aplikasi() {
           onFokusJalur={setFokusLegenda}
           tampilTj={tampilTj}
           onTampilTj={setTampilTj}
+          onLokasi={lokasiSaya}
+          lokasiAktif={!!lokasiku}
         />
       )}
 

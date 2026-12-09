@@ -15,6 +15,8 @@ export type PropsPeta = {
   titikAsal?: Koordinat | null;
   titikTujuan?: Koordinat | null;
   posisiku?: Koordinat | null;
+  /** naikkan angkanya untuk memusatkan peta ke posisiku (tombol "Lokasi saya") */
+  pusatkanKe?: number;
   padding: { top: number; bottom: number; left: number; right: number };
   onStasiun: (id: string) => void;
   onSiap?: (peta: PetaML) => void;
@@ -189,19 +191,23 @@ export default function Peta(props: PropsPeta) {
     return () => { batal = true; peta.current?.remove(); peta.current = null; siap.current = false; };
   }, []);
 
-  const sebelumnya = useRef<{ fokus: string | null; rute: Rute | null; stasiun: string | null }>({ fokus: null, rute: null, stasiun: null });
+  const sebelumnya = useRef<{ fokus: string | null; rute: Rute | null; stasiun: string | null; pusat: number }>({ fokus: null, rute: null, stasiun: null, pusat: 0 });
 
   function terapkan(awal = false) {
     const p = peta.current;
     if (!p || !siap.current) return;
-    const { fokusJalur, rute, stasiunPilih, titikAsal, titikTujuan, posisiku, padding, tampilTj } = terbaru.current;
+    const { fokusJalur, rute, stasiunPilih, titikAsal, titikTujuan, posisiku, padding, tampilTj, pusatkanKe = 0 } = terbaru.current;
     const lalu = sebelumnya.current;
 
     // TransJakarta hanya tampil kalau dinyalakan, atau sedang melihat jalur/halte TJ
-    const pilihHalte = stasiunPilih ? halte(stasiunById(stasiunPilih) ?? { jaringan: "KRL" }) : false;
-    const lihatBus = !!tampilTj || !!(fokusJalur && jalurById(fokusJalur) && jalurBus(jalurById(fokusJalur)!)) || pilihHalte;
-    const saring = lihatBus ? null : ["==", ["get", "bus"], 0];
-    for (const id of ["jalur-tepi", "jalur-garis", "stasiun-titik", "stasiun-label"]) p.setFilter(id, saring as never);
+    const lihatBus = !!tampilTj || !!(fokusJalur && jalurById(fokusJalur) && jalurBus(jalurById(fokusJalur)!));
+    // halte dipilih (TJ tidak dinyalakan): cukup rute yang lewat halte itu, bukan semua bus
+    const sh = stasiunPilih ? stasiunById(stasiunPilih) : undefined;
+    const jalurHalte = !lihatBus && sh && halte(sh) ? sh.jalur : [];
+    const saringGaris = lihatBus ? null : jalurHalte.length ? ["any", ["==", ["get", "bus"], 0], ["in", ["get", "jalur"], ["literal", jalurHalte]]] : ["==", ["get", "bus"], 0];
+    const saringTitik = lihatBus ? null : jalurHalte.length ? ["any", ["==", ["get", "bus"], 0], ...jalurHalte.map((j) => ["in", `|${j}|`, ["get", "jalurStr"]])] : ["==", ["get", "bus"], 0];
+    for (const id of ["jalur-tepi", "jalur-garis"]) p.setFilter(id, saringGaris as never);
+    for (const id of ["stasiun-titik", "stasiun-label"]) p.setFilter(id, saringTitik as never);
 
     // redupkan jalur lain saat fokus satu jalur / ada rute
     const opJalur = rute ? 0.18 : fokusJalur ? ["case", ["==", ["get", "jalur"], fokusJalur], 1, 0.12] : 1;
@@ -226,7 +232,9 @@ export default function Peta(props: PropsPeta) {
 
     // gerakkan kamera hanya kalau pilihan berubah
     const opsiKamera = { padding, duration: awal ? 0 : 700, maxZoom: 15 };
-    if (awal && !rute && !stasiunPilih && !fokusJalur) {
+    if (posisiku && pusatkanKe !== lalu.pusat) {
+      p.easeTo({ center: posisiku, zoom: Math.max(p.getZoom(), 14), padding, duration: 700 });
+    } else if (awal && !rute && !stasiunPilih && !fokusJalur) {
       // tampilan awal: inti jaringan (tanpa ujung jauh Rangkasbitung) tetap terlihat di samping panel
       const b = batas(stasiunRel.filter((s) => s.lon > 106.55).map((s) => [s.lon, s.lat] as Koordinat));
       if (b) p.fitBounds(b, { ...opsiKamera, maxZoom: 12 });
@@ -241,7 +249,7 @@ export default function Peta(props: PropsPeta) {
       const b = j && batas(j.urutan.map((id) => { const s = stasiunById(id)!; return [s.lon, s.lat] as Koordinat; }));
       if (b) p.fitBounds(b, opsiKamera);
     }
-    sebelumnya.current = { fokus: fokusJalur, rute, stasiun: stasiunPilih };
+    sebelumnya.current = { fokus: fokusJalur, rute, stasiun: stasiunPilih, pusat: posisiku ? pusatkanKe : lalu.pusat };
   }
 
   useEffect(() => { terapkan(); });
