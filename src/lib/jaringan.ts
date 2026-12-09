@@ -35,6 +35,23 @@ export const halte = (s: Pick<Stasiun, "jaringan">) => s.jaringan === "TJ";
 export const jalurBus = (j: Pick<Jalur, "jaringan">) => j.jaringan === "TJ";
 /** "Stasiun Manggarai" / "Halte Bundaran HI". */
 export const sebutan = (s: Pick<Stasiun, "jaringan" | "nama">) => `${halte(s) ? "Halte" : "Stasiun"} ${s.nama}`;
+/** Penanda singkat jaringan untuk membedakan nama kembar ("Cawang KRL" vs "Cawang LRT"). */
+const PENANDA: Record<NamaJaringan, string> = { KRL: "KRL", MRT: "MRT", LRTJ: "LRT", LRTJBD: "LRT", TJ: "TJ" };
+const kunciNama = (n: string) => n.toLowerCase().trim();
+const jumlahNama = new Map<string, Set<NamaJaringan>>();
+for (const s of jaringan.stasiun) jumlahNama.set(kunciNama(s.nama), (jumlahNama.get(kunciNama(s.nama)) ?? new Set()).add(s.jaringan));
+/**
+ * Nama yang tidak ambigu untuk label pilihan: stasiun yang namanya kembar dengan stasiun moda lain diberi penanda
+ * ("Cawang KRL" / "Cawang LRT"); halte yang namanya sama dengan stasiun ditulis "Halte Juanda".
+ */
+export function namaUnik(s: Pick<Stasiun, "nama" | "jaringan">) {
+  const lain = jumlahNama.get(kunciNama(s.nama));
+  if (!lain || lain.size < 2) return s.nama;
+  if (halte(s)) return `Halte ${s.nama}`;
+  const relKembar = [...lain].filter((j) => j !== "TJ").length > 1;
+  return relKembar ? `${s.nama} ${PENANDA[s.jaringan]}` : s.nama;
+}
+
 /** Hanya kereta (untuk peta skema, ringkasan jam operasi kereta, dll.). */
 export const jalurRel = jaringan.jalur.filter((j) => !jalurBus(j));
 export const stasiunRel = jaringan.stasiun.filter((s) => !halte(s));
@@ -73,10 +90,15 @@ export function cariStasiun(teks: string, batas = 8): Stasiun[] {
   return nilaiStasiun(teks, batas).map((h) => h.s);
 }
 
-/** Stasiun yang yakin dimaksud (cocok persis/awalan/semua kata), atau null kalau ragu. */
+/**
+ * Stasiun yang yakin dimaksud (cocok persis/awalan/semua kata), atau null kalau ragu.
+ * Ragu juga kalau ada stasiun kereta lain bernama sama dengan skor setara (mis. "Cawang": KRL atau LRT?).
+ */
 export function stasiunYakin(teks: string): Stasiun | null {
-  const [h] = nilaiStasiun(teks, 1);
-  return h && h.skor >= 50 ? h.s : null;
+  const [h, h2] = nilaiStasiun(teks, 2);
+  if (!h || h.skor < 50) return null;
+  if (h2 && !halte(h2.s) && kunciNama(h2.s.nama) === kunciNama(h.s.nama) && h.skor - h2.skor <= 2) return null;
+  return h.s;
 }
 
 /** Skor: cocok persis 100 > awalan 80 > bagian 60 > semua kata 50 > sebagian kata (≤40). */

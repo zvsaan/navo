@@ -1,6 +1,7 @@
 "use client";
 // Perencana rute: Dari/Ke, pilihan rute (tercepat / sedikit transit / alternatif), timeline, ikuti perjalanan.
-import type { Rute } from "@/lib/rute";
+import type { PilihanRute, PrefRute } from "@/lib/rute";
+import PreferensiRute from "../PreferensiRute";
 import { useRuteFavorit, samaTitik, type TitikLabel } from "@/lib/simpanan";
 import KotakCari from "../KotakCari";
 import { KartuJam, KartuTarif, RingkasRute, TimelineRute, adaOjek } from "../KartuRute";
@@ -13,8 +14,10 @@ export default function PanelRute(props: {
   onAsal: (t: TitikLabel | null) => void;
   onTujuan: (t: TitikLabel | null) => void;
   onTukar: () => void;
-  pilihan: (Rute & { label: string })[];
+  pilihan: PilihanRute[];
   aktif: number;
+  pref: PrefRute;
+  onPref: (p: PrefRute) => void;
   onAktif: (i: number) => void;
   fokusKe?: boolean;
   ikuti: boolean;
@@ -46,6 +49,8 @@ export default function PanelRute(props: {
         <button type="button" className="tombol-bulat tombol-tukar" onClick={props.onTukar} aria-label="Tukar asal dan tujuan"><Ikon nama="tukar" /></button>
       </div>
 
+      {lengkap && <PreferensiRute nilai={props.pref} onUbah={props.onPref} />}
+
       {!lengkap && (
         <div className="kosong">
           <Ikon nama="rute" ukuran={30} />
@@ -57,6 +62,7 @@ export default function PanelRute(props: {
 
       {lengkap && pilihan.length > 0 && (
         <>
+          {pilihan[0].abaikanHindari && <p className="pref-catatan">Tanpa {props.pref.hindari.map((k) => k.toUpperCase()).join("/")} tidak ada rute, jadi semua moda dipakai.</p>}
           <ul className="pilihan-rute" role="tablist" aria-label="Pilihan rute">
             {pilihan.map((p, i) => (
               <li key={i}>
@@ -91,6 +97,7 @@ export default function PanelRute(props: {
               <p className="catatan-kecil">
                 {pakaiKereta ? "Waktu tempuh & tunggu adalah perkiraan dari jarak rute, bukan jadwal resmi." : "Lebih cepat tanpa kereta."}
                 {adaOjek(r) && " Waktu ojek/angkot dihitung kasar dari jarak (±22 km/jam + 5 mnt tunggu)."}
+                {r.langkah.some((l) => l.jenis === "jalan" && l.motor) && " Waktu motor dihitung kasar dari jarak (±22 km/jam + 3 mnt parkir)."}
               </p>
               <div className="bawah-lengket">
                 <button type="button" className="tombol-utama" onClick={props.onPeta}>Lihat di peta</button>

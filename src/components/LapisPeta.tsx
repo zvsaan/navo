@@ -1,7 +1,7 @@
 "use client";
 // Lapisan di atas peta: kartu atas (kembali + sakelar Peta rute / Peta asli) dan kartu mengambang di bawah.
 import { jalurById, stasiunById, halte, jalurRel, jaringan, jalurBus, LABEL_JARINGAN } from "@/lib/jaringan";
-import type { Rute } from "@/lib/rute";
+import type { PilihanRute } from "@/lib/rute";
 import { namaPendek } from "@/lib/skema-tata";
 import { RingkasRute } from "./KartuRute";
 import PetaStasiun from "./PetaStasiun";
@@ -26,7 +26,7 @@ export default function LapisPeta(props: {
   stasiun: string | null;
   onBukaStasiun: (id: string) => void;
   onTutupStasiun: () => void;
-  rute: (Rute & { label: string }) | null;
+  rute: PilihanRute | null;
   judulRute?: string;
   onDetailRute: () => void;
   fokusJalur: string | null;

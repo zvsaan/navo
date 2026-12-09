@@ -18,9 +18,10 @@ import Tanya from "./panel/Tanya";
 import Simpan from "./panel/Simpan";
 import Sumber from "./panel/Sumber";
 import Jadwal from "./panel/Jadwal";
-import { stasiunById, stasiunTerdekat, jarak, jalurById, jalurBus, halte, type Koordinat } from "@/lib/jaringan";
+import { stasiunById, stasiunTerdekat, jarak, jalurById, jalurBus, halte, namaUnik, type Koordinat } from "@/lib/jaringan";
 import { pilihanRute, koordinatTitik } from "@/lib/rute";
-import { useRiwayat, samaTitik, type TitikLabel } from "@/lib/simpanan";
+import { useRiwayat, usePrefRute, samaTitik, type TitikLabel } from "@/lib/simpanan";
+import { rapikanPref } from "./PreferensiRute";
 
 /** Browser hanya mengizinkan lokasi di alamat aman (HTTPS), jadi fitur ini aktif setelah Navo online. */
 const PESAN_LOKASI_MATI = "Lokasi belum bisa dipakai di alamat ini. Nanti aktif setelah Navo online.";
@@ -77,7 +78,9 @@ export default function Aplikasi() {
   useEffect(() => { if (!pesan) return; const t = setTimeout(() => setPesan(""), 3500); return () => clearTimeout(t); }, [pesan]);
 
   // ----- rute -----
-  const pilihan = useMemo(() => (asal && tujuan ? pilihanRute(asal, tujuan) : []), [asal, tujuan]);
+  const [prefMentah, aturPref] = usePrefRute();
+  const pref = useMemo(() => rapikanPref(prefMentah), [prefMentah]);
+  const pilihan = useMemo(() => (asal && tujuan ? pilihanRute(asal, tujuan, pref) : []), [asal, tujuan, pref]);
   const rute = pilihan[Math.min(aktif, pilihan.length - 1)] ?? null;
 
   const [ikuti, setIkuti] = useState(false);
@@ -190,7 +193,7 @@ export default function Aplikasi() {
     isi = <DetailJalur key={h.id} id={h.id} onKembali={kembali} onStasiun={(id) => buka({ j: "stasiun", id })} onPeta={() => bukaPetaJalur(h.id)} onSumber={() => buka({ j: "sumber" })} />;
   } else if (h.j === "stasiun") {
     const s = stasiunById(h.id)!;
-    const titik: TitikLabel = { jenis: "stasiun", id: s.id, label: s.nama };
+    const titik: TitikLabel = { jenis: "stasiun", id: s.id, label: namaUnik(s) };
     isi = <DetailStasiun key={h.id} id={h.id} onKembali={kembali}
       onDari={() => { aturRute(titik, tujuan); buka({ j: "rute", fokusKe: true }); }}
       onKe={() => { aturRute(asal, titik); buka({ j: "rute" }); }}
@@ -203,6 +206,7 @@ export default function Aplikasi() {
       asal={asal} tujuan={tujuan}
       onAsal={(t) => aturRute(t, tujuan)} onTujuan={(t) => aturRute(asal, t)} onTukar={() => aturRute(tujuan, asal)}
       pilihan={pilihan} aktif={Math.min(aktif, Math.max(0, pilihan.length - 1))}
+      pref={pref} onPref={(p) => { if (ikuti) berhentiIkuti(); setAktif(0); aturPref(() => p); }}
       onAktif={(i) => { if (ikuti) berhentiIkuti(); setAktif(i); }}
       fokusKe={h.fokusKe}
       ikuti={ikuti} onIkuti={() => (ikuti ? berhentiIkuti() : mulaiIkuti())} galatIkuti={galatIkuti}

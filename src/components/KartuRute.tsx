@@ -9,6 +9,8 @@ import Ikon from "./Ikon";
 
 /** Rute ini memakai ojek/angkot di salah satu langkahnya? */
 export const adaOjek = (r: Rute) => r.langkah.some((l) => l.jenis === "jalan" && l.ojek);
+/** Ada langkah yang waktunya kasar (ojek/angkot atau motor sendiri)? Ditandai "±". */
+const adaKasar = (r: Rute) => r.langkah.some((l) => l.jenis === "jalan" && (l.ojek || l.motor));
 const tampilMeter = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m / 10) * 10} m`);
 
 export function ChipJalur({ id, kecil }: { id: string; kecil?: boolean }) {
@@ -71,15 +73,16 @@ export function KartuJam({ r, onSumber }: { r: Rute; onSumber: () => void }) {
 
 export function RingkasRute({ r }: { r: Rute }) {
   const naik = r.langkah.filter((l) => l.jenis === "naik");
-  const ojek = adaOjek(r);
+  const ojek = adaOjek(r), kasar = adaKasar(r);
+  const motor = r.langkah.some((l) => l.jenis === "jalan" && l.motor);
   if (naik.length === 0) {
     return (
       <div className="ringkas">
         <div className="ringkas-chip">
-          <span className="chip-jalur chip-jalur--kecil"><Ikon nama={ojek ? "motor" : "jalan"} ukuran={13} />{ojek ? "Ojek/angkot" : "Jalan kaki"}</span>
+          <span className="chip-jalur chip-jalur--kecil"><Ikon nama={ojek || motor ? "motor" : "jalan"} ukuran={13} />{ojek ? "Ojek/angkot" : motor ? "Motor sendiri" : "Jalan kaki"}</span>
         </div>
         <div className="ringkas-info">
-          <b>{ojek ? "±" : ""}{r.menit} mnt</b>
+          <b>{kasar ? "±" : ""}{r.menit} mnt</b>
           <span>Tanpa kereta</span>
         </div>
       </div>
@@ -96,7 +99,7 @@ export function RingkasRute({ r }: { r: Rute }) {
         ))}
       </div>
       <div className="ringkas-info">
-        <b>{ojek ? "±" : ""}{r.menit} mnt</b>
+        <b>{kasar ? "±" : ""}{r.menit} mnt</b>
         <span>{r.transit === 0 ? "Langsung" : `${r.transit}× transit`} · {rupiah(hitungTarif(r).total)}{ojek ? " + ojek" : ""}</span>
       </div>
     </div>
@@ -116,6 +119,17 @@ export function TimelineRute({ r, lewat, dekat, onStasiun }: { r: Rute; lewat?: 
 
 function LangkahItem({ l, sebelum, lewat, dekat, onStasiun }: { l: Langkah; sebelum?: Langkah; lewat?: Set<string>; dekat?: string | null; onStasiun?: (id: string) => void }) {
   const [buka, setBuka] = useState(false);
+  if (l.jenis === "jalan" && l.motor) {
+    return (
+      <li className="tl-jalan">
+        <span className="tl-ikon"><Ikon nama="motor" ukuran={16} /></span>
+        <div>
+          <b>Motor sendiri ±{l.menit} mnt{l.meter ? ` · ${tampilMeter(l.meter)}` : ""}</b>
+          <p>{l.catatan}. Termasuk ±3 mnt parkir, waktu perkiraan.</p>
+        </div>
+      </li>
+    );
+  }
   if (l.jenis === "jalan" && l.ojek) {
     return (
       <li className="tl-jalan">

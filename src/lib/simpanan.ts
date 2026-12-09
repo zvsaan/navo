@@ -1,7 +1,7 @@
 "use client";
 // Simpanan kecil di localStorage (favorit, riwayat) yang tersinkron antar-komponen & tab.
 import { useCallback, useSyncExternalStore } from "react";
-import type { Titik } from "./rute";
+import { PREF_AWAL, type PrefRute, type Titik } from "./rute";
 
 export type TitikLabel = Titik & { label: string; sub?: string };
 export type RuteTersimpan = { asal: TitikLabel; tujuan: TitikLabel; kapan: number };
@@ -41,6 +41,8 @@ export const useFavorit = () => useSimpanan<string[]>("rute:favorit", KOSONG_ID)
 export const useJalurFavorit = () => useSimpanan<string[]>("rute:jalur-favorit", KOSONG_ID);
 export const useRuteFavorit = () => useSimpanan<RuteTersimpan[]>("rute:rute-favorit", KOSONG_RUTE);
 export const useRiwayat = () => useSimpanan<RuteTersimpan[]>("rute:riwayat", KOSONG_RUTE);
+/** Preferensi halaman rute (cara ke stasiun & moda). Rapikan dulu dengan rapikanPref sebelum dipakai. */
+export const usePrefRute = () => useSimpanan<PrefRute>("rute:preferensi", PREF_AWAL);
 
 export const samaTitik = (a: Titik, b: Titik) =>
   a.jenis === "stasiun" && b.jenis === "stasiun" ? a.id === b.id

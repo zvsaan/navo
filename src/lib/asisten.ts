@@ -2,8 +2,8 @@
 import "server-only";
 import { z } from "zod";
 import { panggil, tanyaJson, GalatAI, type PesanAI } from "./ai";
-import { jalurRel, jaringan, jalurById, jalurBus, stasiunById, stasiunYakin, cariStasiun, LABEL_JARINGAN } from "./jaringan";
-import { pilihanRute, type Rute, type Titik } from "./rute";
+import { jalurRel, jaringan, jalurById, jalurBus, stasiunById, stasiunYakin, cariStasiun, namaUnik, LABEL_JARINGAN } from "./jaringan";
+import { pilihanRute, type PilihanRute, type Rute, type Titik } from "./rute";
 import { cariTempat } from "./tempat";
 import { hitungTarif, rupiah } from "./tarif";
 import { cekJamOperasi } from "./operasional";
@@ -18,7 +18,7 @@ export type JawabanAsisten = {
   teks: string;
   asal?: Titik & { label: string };
   tujuan?: Titik & { label: string };
-  rute?: (Rute & { label: string })[];
+  rute?: PilihanRute[];
 };
 
 // Ringkasan jaringan untuk konteks AI: kereta lengkap dengan stasiunnya; TransJakarta cukup nama rutenya (halte terlalu banyak).
@@ -29,13 +29,13 @@ const RINGKAS = [
 
 async function selesaikan(teks: string): Promise<(Titik & { label: string }) | null> {
   const yakin = stasiunYakin(teks);
-  if (yakin) return { jenis: "stasiun", id: yakin.id, label: yakin.nama };
+  if (yakin) return { jenis: "stasiun", id: yakin.id, label: namaUnik(yakin) };
   try {
     const [t] = await cariTempat(teks, 1);
     if (t) return { jenis: "tempat", nama: t.nama, lon: t.lon, lat: t.lat, label: t.nama };
   } catch { /* geocoder bermasalah: coba tebakan stasiun */ }
   const [s] = cariStasiun(teks, 1);
-  return s ? { jenis: "stasiun", id: s.id, label: s.nama } : null;
+  return s ? { jenis: "stasiun", id: s.id, label: namaUnik(s) } : null;
 }
 
 /** Ringkasan rute dalam teks biasa (dipakai sebagai fakta untuk AI, sekaligus cadangan kalau AI gagal). */

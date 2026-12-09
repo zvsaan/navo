@@ -61,7 +61,7 @@ function geojsonRute(r: Rute | null) {
   if (!r) return { garis: kosong, titik: kosong };
   const garis = r.langkah.map((l) => ({
     type: "Feature" as const,
-    properties: l.jenis === "naik" ? { jenis: "naik", warna: jalurById(l.jalur)!.warna } : { jenis: l.ojek ? "ojek" : "jalan", warna: "#5F6B66" },
+    properties: l.jenis === "naik" ? { jenis: "naik", warna: jalurById(l.jalur)!.warna } : { jenis: l.ojek || l.motor ? "ojek" : "jalan", warna: "#5F6B66" },
     geometry: { type: "LineString" as const, coordinates: l.garis },
   }));
   const titik: { type: "Feature"; properties: Record<string, string | number>; geometry: { type: "Point"; coordinates: Koordinat } }[] = [];

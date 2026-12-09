@@ -1,7 +1,7 @@
 "use client";
 // Tanya rute ke AI. AI hanya membaca maksud & merangkum; rute dihitung program lalu bisa dibuka di peta.
 import { useEffect, useRef, useState } from "react";
-import type { Rute } from "@/lib/rute";
+import type { PilihanRute } from "@/lib/rute";
 import type { TitikLabel } from "@/lib/simpanan";
 import { RingkasRute } from "../KartuRute";
 import Ikon from "../Ikon";
@@ -12,7 +12,7 @@ type Pesan = {
   teks: string;
   asal?: TitikLabel;
   tujuan?: TitikLabel;
-  rute?: (Rute & { label: string })[];
+  rute?: PilihanRute[];
   galat?: boolean;
 };
 

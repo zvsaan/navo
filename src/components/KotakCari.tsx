@@ -1,7 +1,7 @@
 "use client";
 // Kotak isian "Dari/Ke": saran stasiun (langsung, dari data lokal) + tempat (Photon, lewat /api/tempat).
 import { useEffect, useId, useRef, useState } from "react";
-import { cariStasiun, jalurById, halte, LABEL_JARINGAN } from "@/lib/jaringan";
+import { cariStasiun, jalurById, halte, namaUnik, LABEL_JARINGAN } from "@/lib/jaringan";
 import type { TitikLabel } from "@/lib/simpanan";
 import Ikon from "./Ikon";
 
@@ -53,7 +53,7 @@ export default function KotakCari(props: {
   if (buka && props.lokasiSaya && !q) saran.push({ kunci: "saya", ikon: "arahku", titik: { jenis: "tempat", nama: "Lokasimu", label: "Lokasimu", lon: 0, lat: 0, sub: "Pakai GPS" } });
   if (aktif && q) {
     for (const s of cariStasiun(q, 5)) {
-      saran.push({ kunci: s.id, ikon: halte(s) ? "bus" : "kereta", warna: s.jalur.map((j) => jalurById(j)!.warna), titik: { jenis: "stasiun", id: s.id, label: s.nama, sub: `${halte(s) ? "Halte" : "Stasiun"} ${LABEL_JARINGAN[s.jaringan]}` } });
+      saran.push({ kunci: s.id, ikon: halte(s) ? "bus" : "kereta", warna: s.jalur.map((j) => jalurById(j)!.warna), titik: { jenis: "stasiun", id: s.id, label: namaUnik(s), sub: `${halte(s) ? "Halte" : "Stasiun"} ${LABEL_JARINGAN[s.jaringan]}` } });
     }
     if (q.length >= 3) for (const t of tempat) {
       saran.push({ kunci: `${t.lon},${t.lat}`, ikon: "lokasi", titik: { jenis: "tempat", nama: t.nama, lon: t.lon, lat: t.lat, label: t.nama, sub: t.detail } });

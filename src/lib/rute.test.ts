@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cariRute, pilihanRute, menitOjek, BATAS_JALAN, type Titik } from "./rute";
-import { cariStasiun, jaringan, stasiunById } from "./jaringan";
+import { cariRute, pilihanRute, menitOjek, BATAS_JALAN, type Titik, type Langkah } from "./rute";
+import { cariStasiun, jaringan, stasiunById, namaUnik, stasiunYakin } from "./jaringan";
 
 const id = (q: string) => {
   const s = cariStasiun(q)[0];
@@ -162,4 +162,54 @@ test("cari 'Blok M' mendahulukan stasiun, 'halte Blok M' mendahulukan halte", ()
 
 test("pindah halte ↔ stasiun terbentuk otomatis (Juanda)", () => {
   assert.ok(jaringan.transit.some((t) => [t.a, t.b].includes("krl-juanda") && [t.a, t.b].includes("tj-juanda")));
+});
+
+// --- preferensi pengguna ---
+test("preferensi 'jalan kaki': tidak ada ojek, semua ujung jalan kaki", () => {
+  for (const r of pilihanRute(pamulang, { jenis: "stasiun", id: id("tanjung priok") }, { akses: "jalan", hindari: [] })) {
+    assert.ok(r.langkah.every((l) => l.jenis !== "jalan" || (!l.ojek && !l.motor)), r.label);
+  }
+});
+
+test("preferensi 'motor sendiri': motor hanya untuk berangkat, ujung tujuan tetap ojek/jalan", () => {
+  const mkg: Titik = { jenis: "tempat", nama: "Mall Kelapa Gading", lon: 106.9087, lat: -6.1576 };
+  const p = pilihanRute(pamulang, mkg, { akses: "motor", hindari: [] });
+  assert.ok(p.length > 0);
+  for (const r of p) {
+    const ujung = r.langkah.filter((l) => l.jenis === "jalan");
+    assert.ok(ujung.slice(1).every((l) => l.jenis === "jalan" && !l.motor), `${r.label}: motor di tengah/akhir`);
+  }
+  assert.ok(p.some((r) => r.langkah[0].jenis === "jalan" && r.langkah[0].motor), "langkah pertama naik motor");
+});
+
+test("preferensi moda: KRL dimatikan → stasiun khusus KRL tetap dicapai lewat moda lain + ojek", () => {
+  for (const ke of ["bekasi", "tanjung priok"]) {
+    const p = pilihanRute({ jenis: "stasiun", id: id("lebak bulus") }, { jenis: "stasiun", id: id(ke) }, { akses: "otomatis", hindari: ["krl"] });
+    assert.ok(p.length > 0, ke);
+    for (const r of p) { assert.ok(!r.jalur.some((j) => j.startsWith("krl-")), r.label); assert.ok(!r.abaikanHindari); }
+  }
+});
+
+test("preferensi moda: kalau tanpa moda itu memang tidak ada rute, semua moda dipakai + tanda", () => {
+  const p = pilihanRute({ jenis: "stasiun", id: id("lebak bulus") }, { jenis: "stasiun", id: id("rangkasbitung") }, { akses: "otomatis", hindari: ["krl", "tj"] });
+  assert.ok(p.length > 0);
+  assert.ok(p.every((r) => r.abaikanHindari));
+});
+
+test("pindah berantai digabung jadi satu langkah jalan", () => {
+  for (const r of pilihanRute({ jenis: "stasiun", id: id("lebak bulus") }, { jenis: "stasiun", id: id("tanjung priok") }, { akses: "otomatis", hindari: ["krl"] }))
+    r.langkah.forEach((l, i) => {
+      const pindah = (x?: Langkah) => x?.jenis === "jalan" && !("ojek" in x); // langkah akses selalu punya field ojek
+      assert.ok(!(pindah(l) && pindah(r.langkah[i + 1])), r.label);
+    });
+});
+
+test("nama kembar diberi penanda; halte yang sama nama dengan stasiun ditulis 'Halte …'", () => {
+  assert.equal(namaUnik(stasiunById("krl-cawang")!), "Cawang KRL");
+  assert.equal(namaUnik(stasiunById("lrtjbd-cawang")!), "Cawang LRT");
+  assert.equal(namaUnik(stasiunById("krl-juanda")!), "Juanda");
+  assert.equal(namaUnik(stasiunById("tj-juanda")!), "Halte Juanda");
+  assert.equal(namaUnik(stasiunById("krl-bogor")!), "Bogor");
+  assert.equal(stasiunYakin("cawang"), null, "Cawang ambigu: KRL atau LRT");
+  assert.ok(stasiunYakin("bogor"));
 });

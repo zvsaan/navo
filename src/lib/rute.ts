@@ -9,10 +9,15 @@ export type Titik =
 
 export type Langkah =
   | { jenis: "naik"; jalur: string; dari: string; ke: string; stasiun: string[]; arah: string; menit: number; tunggu: number; meter: number; garis: Koordinat[] }
-  | { jenis: "jalan"; dari: string; ke: string; menit: number; meter?: number; catatan: string; garis: Koordinat[]; ojek?: boolean };
+  | { jenis: "jalan"; dari: string; ke: string; menit: number; meter?: number; catatan: string; garis: Koordinat[]; ojek?: boolean; motor?: boolean };
 
 export type Rute = { langkah: Langkah[]; menit: number; transit: number; stasiun: number; jalur: string[] };
-export type PilihanRute = Rute & { label: string };
+export type PilihanRute = Rute & { label: string; /** moda yang dihindari terpaksa dipakai: tanpa itu tidak ada rute */ abaikanHindari?: boolean };
+/** Cara ke/dari stasiun: otomatis (jalan kalau dekat, ojek kalau jauh), jalan kaki saja, atau motor sendiri (berangkat saja). */
+export type Akses = "otomatis" | "jalan" | "motor";
+/** Preferensi pengguna di halaman rute. */
+export type PrefRute = { akses: Akses; hindari: Kelompok[] };
+export const PREF_AWAL: PrefRute = { akses: "otomatis", hindari: [] };
 export type ModeRute = "cepat" | "sedikit";
 
 type Sisi = {
@@ -104,16 +109,29 @@ const MAKS_LANGSUNG = 15_000; // di atas ini tidak menyarankan ojek langsung
  * pada ±22 km/jam rata-rata lalu lintas kota. Perkiraan kasar, selalu ditampilkan dengan "±".
  */
 export const menitOjek = (meter: number) => Math.round(5 + ((meter * 1.35) / 1000 / 22) * 60);
-const menitAkses = (meter: number) => (meter <= BATAS_JALAN ? menitJalan(meter) : menitOjek(meter));
+/** Motor sendiri: 3 mnt parkir, kecepatan jalan raya sama dengan ojek tapi tanpa menunggu. */
+export const menitMotor = (meter: number) => Math.round(3 + ((meter * 1.35) / 1000 / 22) * 60);
+const BATAS_MOTOR = 500; // lebih dekat dari ini tetap jalan kaki walau bawa motor
 
-type Awal = { stasiun: string; menitJalan: number; meter: number };
+type Cara = "jalan" | "ojek" | "motor";
+/** Cara & menit menempuh satu ujung perjalanan. Motor hanya untuk berangkat (motornya diparkir di stasiun). */
+function caraAkses(meter: number, akses: Akses, ujung: "awal" | "akhir"): { cara: Cara; menit: number } {
+  if (akses === "jalan" || meter <= (akses === "motor" && ujung === "awal" ? BATAS_MOTOR : BATAS_JALAN)) return { cara: "jalan", menit: menitJalan(meter) };
+  if (akses === "motor" && ujung === "awal") return { cara: "motor", menit: menitMotor(meter) };
+  return { cara: "ojek", menit: menitOjek(meter) };
+}
 
-function kandidat(t: Titik): Awal[] {
-  if (t.jenis === "stasiun") return [{ stasiun: t.id, menitJalan: 0, meter: 0 }];
+type Awal = { stasiun: string; menitJalan: number; meter: number; cara: Cara };
+
+function kandidat(t: Titik, akses: Akses = "otomatis", ujung: "awal" | "akhir" = "awal"): Awal[] {
+  if (t.jenis === "stasiun") return [{ stasiun: t.id, menitJalan: 0, meter: 0, cara: "jalan" }];
   const semua = jaringan.stasiun.map((s) => ({ s, meter: jarak(t, s) })).sort((a, b) => a.meter - b.meter);
   const dalam = semua.filter((x) => x.meter <= RADIUS_STASIUN);
   const dekat = [...dalam.filter((x) => !halte(x.s)).slice(0, MAKS_KANDIDAT), ...dalam.filter((x) => halte(x.s)).slice(0, MAKS_KANDIDAT)];
-  return (dekat.length ? dekat : semua.slice(0, 3)).map(({ s, meter }) => ({ stasiun: s.id, menitJalan: menitAkses(meter), meter: Math.round(meter) }));
+  return (dekat.length ? dekat : semua.slice(0, 3)).map(({ s, meter }) => {
+    const { cara, menit } = caraAkses(meter, akses, ujung);
+    return { stasiun: s.id, menitJalan: menit, meter: Math.round(meter), cara };
+  });
 }
 
 function namaTitik(t: Titik) {
@@ -129,11 +147,11 @@ function koordinatTitik(t: Titik): Koordinat {
  * `utamakan` membuat kereta kelompok itu terasa lebih singkat, supaya muncul rute "lewat MRT" dsb.
  * (Diskon, bukan penalti untuk yang lain, supaya pilihan stasiun & ojek di ujung tidak ikut bergeser.)
  */
-export function cariRute(asal: Titik, tujuan: Titik, mode: ModeRute = "cepat", hindari: Set<string> = new Set(), utamakan?: Kelompok): Rute | null {
+export function cariRute(asal: Titik, tujuan: Titik, mode: ModeRute = "cepat", hindari: Set<string> = new Set(), utamakan?: Kelompok, akses: Akses = "otomatis"): Rute | null {
   const g = graf();
   const penaltiPindah = mode === "sedikit" ? 25 : 0;
   const bobot = (jalur: string) => (utamakan && kelompok(jalur) === utamakan ? 0.4 : 1);
-  const awal = kandidat(asal), akhir = kandidat(tujuan);
+  const awal = kandidat(asal, akses, "awal"), akhir = kandidat(tujuan, akses, "akhir");
   // KA Bandara (tarif khusus, jarang) hanya kalau perjalanan memang ke/dari bandara
   if (![...awal, ...akhir].some((x) => x.stasiun === STASIUN_BANDARA)) hindari = new Set([...hindari, "ka-bandara"]);
   const akhirMap = new Map(akhir.map((a) => [a.stasiun, a]));
@@ -192,10 +210,10 @@ function arahLayanan(stasiun: string[], ruas: number, maju: boolean) {
   return maju ? nama(stasiun.length - 1) : nama(0);
 }
 
-/** Langkah pertama/terakhir: jalan kaki kalau dekat, ojek/angkot kalau jauh. */
+/** Langkah pertama/terakhir: jalan kaki, ojek/angkot, atau motor sendiri. */
 function akses(dari: string, ke: string, x: Awal, tujuanTeks: string, garis: Koordinat[]): Langkah {
-  const ojek = x.meter > BATAS_JALAN;
-  return { jenis: "jalan", dari, ke, menit: x.menitJalan, meter: x.meter, ojek, catatan: ojek ? `Naik ojek/angkot ke ${tujuanTeks}` : `Jalan kaki ke ${tujuanTeks}`, garis };
+  const catatan = x.cara === "ojek" ? `Naik ojek/angkot ke ${tujuanTeks}` : x.cara === "motor" ? `Naik motor ke ${tujuanTeks}` : `Jalan kaki ke ${tujuanTeks}`;
+  return { jenis: "jalan", dari, ke, menit: x.menitJalan, meter: x.meter, ojek: x.cara === "ojek", ...(x.cara === "motor" ? { motor: true } : {}), catatan, garis };
 }
 
 function susun(asal: Titik, tujuan: Titik, urut: { n: string; sisi?: Sisi }[], a: Awal, z: Awal): Rute {
@@ -230,6 +248,12 @@ function susun(asal: Titik, tujuan: Titik, urut: { n: string; sisi?: Sisi }[], a
       const sd = stasiunById(dariId)!, sk = stasiunById(keId)!;
       tungguBerikut = tungguAsli(jalurById(pisah(urut[i].n)[1])!);
       if (dariId === keId) continue; // pindah peron: cukup tampil sebagai pergantian kereta
+      const sebelum = langkah[langkah.length - 1];
+      if (sebelum?.jenis === "jalan") { // pindah berantai (lewat stasiun yang tidak dinaiki): satu langkah jalan saja
+        sebelum.ke = sk.nama; sebelum.menit += sisi.pindah.menit; sebelum.meter = (sebelum.meter ?? 0) + Math.round(jarak(sd, sk));
+        sebelum.catatan = `Lewat ${sd.nama}`; sebelum.garis.push([sk.lon, sk.lat]);
+        continue;
+      }
       langkah.push({ jenis: "jalan", dari: sd.nama, ke: sk.nama, menit: sisi.pindah.menit, meter: Math.round(jarak(sd, sk)), catatan: sisi.pindah.catatan, garis: [[sd.lon, sd.lat], [sk.lon, sk.lat]] });
     }
   }
@@ -257,12 +281,13 @@ export function modaRute(r: Rute): Kelompok[] {
 const labelModa = (m: Kelompok[]) => (m.length === 1 ? `Lewat ${LABEL_KELOMPOK[m[0]]}` : m.map((k) => LABEL_KELOMPOK[k]).join(" + "));
 const MAKS_PILIHAN = 3;
 
-/** Rute tanpa kereta: jalan kaki (≤ BATAS_JALAN) atau ojek/angkot langsung dari asal ke tujuan. */
-export function ruteLangsung(asal: Titik, tujuan: Titik): Rute {
+/** Rute tanpa kereta: jalan kaki, ojek/angkot, atau motor sendiri langsung dari asal ke tujuan. */
+export function ruteLangsung(asal: Titik, tujuan: Titik, cara: Akses = "otomatis"): Rute {
   const [lonA, latA] = koordinatTitik(asal), [lonB, latB] = koordinatTitik(tujuan);
   const meter = Math.round(jarak({ lon: lonA, lat: latA }, { lon: lonB, lat: latB }));
   const ke = namaTitik(tujuan);
-  const l = akses(namaTitik(asal), ke, { stasiun: "", menitJalan: menitAkses(meter), meter }, tujuan.jenis === "stasiun" ? sebutan(stasiunById(tujuan.id)!) : ke, [[lonA, latA], [lonB, latB]]);
+  const { cara: c, menit } = caraAkses(meter, cara, "awal");
+  const l = akses(namaTitik(asal), ke, { stasiun: "", menitJalan: menit, meter, cara: c }, tujuan.jenis === "stasiun" ? sebutan(stasiunById(tujuan.id)!) : ke, [[lonA, latA], [lonB, latB]]);
   return { langkah: [l], menit: l.menit, transit: 0, stasiun: 0, jalur: [] };
 }
 
@@ -272,11 +297,21 @@ const naikKereta = (r: Rute) => r.langkah.some((l) => l.jenis === "naik");
  * Pilihan rute yang benar-benar berbeda: satu per kombinasi moda ("Lewat KRL", "MRT + KRL", ...), urut dari yang tercepat.
  * Kalau langsung jalan kaki / ojek tidak lebih lama dari kereta tercepat, itu ditaruh paling atas.
  */
-export function pilihanRute(asal: Titik, tujuan: Titik): PilihanRute[] {
+export function pilihanRute(asalAwal: Titik, tujuanAwal: Titik, pref: PrefRute = PREF_AWAL): PilihanRute[] {
+  // id stasiun lama (riwayat dari data versi sebelumnya) tidak bikin crash
+  if ([asalAwal, tujuanAwal].some((t) => t.jenis === "stasiun" && !stasiunById(t.id))) return [];
   const calon: Rute[] = [];
   const tambah = (r: Rute | null) => { if (r && naikKereta(r)) calon.push(r); };
-  tambah(cariRute(asal, tujuan, "cepat"));
-  for (const k of ["krl", "mrt", "lrt", "tj"] as const) tambah(cariRute(asal, tujuan, "cepat", new Set(), k));
+  const hindari = new Set(jaringan.jalur.filter((j) => pref.hindari.includes(kelompok(j.id))).map((j) => j.id));
+  // stasiun yang semua jalurnya dimatikan dianggap titik lokasi: turun di stasiun lain terdekat, lalu jalan/ojek
+  const lepas = (t: Titik): Titik => {
+    if (t.jenis !== "stasiun" || !hindari.size) return t;
+    const s = stasiunById(t.id)!;
+    return s.jalur.every((j) => hindari.has(j)) ? { jenis: "tempat", nama: s.nama, lon: s.lon, lat: s.lat } : t;
+  };
+  const asal = lepas(asalAwal), tujuan = lepas(tujuanAwal);
+  tambah(cariRute(asal, tujuan, "cepat", hindari, undefined, pref.akses));
+  for (const k of ["krl", "mrt", "lrt", "tj"] as const) if (!pref.hindari.includes(k)) tambah(cariRute(asal, tujuan, "cepat", hindari, k, pref.akses));
 
   // satu rute per kombinasi moda: yang tercepat
   const perModa = new Map<string, Rute>();
@@ -297,21 +332,23 @@ export function pilihanRute(asal: Titik, tujuan: Titik): PilihanRute[] {
 
   // cuma satu moda: tawarkan versi paling sedikit transit kalau memang berbeda
   if (hasil.length === 1) {
-    const sedikit = cariRute(asal, tujuan, "sedikit");
+    const sedikit = cariRute(asal, tujuan, "sedikit", hindari, undefined, pref.akses);
     if (sedikit && naikKereta(sedikit) && sedikit.transit < hasil[0].transit && !lihat.has(kunciRute(sedikit))) hasil.push({ ...sedikit, label: "Sedikit transit" });
   }
 
   // tanpa kereta, kalau tidak kalah cepat (atau memang tidak ada rute kereta)
   const samaStasiun = asal.jenis === "stasiun" && tujuan.jenis === "stasiun" && asal.id === tujuan.id;
   if (!samaStasiun) {
-    const langsung = ruteLangsung(asal, tujuan);
+    const langsung = ruteLangsung(asal, tujuan, pref.akses);
     const l = langsung.langkah[0] as Extract<Langkah, { jenis: "jalan" }>;
     if ((l.meter ?? 0) <= MAKS_LANGSUNG && langsung.menit <= tercepat) {
       // kereta/bus yang jauh lebih lama dari ojek langsung tidak berguna (tapi yang agak lama tetap: jauh lebih murah)
       const masuk = hasil.filter((r) => r.menit <= langsung.menit * 2 + 15);
-      hasil.splice(0, hasil.length, { ...langsung, label: l.ojek ? "Langsung ojek" : "Jalan kaki" }, ...masuk);
+      hasil.splice(0, hasil.length, { ...langsung, label: l.ojek ? "Langsung ojek" : l.motor ? "Langsung motor" : "Jalan kaki" }, ...masuk);
     }
   }
+  // moda yang dimatikan ternyata satu-satunya jalan: pakai semua moda, beri tahu
+  if (!hasil.length && pref.hindari.length) return pilihanRute(asalAwal, tujuanAwal, { ...pref, hindari: [] }).map((r) => ({ ...r, abaikanHindari: true }));
   return hasil;
 }
 

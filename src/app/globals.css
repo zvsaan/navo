@@ -162,6 +162,22 @@ button:active:not(:disabled) { transform: scale(.97); }
 }
 .legenda button i { width: 10px; height: 10px; border-radius: 50%; }
 .legenda button.aktif { background: var(--biru); color: #fff; }
+/* preferensi rute: dua baris chip kecil (cara ke stasiun, moda), bisa digeser */
+.pref-rute { display: grid; gap: 8px; margin: 16px 0 2px; }
+.pref-baris {
+  display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  margin: 0 calc(-1 * var(--tepi)); padding: 1px var(--tepi);
+}
+.pref-baris::-webkit-scrollbar { display: none; }
+.pref-judul { flex: none; width: 64px; font-size: 12px; font-weight: 700; color: var(--redup); }
+.pref-catatan { margin: 0 0 8px; font-size: 13px; color: var(--redup); }
+.pref-baris button {
+  flex: none; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; border-radius: 999px;
+  background: var(--kartu); border: 1.5px solid var(--garis); font-size: 12.5px; font-weight: 700; color: var(--redup-2); white-space: nowrap;
+}
+.pref-baris button[aria-checked="true"], .pref-baris button[aria-pressed="true"] { background: var(--biru-muda); border-color: var(--biru-muda-2); color: var(--biru-teks); }
+.pref-baris button:disabled { cursor: default; }
+
 /* sakelar TransJakarta: beda dari chip jalur (bukan sorotan, tapi nyala/mati lapisan) */
 .legenda .legenda-tj { color: var(--redup-2); gap: 6px; }
 .legenda .legenda-tj.aktif { background: var(--biru-muda); color: var(--biru-teks); box-shadow: inset 0 0 0 1.5px var(--biru-muda-2); }
