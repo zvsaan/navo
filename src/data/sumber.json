@@ -1,0 +1,312 @@
+{
+  "$catatan": "Daftar sumber yang tampil di halaman Sumber data. Kunci dipakai di layanan.json.",
+  "sumber": {
+    "tarifKrlDetik": {
+      "judul": "Cara cek harga tiket KRL Jabodetabek",
+      "penerbit": "detikNews",
+      "url": "https://news.detik.com/berita/d-7941566/cara-cek-harga-tiket-krl-jabodetabek-simak-tahapannya"
+    },
+    "tarifKrlPanduan": {
+      "judul": "Jakarta KRL Commuter Line Guide 2026: Lines, Fares, Tips",
+      "penerbit": "Jakarta Travel Guide",
+      "url": "https://jakartatravelguide.com/jakarta-krl-commuter-guide/",
+      "tanggal": "Apr 2026"
+    },
+    "tarifMrtTiket": {
+      "judul": "MRT Jakarta 2026: Rute, Harga Tiket, Cara Bayar & Tips",
+      "penerbit": "tiket.com",
+      "url": "https://www.tiket.com/id-id/stories/top-facts/rute-transportasi-umum-mrt-di-jakarta"
+    },
+    "tarifMrtDealls": {
+      "judul": "Rute MRT Jakarta 2026: Tarif dan Jadwal Terbaru",
+      "penerbit": "Dealls",
+      "url": "https://dealls.com/pengembangan-karir/rute-mrt-jakarta"
+    },
+    "tarifLrtjbdCnn": {
+      "judul": "Tarif LRT Jabodebek paling mahal Rp10 ribu selama libur Nyepi–Lebaran",
+      "penerbit": "CNN Indonesia",
+      "url": "https://www.cnnindonesia.com/ekonomi/20260316115250-92-1338523/tarif-lrt-jabodebek-paling-mahal-rp10-ribu-selama-libur-nyepi-lebaran",
+      "tanggal": "16 Mar 2026"
+    },
+    "tarifLrtjbdDealls": {
+      "judul": "Cara naik LRT Jabodebek: tarif, pembayaran, dan jadwal 2026",
+      "penerbit": "Dealls",
+      "url": "https://dealls.com/pengembangan-karir/cara-naik-lrt"
+    },
+    "tarifLrtjKompas": {
+      "judul": "Tarif LRT Jakarta masih Rp 5.000, tarif baru segera ditetapkan",
+      "penerbit": "Kompas.com",
+      "url": "https://megapolitan.kompas.com/read/2026/10/13/17494361/tarif-lrt-jakarta-masih-rp-5000-pramono-tarif-baru-segera-ditetapkan",
+      "tanggal": "13 Okt 2026"
+    },
+    "bandaraBisnis": {
+      "judul": "KA Bandara dari Bogor mulai beroperasi: jadwal, tarif promo, dan cara beli tiket",
+      "penerbit": "Bisnis.com",
+      "url": "https://ekonomi.bisnis.com/read/20261201/98/2026031/ka-bandara-dari-bogor-mulai-beroperasi-jadwal-tarif-promo-dan-cara-beli-tiket",
+      "tanggal": "1 Des 2026"
+    },
+    "bandaraGebrak": {
+      "judul": "Tarif kereta bandara Bogor–Soetta normal Rp130 ribu, promo Rp85 ribu hingga Januari 2027",
+      "penerbit": "Gebrak.id",
+      "url": "https://www.gebrak.id/2026/12/tarif-kereta-bandara-bogor-soetta-normal-rp-130-ribu-promo-rp-85-ribu-berlaku-hingga-januari-2027.html",
+      "tanggal": "Des 2026"
+    },
+    "bandaraMetro": {
+      "judul": "Jadwal, rute, dan tarif lengkap kereta bandara 2026",
+      "penerbit": "Metro TV",
+      "url": "https://www.metrotvnews.com/read/kELCn965-jadwal-rute-dan-tarif-lengkap-kereta-bandara-2026"
+    },
+    "jamKrlKatadata": {
+      "judul": "Jadwal KRL Jabodetabek terbaru 1 Desember 2026, cek rute dan jam terakhir",
+      "penerbit": "Katadata",
+      "url": "https://katadata.co.id/lifestyle/varia/6b0d24299de64/jadwal-krl-jabodetabek-terbaru-1-desember-2026-cek-rute-dan-jam-terakhir",
+      "tanggal": "Des 2026"
+    },
+    "jamKrlOwrite": {
+      "judul": "Update jadwal KRL terbaru 2026: KAI tambah perjalanan Bogor, Bekasi, dan Cikarang",
+      "penerbit": "Owrite",
+      "url": "https://www.owrite.id/cari-tahu/2026/12/07/update-jadwal-krl-terbaru-2026-kai-tambah-perjalanan-bogor-bekasi-dan-cikarang-cek-di-sini/",
+      "tanggal": "7 Des 2026"
+    },
+    "jamKrlKompas": {
+      "judul": "Jadwal KRL Jabodetabek terbaru Gapeka 2026 dan cara ceknya",
+      "penerbit": "Kompas.com",
+      "url": "https://megapolitan.kompas.com/read/2026/12/02/17091491/jadwal-krl-jabodetabek-terbaru-gapeka-2026-dan-cara-ceknya",
+      "tanggal": "2 Des 2026"
+    },
+    "jamCikarang": {
+      "judul": "Jadwal KRL Commuter Line Cikarang GAPEKA 2026",
+      "penerbit": "168railway",
+      "url": "https://168railway.com/gapeka-2026/krl/cikarang"
+    },
+    "jamRangkas": {
+      "judul": "Jadwal KRL 1 Des 2026: Gapeka baru, cek jam pertama–terakhir",
+      "penerbit": "Journalarta",
+      "url": "https://journalarta.com/news/2026/12/01/jadwal-krl-1-desember-2026-gapeka-2026-jabodetabek-jogja-solo-jam-pertama-terakhir/",
+      "tanggal": "1 Des 2026"
+    },
+    "jamTangerang": {
+      "judul": "Jadwal KRL Tangerang–Duri (Brown Line) terbaru Gapeka 2026",
+      "penerbit": "Kompas.com",
+      "url": "https://megapolitan.kompas.com/read/2026/12/08/10093601/jadwal-krl-tangerang-duri-brown-line-terbaru-gapeka-2026",
+      "tanggal": "8 Des 2026"
+    },
+    "jamPriok": {
+      "judul": "Jadwal KRL Jakarta Kota–Tanjung Priok (Pink Line) terbaru Gapeka 2026",
+      "penerbit": "Kompas.com",
+      "url": "https://megapolitan.kompas.com/read/2026/12/08/10524331/jadwal-krl-jakarta-kota-tanjung-priok-pink-line-terbaru-gapeka-2026",
+      "tanggal": "8 Des 2026"
+    },
+    "jamMrt": {
+      "judul": "Operasional MRT Jakarta dan LRT Jabodebek normal",
+      "penerbit": "Kompas.com",
+      "url": "https://money.kompas.com/read/2026/08/27/125700726/demo-27-agustus-operasional-mrt-jakarta-dan-lrt-jabodebek-normal",
+      "tanggal": "27 Agu 2026"
+    },
+    "jamLrtjbd": {
+      "judul": "Jam operasional LRT, KRL, MRT saat Lebaran 2026",
+      "penerbit": "kumparan",
+      "url": "https://kumparan.com/kabar-harian/jam-operasional-lrt-krl-mrt-saat-lebaran-2026-untuk-pengguna-transportasi-umum-272V17GSnrK",
+      "tanggal": "Mar 2026"
+    },
+    "jamLrtj": {
+      "judul": "Apa beda LRT Jakarta dengan LRT Jabodebek?",
+      "penerbit": "CNN Indonesia",
+      "url": "https://cnnindonesia.com/nasional/20260916162457-20-1404709/apa-beda-lrt-jakarta-dengan-lrt-jabodebek",
+      "tanggal": "16 Sep 2026"
+    },
+    "jamBandaraBogor": {
+      "judul": "Jadwal KA Bandara Soekarno-Hatta–Bogor, ada 6 perjalanan setiap hari",
+      "penerbit": "Kompas.com",
+      "url": "https://megapolitan.kompas.com/read/2026/12/01/08391111/jadwal-ka-bandara-soekarno-hatta-bogor-ada-6-perjalanan-setiap-hari",
+      "tanggal": "1 Des 2026"
+    },
+    "jadwalCnn": {
+      "judul": "Jadwal KRL terbaru 1 Desember 2026: perjalanan bertambah, ada rute malam",
+      "penerbit": "CNN Indonesia",
+      "url": "https://www.cnnindonesia.com/ekonomi/20261130104326-92-1433112/jadwal-krl-terbaru-1-desember-2026-perjalanan-bertambah-rute-malam",
+      "tanggal": "30 Nov 2026"
+    },
+    "jadwalMetro": {
+      "judul": "Jadwal KRL terbaru 1 Desember 2026, perjalanan bertambah jadi 1.079",
+      "penerbit": "Metro TV",
+      "url": "https://www.metrotvnews.com/read/KdZCP2L1-jadwal-krl-terbaru-1-desember-2026-perjalanan-bertambah-jadi-1-079",
+      "tanggal": "Des 2026"
+    },
+    "jadwalKompas": {
+      "judul": "Jadwal KRL Jabodetabek berubah: perjalanan Bogor & Tangerang ditambah, Bekasi–Cikarang dipangkas",
+      "penerbit": "Kompas.com",
+      "url": "https://megapolitan.kompas.com/read/2026/12/03/09085381/jadwal-krl-jabodetabek-berubah-perjalanan-bogor-tangerang-ditambah-bekasi",
+      "tanggal": "3 Des 2026"
+    },
+    "jadwalPeriskop": {
+      "judul": "Jadwal KRL berubah mulai 1 Desember 2026, ini rinciannya",
+      "penerbit": "Periskop",
+      "url": "https://periskop.id/transportasi/20261201/jadwal-krl-berubah-mulai-1-desember-2026-ini-rinciannya",
+      "tanggal": "1 Des 2026"
+    },
+    "jadwalSuaraGarut": {
+      "judul": "KAI Commuter ubah jadwal KRL Jabodetabek mulai 1 Desember 2026",
+      "penerbit": "Suara Garut",
+      "url": "https://suaragarut.id/gapeka-krl-jabodetabek-1-desember",
+      "tanggal": "Des 2026"
+    },
+    "jadwalJubi": {
+      "judul": "KAI Commuter tambah jadwal KRL Jabodetabek mulai 1 Desember",
+      "penerbit": "Jubi TV",
+      "url": "https://jubitv.id/kai-commuter-jadwal-krl-desember",
+      "tanggal": "Des 2026"
+    },
+    "jadwalMedcom": {
+      "judul": "Respons keluhan pengguna, KAI tambah perjalanan KRL ke Bogor dan Cikarang saat jam sibuk",
+      "penerbit": "Medcom.id",
+      "url": "https://medcom.id/nasional/daerah/PNg19y7k-respons-keluhan-pengguna-krl-kai-tambah-perjalanan-ke-bogor-dan-cikarang-saat-jam-sibuk",
+      "tanggal": "Des 2026"
+    },
+    "jadwalSuara": {
+      "judul": "Perjalanan KRL ditambah usai penumpang mengeluh padat hingga headway lama",
+      "penerbit": "Suara.com",
+      "url": "https://www.suara.com/bisnis/2026/12/04/195750/perjalanan-krl-ditambah-usai-penumpang-ngeluh-padat-hingga-headway-lama",
+      "tanggal": "4 Des 2026"
+    },
+    "lrtjbdInvestor": {
+      "judul": "LRT Jabodebek uji coba 452 perjalanan, headway jam sibuk dipangkas",
+      "penerbit": "Investortrust",
+      "url": "https://investortrust.id/business/122962/lrt-jabodebek-uji-coba-452-perjalanan-headway-jam-sibuk-dipangkas",
+      "tanggal": "Nov 2026"
+    },
+    "lrtjbdJawapos": {
+      "judul": "Uji coba LRT Jabodebek 452 perjalanan, waktu tunggu hanya 8 menit",
+      "penerbit": "Jawa Pos",
+      "url": "https://www.jawapos.com/jabodetabek/2611190151/uji-coba-lrt-jabodebek-452-perjalanan-hari-ini-waktu-tunggu-hanya-8-menit",
+      "tanggal": "19 Nov 2026"
+    },
+    "mrtBisnis": {
+      "judul": "Jadwal MRT Jakarta: lewat tiap 5 menit saat jam sibuk",
+      "penerbit": "Bisnis.com",
+      "url": "https://ekonomi.bisnis.com/read/20230509/98/1654194/jadwal-terbaru-mrt-jakarta-lewat-tiap-5-menit-saat-jam-sibuk",
+      "tanggal": "Mei 2023"
+    },
+    "osm": {
+      "judul": "OpenStreetMap: data rel & stasiun (lisensi ODbL)",
+      "penerbit": "OpenStreetMap contributors",
+      "url": "https://www.openstreetmap.org/copyright"
+    },
+    "openfreemap": {
+      "judul": "OpenFreeMap: peta dasar (tiles)",
+      "penerbit": "OpenFreeMap",
+      "url": "https://openfreemap.org"
+    },
+    "photon": {
+      "judul": "Photon: pencarian nama tempat",
+      "penerbit": "komoot",
+      "url": "https://photon.komoot.io"
+    },
+    "gemini": {
+      "judul": "Gemini API: membaca pertanyaan & merangkum jawaban di Tanya AI",
+      "penerbit": "Google",
+      "url": "https://ai.google.dev"
+    },
+    "resmiKci": {
+      "judul": "KAI Commuter (KRL & KA Bandara)",
+      "penerbit": "Situs resmi",
+      "url": "https://commuterline.id"
+    },
+    "resmiKai": {
+      "judul": "KAI (LRT Jabodebek, aplikasi Access by KAI)",
+      "penerbit": "Situs resmi",
+      "url": "https://www.kai.id"
+    },
+    "resmiMrt": {
+      "judul": "MRT Jakarta",
+      "penerbit": "Situs resmi",
+      "url": "https://jakartamrt.co.id"
+    },
+    "resmiLrtj": {
+      "judul": "LRT Jakarta",
+      "penerbit": "Situs resmi",
+      "url": "https://www.lrtjakarta.co.id"
+    }
+  },
+  "grup": [
+    {
+      "id": "tarif",
+      "judul": "Tarif",
+      "keterangan": "Tarif dihitung dari aturan yang diberitakan: KRL Rp3.000 untuk 25 km pertama lalu +Rp1.000 per 10 km; MRT Rp3.000 + Rp1.000 per stasiun (maks Rp14.000); LRT Jakarta flat Rp5.000; LRT Jabodebek Rp5.000 + Rp700/km (maks Rp20.000 jam sibuk, Rp10.000 di luar itu); KA Bandara Rp35.000–Rp85.000 tergantung stasiun.",
+      "sumber": [
+        "tarifKrlDetik",
+        "tarifKrlPanduan",
+        "tarifMrtTiket",
+        "tarifMrtDealls",
+        "tarifLrtjbdCnn",
+        "tarifLrtjbdDealls",
+        "tarifLrtjKompas",
+        "bandaraBisnis",
+        "bandaraGebrak",
+        "bandaraMetro"
+      ]
+    },
+    {
+      "id": "jam",
+      "judul": "Jam operasional",
+      "keterangan": "Jam kereta pertama & terakhir per jalur (GAPEKA 2026, berlaku 1 Desember 2026). Dipakai untuk peringatan kalau rute dicari di luar jam operasi.",
+      "sumber": [
+        "jamKrlKatadata",
+        "jamKrlOwrite",
+        "jamKrlKompas",
+        "jamCikarang",
+        "jamRangkas",
+        "jamTangerang",
+        "jamPriok",
+        "jamMrt",
+        "jamLrtjbd",
+        "jamLrtj",
+        "jamBandaraBogor",
+        "bandaraMetro"
+      ]
+    },
+    {
+      "id": "jadwal",
+      "judul": "Jadwal & perubahan GAPEKA 2026",
+      "keterangan": "Jumlah perjalanan, perubahan per lintas, dan jarak antar-kereta. Angka yang tidak ada sumbernya ditandai \"perkiraan\".",
+      "sumber": [
+        "jadwalCnn",
+        "jadwalMetro",
+        "jadwalKompas",
+        "jadwalPeriskop",
+        "jadwalSuaraGarut",
+        "jadwalJubi",
+        "jadwalMedcom",
+        "jadwalSuara",
+        "lrtjbdInvestor",
+        "lrtjbdJawapos",
+        "mrtBisnis",
+        "tarifMrtDealls",
+        "bandaraMetro",
+        "jamBandaraBogor"
+      ]
+    },
+    {
+      "id": "peta",
+      "judul": "Peta, stasiun & pencarian",
+      "keterangan": "Posisi stasiun, bentuk rel, dan urutan stasiun dari OpenStreetMap. Waktu tempuh diperkirakan dari panjang rel, bukan jadwal resmi.",
+      "sumber": [
+        "osm",
+        "openfreemap",
+        "photon",
+        "gemini"
+      ]
+    },
+    {
+      "id": "resmi",
+      "judul": "Cek ulang di sumber resmi",
+      "keterangan": "Sebagian besar angka di atas berasal dari media dan situs panduan. Sebelum berangkat, pastikan lewat kanal resmi operator.",
+      "sumber": [
+        "resmiKci",
+        "resmiKai",
+        "resmiMrt",
+        "resmiLrtj"
+      ]
+    }
+  ]
+}

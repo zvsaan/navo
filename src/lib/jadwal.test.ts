@@ -1,0 +1,56 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { FREKUENSI, PERUBAHAN, PERJALANAN_KRL, kelompok, statusJalur, jamSibuk } from "./jadwal";
+import { SUMBER } from "./sumber";
+import { jaringan } from "./jaringan";
+
+// Jam WIB yang tidak tergantung zona waktu mesin. 8 Des 2026 = Selasa, 12 Des 2026 = Sabtu.
+const wib = (tgl: number, h: number, m = 0) => new Date(Date.UTC(2026, 11, tgl, h - 7, m));
+
+test("semua jalur punya data frekuensi & sumbernya terdaftar", () => {
+  for (const j of jaringan.jalur) {
+    const f = FREKUENSI[j.id];
+    assert.ok(f, `frekuensi ${j.id} belum ada`);
+    assert.ok(f.sibuk > 0 && f.biasa >= f.sibuk, `${j.id}: angka tidak masuk akal`);
+    // angka yang bukan perkiraan wajib punya sumber
+    if (!f.perkiraan) assert.ok(f.sumber.length > 0, `${j.id} tanpa sumber tapi tidak ditandai perkiraan`);
+    for (const s of f.sumber) assert.ok(SUMBER[s], `sumber ${s} tidak terdaftar`);
+  }
+  for (const p of PERUBAHAN) {
+    assert.ok(FREKUENSI[p.jalur], `perubahan untuk jalur tak dikenal ${p.jalur}`);
+    assert.ok(p.sumber.length > 0 && p.sumber.every((s) => SUMBER[s]));
+  }
+  assert.ok(PERJALANAN_KRL.sumber.every((s) => SUMBER[s]));
+  assert.equal(PERJALANAN_KRL.kerja.baru, 1079);
+});
+
+test("kelompok jalur untuk filter", () => {
+  assert.equal(kelompok("krl-bogor"), "krl");
+  assert.equal(kelompok("ka-bandara"), "bandara");
+  assert.equal(kelompok("mrt-ns"), "mrt");
+  assert.equal(kelompok("lrt-jakarta"), "lrt");
+  assert.equal(kelompok("lrt-bekasi"), "lrt");
+});
+
+test("MRT: jam sibuk hari kerja tiap 5 menit, siang tiap 10, akhir pekan tiap 10", () => {
+  assert.equal(statusJalur("mrt-ns", wib(8, 8)).tiap, 5);
+  assert.equal(statusJalur("mrt-ns", wib(8, 13)).tiap, 10);
+  assert.equal(jamSibuk("mrt-ns", wib(12, 8)), false);
+  assert.equal(statusJalur("mrt-ns", wib(12, 8)).tiap, 10);
+});
+
+test("status buka/tutup memakai WIB", () => {
+  const siang = statusJalur("krl-bogor", wib(8, 13));
+  assert.equal(siang.buka, true);
+  assert.ok(siang.progres! > 0 && siang.progres! < 1);
+  assert.match(siang.keterangan, /Terakhir ±23\.55/);
+
+  const subuh = statusJalur("krl-priok", wib(8, 4));
+  assert.equal(subuh.buka, false);
+  assert.equal(subuh.label, "Belum buka");
+  assert.match(subuh.keterangan, /Buka 05\.30 · 1 j 30 m lagi/);
+
+  const malam = statusJalur("krl-priok", wib(8, 22));
+  assert.equal(malam.label, "Sudah tutup");
+  assert.equal(malam.progres, null);
+});

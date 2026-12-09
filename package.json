@@ -1,0 +1,38 @@
+{
+  "name": "navo",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --import tsx --test src/lib/*.test.ts",
+    "data": "node scripts/bangun-data.mjs && tsx scripts/bangun-skema.ts",
+    "skema": "tsx scripts/bangun-skema.ts",
+    "unduh-osm": "node scripts/unduh-osm.mjs",
+    "perbarui-data": "npm run unduh-osm && npm run data && npm test",
+    "ikon": "node scripts/buat-ikon.mjs"
+  },
+  "dependencies": {
+    "jose": "^6.2.19",
+    "maplibre-gl": "^5",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

@@ -1,0 +1,22 @@
+import { z } from "zod";
+import { tanyaAsisten } from "@/lib/asisten";
+import { GalatAI } from "@/lib/ai";
+import { sudahMasuk } from "@/lib/sesi";
+
+const Masukan = z.object({
+  riwayat: z.array(z.object({ peran: z.enum(["saya", "ai"]), teks: z.string().max(1500) })).min(1).max(30),
+  lokasi: z.object({ lon: z.number(), lat: z.number() }).optional(),
+});
+
+export async function POST(req: Request) {
+  if (!(await sudahMasuk())) return Response.json({ galat: "Masuk dulu untuk memakai AI." }, { status: 401 });
+  const hasil = Masukan.safeParse(await req.json().catch(() => null));
+  if (!hasil.success) return Response.json({ galat: "Pesan tidak valid." }, { status: 400 });
+  try {
+    return Response.json(await tanyaAsisten(hasil.data.riwayat, hasil.data.lokasi));
+  } catch (e) {
+    const pesan = e instanceof GalatAI ? e.message : "Terjadi kesalahan. Coba lagi.";
+    if (!(e instanceof GalatAI)) console.error(e);
+    return Response.json({ galat: pesan }, { status: 500 });
+  }
+}

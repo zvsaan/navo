@@ -1,0 +1,98 @@
+"use client";
+// Perencana rute: Dari/Ke, pilihan rute (tercepat / sedikit transit / alternatif), timeline, ikuti perjalanan.
+import type { Rute } from "@/lib/rute";
+import { useRuteFavorit, samaTitik, type TitikLabel } from "@/lib/simpanan";
+import KotakCari from "../KotakCari";
+import { KartuJam, KartuTarif, RingkasRute, TimelineRute } from "../KartuRute";
+import Ikon from "../Ikon";
+import Kepala from "../Kepala";
+
+export default function PanelRute(props: {
+  asal: TitikLabel | null;
+  tujuan: TitikLabel | null;
+  onAsal: (t: TitikLabel | null) => void;
+  onTujuan: (t: TitikLabel | null) => void;
+  onTukar: () => void;
+  pilihan: (Rute & { label: string })[];
+  aktif: number;
+  onAktif: (i: number) => void;
+  fokusKe?: boolean;
+  ikuti: boolean;
+  onIkuti: () => void;
+  galatIkuti: string;
+  lewat: Set<string>;
+  dekat: string | null;
+  onStasiun: (id: string) => void;
+  onKembali: () => void;
+  onPeta: () => void;
+  onSumber: () => void;
+}) {
+  const [favRute, aturFavRute] = useRuteFavorit();
+  const { asal, tujuan, pilihan, aktif } = props;
+  const r = pilihan[aktif];
+  const sudahFav = asal && tujuan && favRute.some((f) => samaTitik(f.asal, asal) && samaTitik(f.tujuan, tujuan));
+  const lengkap = asal && tujuan;
+
+  return (
+    <div className="isi">
+      <Kepala judul="Cari Rute" onKembali={props.onKembali} />
+      <div className="kotak-rute">
+        <div className="kotak-rute-isian">
+          <KotakCari label="Dari" placeholder="Dari stasiun / tempat" nilai={asal} onPilih={props.onAsal} lokasiSaya titikWarna="var(--biru)" />
+          <span className="kotak-rute-garis" aria-hidden="true" />
+          <KotakCari label="Ke" placeholder="Ke stasiun / tempat" nilai={tujuan} onPilih={props.onTujuan} titikWarna="var(--pink)" autoFocus={props.fokusKe} />
+        </div>
+        <button type="button" className="tombol-bulat tombol-tukar" onClick={props.onTukar} aria-label="Tukar asal dan tujuan"><Ikon nama="tukar" /></button>
+      </div>
+
+      {!lengkap && (
+        <div className="kosong">
+          <Ikon nama="rute" ukuran={30} />
+          <p>Isi asal dan tujuan. Bisa nama stasiun, mall, kantor, atau kampus. Kamu juga bisa ketuk stasiun di peta.</p>
+        </div>
+      )}
+
+      {lengkap && pilihan.length === 0 && <div className="kosong"><p>Rute tidak ditemukan. Coba titik lain yang lebih dekat ke stasiun.</p></div>}
+
+      {lengkap && pilihan.length > 0 && (
+        <>
+          <ul className="pilihan-rute" role="tablist" aria-label="Pilihan rute">
+            {pilihan.map((p, i) => (
+              <li key={i}>
+                <button type="button" role="tab" aria-selected={i === aktif} className={`kartu-pilihan ${i === aktif ? "aktif" : ""}`} onClick={() => props.onAktif(i)}>
+                  <span className="label-pilihan">{p.label}</span>
+                  <RingkasRute r={p} />
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          {r && (
+            <>
+              <div className="aksi-dua">
+                <button type="button" className={`tombol ${props.ikuti ? "tombol--pink" : "tombol--biru"}`} onClick={props.onIkuti}>
+                  <Ikon nama="naviga" ukuran={18} /> {props.ikuti ? "Berhenti" : "Ikuti rute"}
+                </button>
+                <button type="button" className="tombol tombol--garis" aria-pressed={!!sudahFav}
+                  onClick={() => aturFavRute((l) => sudahFav ? l.filter((f) => !(samaTitik(f.asal, asal!) && samaTitik(f.tujuan, tujuan!))) : [{ asal: asal!, tujuan: tujuan!, kapan: Date.now() }, ...l].slice(0, 20))}>
+                  <Ikon nama="hati" ukuran={18} isi={!!sudahFav} /> {sudahFav ? "Tersimpan" : "Simpan"}
+                </button>
+              </div>
+              {props.galatIkuti && <p className="cari-galat">{props.galatIkuti}</p>}
+              {props.ikuti && !props.galatIkuti && (
+                <p className="info-ikuti">{props.dekat ? "Posisimu ditandai di timeline & peta. Stasiun yang sudah lewat dicoret." : "Menunggu GPS… dekati stasiun pada rute ini."}</p>
+              )}
+              <KartuJam r={r} onSumber={props.onSumber} />
+              <KartuTarif r={r} onSumber={props.onSumber} />
+              <TimelineRute r={r} lewat={props.lewat} dekat={props.dekat} onStasiun={props.onStasiun} />
+              <p className="catatan-kecil">Waktu tempuh & tunggu adalah perkiraan dari jarak rel, bukan jadwal resmi.</p>
+              <div className="bawah-lengket">
+                <button type="button" className="tombol-utama" onClick={props.onPeta}>Lihat di peta</button>
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

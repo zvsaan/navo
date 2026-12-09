@@ -1,0 +1,104 @@
+// Tipe & akses data jaringan rel (dibuat oleh scripts/bangun-data.mjs dari OpenStreetMap).
+import data from "@/data/jaringan.json";
+
+export type Koordinat = [number, number]; // [lon, lat]
+export type NamaJaringan = "KRL" | "MRT" | "LRTJ" | "LRTJBD";
+
+export type Stasiun = { id: string; nama: string; jaringan: NamaJaringan; lon: number; lat: number; jalur: string[]; kode?: string };
+export type Layanan = { id: string; nama: string; stasiun: string[]; segmen: Koordinat[][]; meter: number[] };
+export type Jalur = {
+  id: string; nama: string; singkat: string; jaringan: NamaJaringan; warna: string;
+  kmj: number; henti: number; tunggu: number; relasi: number[]; urutan: string[]; layanan: Layanan[];
+};
+export type Transit = { a: string; b: string; menit: number; catatan: string };
+export type Jaringan = { dibuat: string; sumber: string; stasiun: Stasiun[]; jalur: Jalur[]; transit: Transit[] };
+
+export const jaringan = data as unknown as Jaringan;
+
+export const LABEL_JARINGAN: Record<NamaJaringan, string> = {
+  KRL: "KRL",
+  MRT: "MRT Jakarta",
+  LRTJ: "LRT Jakarta",
+  LRTJBD: "LRT Jabodebek",
+};
+
+const petaStasiun = new Map(jaringan.stasiun.map((s) => [s.id, s]));
+const petaJalur = new Map(jaringan.jalur.map((j) => [j.id, j]));
+export const stasiunById = (id: string) => petaStasiun.get(id);
+export const jalurById = (id: string) => petaJalur.get(id);
+
+const R = 6371000;
+const rad = (d: number) => (d * Math.PI) / 180;
+/** Jarak garis lurus (meter). */
+export function jarak(a: { lon: number; lat: number }, b: { lon: number; lat: number }) {
+  const x = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+
+/** Menit jalan kaki: jarak lurus × 1,3 (belokan jalan), 75 m/menit (±4,5 km/jam). */
+export const menitJalan = (meter: number) => Math.max(1, Math.round((meter * 1.3) / 75));
+
+export const normal = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+
+const ALIAS: Record<string, string[]> = {
+  "mrt-dukuh-atas-bni": ["dukuh atas"],
+  "lrtjbd-dukuh-atas-bank-syariah-indonesia": ["dukuh atas", "dukuh atas bsi"],
+  "krl-bni-city": ["dukuh atas", "bni city", "sudirman baru"],
+  "krl-jakarta-kota": ["kota", "beos"],
+  "krl-bandara-soekarno-hatta": ["bandara", "soetta", "cengkareng", "airport", "soekarno hatta"],
+  "lrtjbd-jatimulya": ["bekasi timur lrt"],
+  "krl-tanjung-priuk": ["priok", "tanjung priok"],
+  "mrt-bundaran-hi-bank-jakarta": ["bundaran hi", "bhi", "thamrin"],
+  "mrt-lebak-bulus-bank-syariah-indonesia": ["lebak bulus", "lebakbulus"],
+  "lrtj-boulevard-utara-summarecon-mall": ["mall kelapa gading", "mkg", "summarecon kelapa gading"],
+  "lrtj-velodrome": ["rawamangun lrt"],
+};
+
+/** Cari stasiun dari teks bebas. */
+export function cariStasiun(teks: string, batas = 8): Stasiun[] {
+  return nilaiStasiun(teks, batas).map((h) => h.s);
+}
+
+/** Stasiun yang yakin dimaksud (cocok persis/awalan/semua kata), atau null kalau ragu. */
+export function stasiunYakin(teks: string): Stasiun | null {
+  const [h] = nilaiStasiun(teks, 1);
+  return h && h.skor >= 50 ? h.s : null;
+}
+
+/** Skor: cocok persis 100 > awalan 80 > bagian 60 > semua kata 50 > sebagian kata (≤40). */
+export function nilaiStasiun(teks: string, batas = 8): { s: Stasiun; skor: number }[] {
+  const q = normal(teks).replace(/^(stasiun|st|halte|mrt|krl|lrt)\s+/, "");
+  if (!q) return [];
+  const kataQ = q.split(" ");
+  const hasil: { s: Stasiun; skor: number }[] = [];
+  for (const s of jaringan.stasiun) {
+    const nama = normal(s.nama);
+    const semua = [nama, ...(ALIAS[s.id] ?? [])];
+    let skor = 0;
+    for (const n of semua) {
+      if (n === q) skor = Math.max(skor, 100);
+      else if (n.startsWith(q)) skor = Math.max(skor, 80);
+      else if (n.includes(q)) skor = Math.max(skor, 60);
+      else {
+        const kataN = n.split(" ");
+        const cocok = kataQ.filter((k) => kataN.some((w) => w.startsWith(k)));
+        if (cocok.length === kataQ.length) skor = Math.max(skor, 50);
+        else if (cocok.length / kataQ.length >= 0.5) {
+          // bobot = panjang huruf yang cocok, supaya kata khas ("summarecon") menang atas kata umum
+          const huruf = cocok.join("").length / kataQ.join("").length;
+          skor = Math.max(skor, 40 * huruf);
+        }
+      }
+    }
+    if (skor > 0) hasil.push({ s, skor: skor + (s.jalur.length > 1 ? 1 : 0) });
+  }
+  return hasil.sort((a, b) => b.skor - a.skor || a.s.nama.length - b.s.nama.length).slice(0, batas);
+}
+
+/** Stasiun terdekat dari sebuah titik, urut dari yang paling dekat. */
+export function stasiunTerdekat(titik: { lon: number; lat: number }, batas = 4, maksMeter = 3000) {
+  const semua = jaringan.stasiun.map((s) => ({ s, meter: jarak(titik, s) })).sort((a, b) => a.meter - b.meter);
+  const dekat = semua.filter((x) => x.meter <= maksMeter).slice(0, batas);
+  return dekat.length ? dekat : semua.slice(0, 2);
+}

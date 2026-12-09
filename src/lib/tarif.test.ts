@@ -1,0 +1,58 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { cariRute } from "./rute";
+import { hitungTarif, tarifKrl, tarifLrtJabodebek, tarifMrt } from "./tarif";
+
+const st = (id: string) => ({ jenis: "stasiun" as const, id });
+// Selasa 9 Des 2026: 07.30 (jam sibuk) dan 13.00 (bukan jam sibuk); Sabtu 12 Des 07.30
+const SIBUK = new Date(2026, 11, 8, 7, 30);
+const SEPI = new Date(2026, 11, 8, 13, 0);
+const SABTU = new Date(2026, 11, 12, 7, 30);
+
+test("rumus KRL: Rp3.000 sampai 25 km, +Rp1.000 per 10 km berikutnya", () => {
+  assert.equal(tarifKrl(10_000), 3000);
+  assert.equal(tarifKrl(25_000), 3000);
+  assert.equal(tarifKrl(25_100), 4000);
+  assert.equal(tarifKrl(35_000), 4000);
+  assert.equal(tarifKrl(54_000), 6000);
+});
+
+test("rumus MRT: Rp3.000 + Rp1.000 per stasiun, maks Rp14.000", () => {
+  assert.equal(tarifMrt(1), 4000);
+  assert.equal(tarifMrt(5), 8000);
+  assert.equal(tarifMrt(12), 14000);
+});
+
+test("rumus LRT Jabodebek: Rp5.000 + Rp700/km, batas beda jam sibuk & tidak", () => {
+  assert.equal(tarifLrtJabodebek(800, SIBUK).rp, 5000);
+  assert.equal(tarifLrtJabodebek(5_000, SEPI).rp, 7800);
+  assert.equal(tarifLrtJabodebek(40_000, SIBUK).rp, 20000);
+  assert.equal(tarifLrtJabodebek(40_000, SEPI).rp, 10000);
+  assert.equal(tarifLrtJabodebek(40_000, SABTU).rp, 10000);
+});
+
+test("Bogor → Jakarta Kota: KRL Rp6.000", () => {
+  const t = hitungTarif(cariRute(st("krl-bogor"), st("krl-jakarta-kota"))!, SEPI);
+  assert.equal(t.total, 6000);
+  assert.equal(t.rincian.length, 1);
+});
+
+test("Lebak Bulus → Bundaran HI: MRT Rp14.000", () => {
+  const t = hitungTarif(cariRute(st("mrt-lebak-bulus-bank-syariah-indonesia"), st("mrt-bundaran-hi-bank-jakarta"))!, SEPI);
+  assert.equal(t.total, 14000);
+});
+
+test("Lebak Bulus → Boulevard Utara: MRT + KRL + LRT Jakarta dijumlah per moda", () => {
+  const t = hitungTarif(cariRute(st("mrt-lebak-bulus-bank-syariah-indonesia"), st("lrtj-boulevard-utara-summarecon-mall"))!, SEPI);
+  assert.deepEqual(t.rincian.map((x) => x.moda), ["MRT", "KRL", "LRT Jakarta"]);
+  assert.equal(t.rincian[2].rp, 5000);
+  assert.equal(t.total, t.rincian.reduce((a, x) => a + x.rp, 0));
+});
+
+test("KA Bandara: BNI City Rp70.000, Batuceper Rp35.000, Bogor promo Rp85.000", () => {
+  const ke = st("krl-bandara-soekarno-hatta");
+  const bandara = (asal: string) => hitungTarif(cariRute(st(asal), ke)!, SEPI).rincian.find((x) => x.moda === "KA Bandara")?.rp;
+  assert.equal(bandara("krl-bni-city"), 70000);
+  assert.equal(bandara("krl-batu-ceper"), 35000);
+  assert.equal(bandara("krl-bogor"), 85000);
+});

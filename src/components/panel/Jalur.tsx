@@ -1,0 +1,136 @@
+"use client";
+// Semua jalur & detail satu jalur (kepala sederhana, tentang, jam operasi, urutan stasiun).
+import { useState } from "react";
+import { jaringan, jalurById, stasiunById, LABEL_JARINGAN, type Jalur as TJalur, type NamaJaringan } from "@/lib/jaringan";
+import { useJalurFavorit } from "@/lib/simpanan";
+import { namaPendek } from "@/lib/skema-tata";
+import { ChipJalur } from "../KartuRute";
+import BarisJalur, { namaTampil } from "../BarisJalur";
+import Kepala from "../Kepala";
+import Ikon from "../Ikon";
+import { JAM, rentangJam } from "@/lib/operasional";
+
+export function DaftarJalur({ onJalur, onKembali }: { onJalur: (id: string) => void; onKembali: () => void }) {
+  const grup = (["KRL", "MRT", "LRTJ", "LRTJBD"] as NamaJaringan[]).map((n) => ({ n, jalur: jaringan.jalur.filter((j) => j.jaringan === n) }));
+  return (
+    <div className="isi">
+      <Kepala judul="Semua Jalur" onKembali={onKembali} />
+      {grup.map(({ n, jalur }) => (
+        <section key={n} className="seksi">
+          <h2 className="judul-seksi">{LABEL_JARINGAN[n]}</h2>
+          <ul className="jd-daftar">{jalur.map((j) => <li key={j.id}><BarisJalur id={j.id} onBuka={() => onJalur(j.id)} keterangan={`${j.urutan.length} stasiun`} /></li>)}</ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export function ujungLayanan(j: TJalur) {
+  const s = j.layanan[0].stasiun;
+  return s[0] === s.at(-1) ? s[Math.floor((s.length - 1) / 2)] : s.at(-1)!;
+}
+
+type Bagian = { judul?: string; stasiun: string[]; kembaliKe?: string };
+function bagianJalur(j: TJalur): Bagian[] {
+  const [utama, ...cabang] = j.layanan;
+  const daftarUtama = [...new Set(utama.stasiun)];
+  const hasil: Bagian[] = [];
+  if (utama.stasiun[0] === utama.stasiun.at(-1)) {
+    const sampai = utama.stasiun.indexOf(daftarUtama.at(-1)!);
+    hasil.push({ stasiun: daftarUtama, kembaliKe: utama.stasiun[sampai + 1] });
+  } else hasil.push({ stasiun: daftarUtama });
+  for (const c of cabang) {
+    const baru = c.stasiun.filter((s) => !daftarUtama.includes(s));
+    if (!baru.length) continue;
+    const dari = c.stasiun[c.stasiun.indexOf(baru[0]) - 1];
+    hasil.push({ judul: `Cabang dari ${namaPendek(stasiunById(dari)?.nama ?? "")}`, stasiun: [dari, ...baru] });
+  }
+  return hasil;
+}
+
+export function DetailJalur({ id, onKembali, onStasiun, onPeta, onSumber }: { id: string; onKembali: () => void; onStasiun: (id: string) => void; onPeta: () => void; onSumber: () => void }) {
+  const j = jalurById(id)!;
+  const [fav, aturFav] = useJalurFavorit();
+  const [semua, setSemua] = useState(false);
+  const suka = fav.includes(id);
+  const km = j.layanan[0].meter.reduce((a, b) => a + b, 0) / 1000;
+  const awal = namaPendek(stasiunById(j.layanan[0].stasiun[0])!.nama), akhir = namaPendek(stasiunById(ujungLayanan(j))!.nama);
+  const transitJalan = new Map<string, string[]>();
+  for (const t of jaringan.transit) for (const [x, y] of [[t.a, t.b], [t.b, t.a]]) transitJalan.set(x, [...(transitJalan.get(x) ?? []), y]);
+  const titikTransit = j.urutan.filter((sid) => stasiunById(sid)!.jalur.length > 1 || transitJalan.has(sid));
+  const bagian = bagianJalur(j);
+  const melingkar = !!bagian[0].kembaliKe;
+
+  return (
+    <div className="detail">
+      <div className="detail-lembar">
+        <Kepala judul="" onKembali={onKembali} kanan={<button type="button" className="tombol-bulat" onClick={onPeta} aria-label="Lihat di peta"><Ikon nama="peta" /></button>} />
+        <h1 className="detail-judul">{namaTampil(id)}</h1>
+        <div className="detail-meta">
+          <span><i style={{ background: j.warna }} />{LABEL_JARINGAN[j.jaringan]}</span>
+          <span><Ikon nama="kereta" ukuran={15} />{j.urutan.length} stasiun</span>
+          {rentangJam(id) && <span><Ikon nama="jam" ukuran={15} />{rentangJam(id)}</span>}
+        </div>
+
+        <section className="seksi">
+          <h2 className="judul-seksi">Tentang</h2>
+          <p className="paragraf">
+            {melingkar
+              ? `Lin melingkar dari ${awal} lewat ${akhir} lalu kembali, sepanjang ±${Math.round(km)} km.`
+              : `Menghubungkan ${awal} dan ${akhir} sepanjang ±${Math.round(km)} km.`}{" "}
+            Ada {titikTransit.length} titik transit ke jalur lain. Ujung ke ujung ±{Math.round((km / j.kmj) * 60)} menit, kereta datang tiap ±{j.tunggu * 2} menit (perkiraan).
+          </p>
+          {JAM[id] && (
+            <div className="info-jam">
+              <span className="info-jam-ikon"><Ikon nama="jam" ukuran={18} /></span>
+              <span className="info-jam-teks"><b>Jam operasi {rentangJam(id)}</b><small>{JAM[id].catatan}</small></span>
+            </div>
+          )}
+          <button type="button" className="tautan-sumber" onClick={onSumber}><Ikon nama="buku" ukuran={15} /> Sumber data & jam operasi</button>
+        </section>
+
+        {bagian.map((b, bi) => {
+          const tampil = semua || bi > 0 ? b.stasiun : b.stasiun.slice(0, 8);
+          return (
+            <section key={bi} className="seksi">
+              <h2 className="judul-seksi">{b.judul ?? "Daftar stasiun"}</h2>
+              <ol className="garis-stasiun" style={{ "--warna": j.warna } as React.CSSProperties}>
+                {tampil.map((sid, i) => {
+                  const s = stasiunById(sid)!;
+                  const lain = s.jalur.filter((x) => x !== j.id);
+                  const jalanJalur = (transitJalan.get(sid) ?? []).flatMap((x) => stasiunById(x)!.jalur).filter((x, k, a) => a.indexOf(x) === k && !lain.includes(x) && x !== j.id);
+                  const ujung = i === 0 || (i === b.stasiun.length - 1 && !b.kembaliKe);
+                  return (
+                    <li key={sid} className={`${ujung ? "ujung" : ""} ${lain.length || jalanJalur.length ? "transit" : ""}`}>
+                      <button type="button" onClick={() => onStasiun(sid)}>
+                        <span className="gs-nama">{s.nama}{s.kode && <small>{s.kode}</small>}</span>
+                        {(lain.length > 0 || jalanJalur.length > 0) && (
+                          <span className="gs-transit">
+                            {lain.map((x) => <ChipJalur key={x} id={x} kecil />)}
+                            {jalanJalur.map((x) => <span key={x} className="gs-jalan"><Ikon nama="jalan" ukuran={12} /><ChipJalur id={x} kecil /></span>)}
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+              {!semua && bi === 0 && b.stasiun.length > 8 && (
+                <button type="button" className="tombol-lunak" onClick={() => setSemua(true)}>Tampilkan {b.stasiun.length - 8} stasiun lagi</button>
+              )}
+              {b.kembaliKe && (semua || b.stasiun.length <= 8) && <p className="catatan-kecil gs-kembali">↺ Lin melingkar: kembali ke {stasiunById(b.kembaliKe)!.nama}</p>}
+            </section>
+          );
+        })}
+      </div>
+
+      <div className="bawah-lengket bawah-aksi">
+        <button type="button" className={`tombol-simpan ${suka ? "aktif" : ""}`} aria-pressed={suka} aria-label={suka ? "Hapus dari tersimpan" : "Simpan jalur"}
+          onClick={() => aturFav((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]))}>
+          <Ikon nama="simpan" isi={suka} />
+        </button>
+        <button type="button" className="tombol-utama" onClick={onPeta}>Lihat di peta</button>
+      </div>
+    </div>
+  );
+}

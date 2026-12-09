@@ -1,0 +1,393 @@
+{
+  "$catatan": "Data jadwal, jam operasi & tarif. Edit file ini kalau ada perubahan dari operator, lalu perbarui src/data/sumber.json. Divalidasi saat aplikasi jalan (src/lib/layanan.ts).",
+  "diperiksa": "9 Desember 2026",
+  "gapeka": {
+    "nama": "GAPEKA 2026",
+    "berlaku": "1 Desember 2026"
+  },
+  "perjalananKrl": {
+    "kerja": {
+      "lama": 1065,
+      "baru": 1079
+    },
+    "libur": {
+      "lama": 1032,
+      "baru": 1055
+    },
+    "sumber": [
+      "jadwalMetro",
+      "jadwalSuaraGarut",
+      "jadwalJubi"
+    ]
+  },
+  "jamSibuk": {
+    "umum": [
+      [
+        "06:00",
+        "09:00"
+      ],
+      [
+        "16:00",
+        "20:00"
+      ]
+    ],
+    "mrt": [
+      [
+        "07:00",
+        "09:00"
+      ],
+      [
+        "17:00",
+        "19:00"
+      ]
+    ]
+  },
+  "jalur": {
+    "krl-bogor": {
+      "relasi": "Jakarta Kota ⇄ Bogor / Nambo",
+      "jam": {
+        "mulai": "04:00",
+        "selesai": "23:55",
+        "catatan": "Pertama dari Jakarta Kota 04.37; terakhir dari Jakarta Kota 23.07–23.55 (sumber berbeda).",
+        "sumber": [
+          "jamKrlKatadata",
+          "jamKrlOwrite",
+          "jamKrlKompas"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 8,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi GAPEKA 2026 untuk lintas ini.",
+        "sumber": []
+      }
+    },
+    "krl-cikarang": {
+      "relasi": "Lingkar Cikarang via Manggarai / Pasar Senen",
+      "jam": {
+        "mulai": "04:10",
+        "selesai": "23:55",
+        "catatan": "Keberangkatan pertama 04.10, terakhir 23.55.",
+        "sumber": [
+          "jamCikarang"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 17,
+        "biasa": 17,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "catatan": "Jarak antar-kereta berubah dari 15 jadi 17 menit.",
+        "sumber": [
+          "jadwalSuaraGarut",
+          "jadwalSuara"
+        ]
+      }
+    },
+    "krl-rangkas": {
+      "relasi": "Tanah Abang ⇄ Rangkasbitung",
+      "jam": {
+        "mulai": "03:55",
+        "selesai": "23:00",
+        "catatan": "Pertama dari Rangkasbitung 03.55. Jam terakhir belum terkonfirmasi (perkiraan ±23.00).",
+        "sumber": [
+          "jamRangkas"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 12,
+        "biasa": 15,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "sumber": []
+      }
+    },
+    "krl-tangerang": {
+      "relasi": "Duri ⇄ Tangerang",
+      "jam": {
+        "mulai": "04:27",
+        "selesai": "22:37",
+        "catatan": "Dari Tangerang: pertama 04.27, terakhir 22.37.",
+        "sumber": [
+          "jamTangerang"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 12,
+        "biasa": 15,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "sumber": []
+      }
+    },
+    "krl-priok": {
+      "relasi": "Jakarta Kota ⇄ Tanjung Priuk",
+      "jam": {
+        "mulai": "05:30",
+        "selesai": "21:00",
+        "catatan": "Dari Tanjung Priuk: pertama 05.30, terakhir 21.00.",
+        "sumber": [
+          "jamPriok"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 20,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "sumber": []
+      }
+    },
+    "ka-bandara": {
+      "relasi": "Manggarai / Bogor ⇄ Bandara Soetta",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Manggarai–Bandara ±tiap 30 menit, 05.00 sampai ±21.30–22.00. Dari Bogor/Depok Baru hanya 6 perjalanan/hari (Bogor 04.52–20.00).",
+        "sumber": [
+          "bandaraMetro",
+          "jamBandaraBogor"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 30,
+        "biasa": 30,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "catatan": "Dari Bogor & Depok Baru hanya 6 perjalanan sehari.",
+        "sumber": [
+          "bandaraMetro",
+          "jamBandaraBogor"
+        ]
+      }
+    },
+    "mrt-ns": {
+      "relasi": "Lebak Bulus ⇄ Bundaran HI",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "24:00",
+        "catatan": "Setiap hari 05.00–24.00.",
+        "sumber": [
+          "jamMrt"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 10,
+        "perkiraan": false,
+        "jamSibuk": "mrt",
+        "catatan": "Akhir pekan & hari libur tiap 10 menit.",
+        "sumber": [
+          "mrtBisnis",
+          "tarifMrtDealls"
+        ]
+      }
+    },
+    "lrt-jakarta": {
+      "relasi": "Kelapa Gading ⇄ Manggarai",
+      "jam": {
+        "mulai": "05:30",
+        "selesai": "23:00",
+        "catatan": "05.30–23.00 (ada sumber yang menyebut sampai 24.00).",
+        "sumber": [
+          "jamLrtj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 10,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi sejak rute ke Manggarai dibuka.",
+        "sumber": []
+      }
+    },
+    "lrt-cibubur": {
+      "relasi": "Dukuh Atas ⇄ Harjamukti",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "23:30",
+        "catatan": "Pertama 05.00–05.35 tergantung stasiun, terakhir ±23.30.",
+        "sumber": [
+          "jamLrtjbd"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 8,
+        "biasa": 11,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "catatan": "Pola uji coba 452 perjalanan: 8 menit jam sibuk, 10 menit 40 detik di luar jam sibuk.",
+        "sumber": [
+          "lrtjbdInvestor",
+          "lrtjbdJawapos"
+        ]
+      }
+    },
+    "lrt-bekasi": {
+      "relasi": "Dukuh Atas ⇄ Jatimulya",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "23:30",
+        "catatan": "Pertama 05.00–05.35 tergantung stasiun, terakhir ±23.30.",
+        "sumber": [
+          "jamLrtjbd"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 8,
+        "biasa": 11,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "catatan": "Pola uji coba 452 perjalanan: 8 menit jam sibuk, 10 menit 40 detik di luar jam sibuk.",
+        "sumber": [
+          "lrtjbdInvestor",
+          "lrtjbdJawapos"
+        ]
+      }
+    }
+  },
+  "bandaraTerbatas": {
+    "krl-bogor": [
+      "04:52",
+      "20:00"
+    ],
+    "krl-depok-baru": [
+      "05:22",
+      "20:30"
+    ]
+  },
+  "perubahan": [
+    {
+      "jalur": "krl-bogor",
+      "angka": "32 → 36",
+      "judul": "Lintas Nambo",
+      "teks": "Perjalanan per hari bertambah, ada KRL malam. KRL malam dari Nambo berhenti di Citayam/Depok, lanjut transit ke arah Kota.",
+      "sumber": [
+        "jadwalPeriskop",
+        "jadwalSuaraGarut"
+      ]
+    },
+    {
+      "jalur": "krl-bogor",
+      "angka": "+4",
+      "judul": "Lintas Bogor",
+      "teks": "Tambahan perjalanan jam sibuk setelah keluhan KRL penuh.",
+      "sumber": [
+        "jadwalMedcom",
+        "jadwalSuara"
+      ]
+    },
+    {
+      "jalur": "krl-cikarang",
+      "angka": "17 mnt",
+      "judul": "Lintas Bekasi/Cikarang",
+      "teks": "Jarak antar-kereta dari 15 jadi 17 menit, sebagian perjalanan dikurangi. KA 6058 & 5200 diperpanjang ke Cikarang sore hari.",
+      "sumber": [
+        "jadwalKompas",
+        "jadwalSuara",
+        "jadwalMedcom"
+      ]
+    },
+    {
+      "jalur": "krl-tangerang",
+      "angka": "+2",
+      "judul": "Lintas Tangerang",
+      "teks": "KA 2065 Tangerang–Duri 14.50 dan KA 2114 Duri–Tangerang 21.24.",
+      "sumber": [
+        "jadwalKompas"
+      ]
+    },
+    {
+      "jalur": "ka-bandara",
+      "angka": "6×",
+      "judul": "KA Bandara dari Bogor",
+      "teks": "Kereta bandara langsung dari Bogor & Depok Baru, 6 perjalanan sehari.",
+      "sumber": [
+        "jamBandaraBogor",
+        "bandaraBisnis"
+      ]
+    },
+    {
+      "jalur": "lrt-bekasi",
+      "angka": "8 mnt",
+      "judul": "LRT Jabodebek",
+      "teks": "Uji coba 452 perjalanan: kereta tiap 8 menit di jam sibuk (06–09 & 16–20).",
+      "sumber": [
+        "lrtjbdInvestor",
+        "lrtjbdJawapos"
+      ]
+    }
+  ],
+  "tarif": {
+    "krl": {
+      "dasar": 3000,
+      "kmDasar": 25,
+      "tambah": 1000,
+      "tiapKm": 10
+    },
+    "mrt": {
+      "dasar": 3000,
+      "perStasiun": 1000,
+      "maks": 14000
+    },
+    "lrtJakarta": {
+      "flat": 5000
+    },
+    "lrtJabodebek": {
+      "dasar": 5000,
+      "perKm": 700,
+      "maksSibuk": 20000,
+      "maksBiasa": 10000
+    },
+    "kaBandara": {
+      "normal": 70000,
+      "khusus": [
+        {
+          "stasiun": [
+            "krl-bogor",
+            "krl-depok-baru"
+          ],
+          "rp": 85000,
+          "catatan": "Tarif promo s.d. Jan 2027 (normal ±Rp130.000)"
+        },
+        {
+          "stasiun": [
+            "krl-rawa-buaya",
+            "krl-batu-ceper"
+          ],
+          "rp": 35000
+        }
+      ]
+    },
+    "ringkasan": [
+      {
+        "moda": "KRL",
+        "harga": "Rp3.000",
+        "rinci": "25 km pertama, lalu +Rp1.000 tiap 10 km"
+      },
+      {
+        "moda": "MRT",
+        "harga": "Rp3–14 rb",
+        "rinci": "Rp3.000 + Rp1.000 per stasiun"
+      },
+      {
+        "moda": "LRT Jakarta",
+        "harga": "Rp5.000",
+        "rinci": "Flat, jauh atau dekat sama"
+      },
+      {
+        "moda": "LRT Jabodebek",
+        "harga": "Rp5–20 rb",
+        "rinci": "Rp5.000 + Rp700/km · maks Rp10.000 di luar jam sibuk"
+      },
+      {
+        "moda": "KA Bandara",
+        "harga": "Rp35–85 rb",
+        "rinci": "Rawa Buaya/Batuceper 35 rb · BNI City/Duri/Manggarai 70 rb · Bogor/Depok promo 85 rb"
+      }
+    ]
+  }
+}
