@@ -1,10 +1,12 @@
-# Navo: Rute KRL, MRT & LRT Jabodetabek
+# Navo: Rute KRL, MRT, LRT & TransJakarta Jabodetabek
 
-PWA peta dan pencari rute kereta Jabodetabek: KRL, MRT Jakarta, LRT Jakarta, LRT Jabodebek, dan KA Bandara.
+PWA peta dan pencari rute Jabodetabek: KRL, MRT Jakarta, LRT Jakarta, LRT Jabodebek, KA Bandara, dan bus TransJakarta
+(13 koridor BRT + rute Transjabodetabek/Royaltrans yang sudah ada di OpenStreetMap).
 Bisa dipasang di layar utama HP (Android: tombol "Pasang"; iOS: Bagikan → Tambah ke Layar Utama).
 
 - **Peta**: MapLibre GL dengan ubin gratis OpenFreeMap (tanpa API key), plus peta rute skematik.
-- **Rute**: Dijkstra di `src/lib/rute.ts` (tercepat, sedikit transit, alternatif). Waktu tempuh adalah perkiraan dari panjang rel.
+- **Rute**: Dijkstra di `src/lib/rute.ts`, satu pilihan per kombinasi moda (Lewat KRL, TJ + MRT, ...). Bus dihitung searah.
+  Ke/dari stasiun > 1,5 km dihitung ojek/angkot (perkiraan). Waktu tempuh adalah perkiraan dari panjang rute.
 - **Tempat**: Photon (geocoder OSM gratis) lewat `/api/tempat`, lalu dicarikan stasiun terdekat + jalan kaki.
 - **Tanya AI**: Gemini (kuota gratis) hanya membaca maksud dan merangkum; rutenya tetap dihitung program (`src/lib/asisten.ts`).
   Dikunci password supaya kuota aman. Peta dan rute terbuka untuk semua.
@@ -37,7 +39,8 @@ npm run build && npm start
 npm run perbarui-data   # unduh relasi OSM → bangun jaringan.json → jalankan tes
 ```
 
-`scripts/unduh-osm.mjs` mengunduh semua relasi ke `data-osm/` dan hanya menimpa file kalau **semua** unduhan berhasil.
+`scripts/unduh-osm.mjs` mengunduh relasi ke `data-osm/` dan hanya menimpa file kalau **semua** unduhan berhasil.
+Tanpa `--semua` hanya relasi yang belum ada yang diunduh (praktis setelah menambah jalur baru di konfigurasi).
 Contoh cron mingguan (Senin 03.00) di server:
 
 ```cron

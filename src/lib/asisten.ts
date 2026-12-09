@@ -2,7 +2,7 @@
 import "server-only";
 import { z } from "zod";
 import { panggil, tanyaJson, GalatAI, type PesanAI } from "./ai";
-import { jaringan, jalurById, stasiunById, stasiunYakin, cariStasiun, LABEL_JARINGAN } from "./jaringan";
+import { jalurRel, jaringan, jalurById, jalurBus, stasiunById, stasiunYakin, cariStasiun, LABEL_JARINGAN } from "./jaringan";
 import { pilihanRute, type Rute, type Titik } from "./rute";
 import { cariTempat } from "./tempat";
 import { hitungTarif, rupiah } from "./tarif";
@@ -21,10 +21,11 @@ export type JawabanAsisten = {
   rute?: (Rute & { label: string })[];
 };
 
-// Ringkasan jaringan untuk konteks AI (nama jalur + urutan stasiun).
-const RINGKAS = jaringan.jalur
-  .map((j) => `${j.nama} (${LABEL_JARINGAN[j.jaringan]}): ${j.urutan.map((id) => stasiunById(id)!.nama).join(" – ")}`)
-  .join("\n");
+// Ringkasan jaringan untuk konteks AI: kereta lengkap dengan stasiunnya; TransJakarta cukup nama rutenya (halte terlalu banyak).
+const RINGKAS = [
+  ...jalurRel.map((j) => `${j.nama} (${LABEL_JARINGAN[j.jaringan]}): ${j.urutan.map((id) => stasiunById(id)!.nama).join(" – ")}`),
+  `TransJakarta: ${jaringan.jalur.filter(jalurBus).map((j) => j.nama).join("; ")}`,
+].join("\n");
 
 async function selesaikan(teks: string): Promise<(Titik & { label: string }) | null> {
   const yakin = stasiunYakin(teks);
@@ -43,7 +44,7 @@ export function teksRute(r: Rute): string {
     if (l.jenis === "jalan" && l.ojek) return `${i + 1}. Naik ojek/angkot ${l.dari} → ${l.ke} ±${l.menit} menit (perkiraan, ±${((l.meter ?? 0) / 1000).toFixed(1)} km garis lurus; tarif ojek tidak dihitung)`;
     if (l.jenis === "jalan") return `${i + 1}. Jalan kaki ${l.dari} → ${l.ke} ±${l.menit} menit${l.catatan && !l.catatan.startsWith("Jalan kaki ke") ? ` (${l.catatan})` : ""}`;
     const j = jalurById(l.jalur)!;
-    return `${i + 1}. Naik ${j.nama} dari ${l.dari} arah ${l.arah}, turun di ${l.ke} (${l.stasiun.length - 1} stasiun, ±${l.menit} menit)`;
+    return `${i + 1}. Naik ${j.nama} dari ${l.dari} arah ${l.arah}, turun di ${l.ke} (${l.stasiun.length - 1} ${jalurBus(j) ? "halte" : "stasiun"}, ±${l.menit} menit)`;
   });
   const t = hitungTarif(r);
   const tarif = t.rincian.map((x) => `${x.moda} ${rupiah(x.rp)}${x.catatan ? ` (${x.catatan})` : ""}`).join(" + ");
@@ -55,7 +56,7 @@ export async function tanyaAsisten(riwayat: PesanAI[], lokasi?: { lon: number; l
   const terakhir = riwayat.slice(-8);
   const maksud = await tanyaJson(
     [
-      "Kamu membaca pertanyaan orang tentang KRL, MRT, LRT, dan KA Bandara di Jabodetabek.",
+      "Kamu membaca pertanyaan orang tentang KRL, MRT, LRT, KA Bandara, dan bus TransJakarta di Jabodetabek.",
       'maksud: "rute" kalau ia ingin pergi dari satu tempat ke tempat lain; "info" kalau bertanya tentang jalur/stasiun/transportasi; "lain" kalau di luar itu.',
       "asal & tujuan: tulis nama stasiun/tempat/daerah PERSIS seperti yang dimaksud (boleh lengkapi dari percakapan sebelumnya). Tambahkan nama kota/daerah kalau disebut.",
       'asal = null kalau ia bilang "dari sini", "lokasi saya", atau tidak menyebut asal.',
@@ -82,7 +83,7 @@ export async function tanyaAsisten(riwayat: PesanAI[], lokasi?: { lon: number; l
     try {
       teks = await panggil(
         [
-          "Kamu asisten rute kereta Jabodetabek yang ramah. Jawab dalam bahasa Indonesia santai, singkat (maks 5 kalimat, boleh pakai daftar bernomor pendek).",
+          "Kamu asisten rute kereta & TransJakarta Jabodetabek yang ramah. Jawab dalam bahasa Indonesia santai, singkat (maks 5 kalimat, boleh pakai daftar bernomor pendek).",
           "Gunakan HANYA rute di FAKTA. Jangan menambah stasiun, jalur, tarif, atau jadwal yang tidak ada di fakta.",
           "Sebut naik apa, turun di mana, pindah di mana, dan perkiraan tarif total dari FAKTA (bilang itu perkiraan). Kalau ada PERINGATAN JAM OPERASI, sebut paling awal. Beri satu tips praktis singkat kalau relevan (mis. ikuti petunjuk transit).",
           `Asal: ${asal.label}${asal.jenis === "tempat" ? " (tempat)" : ""}. Tujuan: ${tujuan.label}${tujuan.jenis === "tempat" ? " (tempat)" : ""}.`,

@@ -135,3 +135,31 @@ test("tujuan dekat: jalan kaki saja", () => {
   const b: Titik = { jenis: "tempat", nama: "B", lon: 106.8030, lat: -6.2380 };
   assert.equal(pilihanRute(a, b)[0].label, "Jalan kaki");
 });
+
+// --- TransJakarta ---
+test("bus TransJakarta hanya searah urutan haltenya", () => {
+  for (const j of jaringan.jalur.filter((x) => x.searah)) {
+    for (const l of j.layanan) {
+      const [a, b] = [l.stasiun[0], l.stasiun.at(-1)!];
+      const r = cariRute({ jenis: "stasiun", id: a }, { jenis: "stasiun", id: b }, "cepat", new Set(jaringan.jalur.filter((x) => x.id !== j.id).map((x) => x.id)));
+      assert.ok(r, `${j.id} ${l.nama}`);
+      for (const n of r.langkah) if (n.jenis === "naik") assert.equal(n.arah, stasiunById(b)!.nama, `${j.id} arah`);
+    }
+  }
+});
+
+test("Monas → Blok M menawarkan TJ Koridor 1 langsung", () => {
+  const p = pilihanRute({ jenis: "tempat", nama: "Monas", lon: 106.8272, lat: -6.1754 }, { jenis: "tempat", nama: "Blok M Square", lon: 106.8011, lat: -6.2443 });
+  const tj = p.find((r) => r.label === "Lewat TJ");
+  assert.ok(tj, p.map((r) => r.label).join(", "));
+  assert.deepEqual(tj.jalur, ["tj-1"]);
+});
+
+test("cari 'Blok M' mendahulukan stasiun, 'halte Blok M' mendahulukan halte", () => {
+  assert.ok(!cariStasiun("blok m")[0].id.startsWith("tj-"));
+  assert.ok(cariStasiun("halte blok m")[0].id.startsWith("tj-"));
+});
+
+test("pindah halte ↔ stasiun terbentuk otomatis (Juanda)", () => {
+  assert.ok(jaringan.transit.some((t) => [t.a, t.b].includes("krl-juanda") && [t.a, t.b].includes("tj-juanda")));
+});

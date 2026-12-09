@@ -68,7 +68,7 @@ test("suasana & ringkasan status", () => {
 });
 
 test("filter kelompok mengikuti data", () => {
-  assert.deepEqual(DAFTAR_KELOMPOK, ["krl", "mrt", "lrt", "bandara"]);
+  assert.deepEqual(DAFTAR_KELOMPOK, ["krl", "mrt", "lrt", "tj", "bandara"]);
   for (const k of DAFTAR_KELOMPOK) assert.ok(LABEL_KELOMPOK[k]);
 });
 
@@ -79,4 +79,14 @@ test("teks singkat banner muat satu baris", () => {
     assert.ok(s.keterangan.length <= 28, `keterangan terlalu panjang: ${s.keterangan}`);
   }
   assert.equal(ringkasan(wib(8, 12)).singkat.keterangan, "Jam sibuk mulai 16.00");
+});
+
+test("peta skema hanya kereta: tidak ada halte TransJakarta", async () => {
+  const skema = (await import("@/data/skema.json")).default as { stasiun: { id: string }[] };
+  assert.ok(skema.stasiun.every((s) => !s.id.startsWith("tj-")));
+  assert.equal(skema.stasiun.length, jaringan.stasiun.filter((s) => s.jaringan !== "TJ").length);
+});
+
+test("banner status hanya menghitung kereta", () => {
+  assert.equal(ringkasan(new Date(Date.UTC(2026, 11, 8, 6))).total, jaringan.jalur.filter((j) => j.jaringan !== "TJ").length);
 });

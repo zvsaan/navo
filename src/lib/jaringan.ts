@@ -2,13 +2,17 @@
 import data from "@/data/jaringan.json";
 
 export type Koordinat = [number, number]; // [lon, lat]
-export type NamaJaringan = "KRL" | "MRT" | "LRTJ" | "LRTJBD";
+export type NamaJaringan = "KRL" | "MRT" | "LRTJ" | "LRTJBD" | "TJ";
 
 export type Stasiun = { id: string; nama: string; jaringan: NamaJaringan; lon: number; lat: number; jalur: string[]; kode?: string };
 export type Layanan = { id: string; nama: string; stasiun: string[]; segmen: Koordinat[][]; meter: number[] };
 export type Jalur = {
   id: string; nama: string; singkat: string; jaringan: NamaJaringan; warna: string;
   kmj: number; henti: number; tunggu: number; relasi: number[]; urutan: string[]; layanan: Layanan[];
+  /** bus: tiap arah punya relasi sendiri, jadi hanya bisa dinaiki searah urutan layanan */
+  searah?: boolean;
+  /** Royaltrans: bus premium, tarif sendiri */
+  premium?: boolean;
 };
 export type Transit = { a: string; b: string; menit: number; catatan: string };
 export type Jaringan = { dibuat: string; sumber: string; stasiun: Stasiun[]; jalur: Jalur[]; transit: Transit[] };
@@ -20,11 +24,20 @@ export const LABEL_JARINGAN: Record<NamaJaringan, string> = {
   MRT: "MRT Jakarta",
   LRTJ: "LRT Jakarta",
   LRTJBD: "LRT Jabodebek",
+  TJ: "TransJakarta",
 };
 
 const petaStasiun = new Map(jaringan.stasiun.map((s) => [s.id, s]));
 const petaJalur = new Map(jaringan.jalur.map((j) => [j.id, j]));
 export const stasiunById = (id: string) => petaStasiun.get(id);
+/** Halte TransJakarta (bukan stasiun kereta). */
+export const halte = (s: Pick<Stasiun, "jaringan">) => s.jaringan === "TJ";
+export const jalurBus = (j: Pick<Jalur, "jaringan">) => j.jaringan === "TJ";
+/** "Stasiun Manggarai" / "Halte Bundaran HI". */
+export const sebutan = (s: Pick<Stasiun, "jaringan" | "nama">) => `${halte(s) ? "Halte" : "Stasiun"} ${s.nama}`;
+/** Hanya kereta (untuk peta skema, ringkasan jam operasi kereta, dll.). */
+export const jalurRel = jaringan.jalur.filter((j) => !jalurBus(j));
+export const stasiunRel = jaringan.stasiun.filter((s) => !halte(s));
 export const jalurById = (id: string) => petaJalur.get(id);
 
 const R = 6371000;
@@ -68,7 +81,10 @@ export function stasiunYakin(teks: string): Stasiun | null {
 
 /** Skor: cocok persis 100 > awalan 80 > bagian 60 > semua kata 50 > sebagian kata (≤40). */
 export function nilaiStasiun(teks: string, batas = 8): { s: Stasiun; skor: number }[] {
-  const q = normal(teks).replace(/^(stasiun|st|halte|mrt|krl|lrt)\s+/, "");
+  const awal = normal(teks).match(/^(stasiun|st|halte|mrt|krl|lrt|tj)\s+/)?.[1];
+  const q = normal(teks).replace(/^(stasiun|st|halte|mrt|krl|lrt|tj)\s+/, "");
+  // nama sama di halte & stasiun: stasiun didahulukan, kecuali yang dicari memang halte
+  const mauHalte = awal === "halte" || awal === "tj";
   if (!q) return [];
   const kataQ = q.split(" ");
   const hasil: { s: Stasiun; skor: number }[] = [];
@@ -91,14 +107,15 @@ export function nilaiStasiun(teks: string, batas = 8): { s: Stasiun; skor: numbe
         }
       }
     }
-    if (skor > 0) hasil.push({ s, skor: skor + (s.jalur.length > 1 ? 1 : 0) });
+    // jenis yang tidak diminta turun 25 poin: "Blok M" → MRT Blok M BCA dulu, "halte Blok M" → halte
+    if (skor > 0) hasil.push({ s, skor: skor + (s.jalur.length > 1 ? 1 : 0) - (halte(s) !== mauHalte ? 25 : 0) });
   }
   return hasil.sort((a, b) => b.skor - a.skor || a.s.nama.length - b.s.nama.length).slice(0, batas);
 }
 
-/** Stasiun terdekat dari sebuah titik, urut dari yang paling dekat. */
+/** Stasiun kereta terdekat dari sebuah titik, urut dari yang paling dekat. */
 export function stasiunTerdekat(titik: { lon: number; lat: number }, batas = 4, maksMeter = 3000) {
-  const semua = jaringan.stasiun.map((s) => ({ s, meter: jarak(titik, s) })).sort((a, b) => a.meter - b.meter);
+  const semua = stasiunRel.map((s) => ({ s, meter: jarak(titik, s) })).sort((a, b) => a.meter - b.meter);
   const dekat = semua.filter((x) => x.meter <= maksMeter).slice(0, batas);
   return dekat.length ? dekat : semua.slice(0, 2);
 }

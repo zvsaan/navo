@@ -3,10 +3,12 @@
 // Bukan angka resmi per perjalanan: tetap cek aplikasi resmi (Access by KAI / MyMRTJ / LRT Jakarta).
 import { jalurById } from "./jaringan";
 import { jamSibuk } from "./jadwal";
+import { waktuWib } from "./operasional";
+import { keMenit } from "./layanan";
 import { LAYANAN } from "./layanan";
 import type { Langkah, Rute } from "./rute";
 
-export type Moda = "KRL" | "MRT" | "LRT Jakarta" | "LRT Jabodebek" | "KA Bandara";
+export type Moda = "KRL" | "MRT" | "LRT Jakarta" | "LRT Jabodebek" | "KA Bandara" | "TransJakarta" | "Royaltrans";
 export type BarisTarif = { moda: Moda; jalur: string; rp: number; dari: string; ke: string; catatan?: string };
 export type Tarif = { total: number; rincian: BarisTarif[] };
 
@@ -41,9 +43,17 @@ function tarifBandara(dari: string, ke: string): { rp: number; catatan?: string 
   return khusus ? { rp: khusus.rp, catatan: khusus.catatan } : { rp: T.kaBandara.normal };
 }
 
+/** TransJakarta: flat, lebih murah kalau naik di jam pagi (dihitung dari jam berangkat). */
+export function tarifTransjakarta(waktu: Date) {
+  const w = waktuWib(waktu), t = w.jam * 60 + w.menit;
+  const [a, b] = T.transjakarta.jamPagi.map(keMenit);
+  return t >= a && t < b ? { rp: T.transjakarta.pagi, catatan: "Tarif pagi" } : { rp: T.transjakarta.flat, catatan: "Tarif flat" };
+}
+
 function modaJalur(id: string): Moda {
   if (id === "ka-bandara") return "KA Bandara";
   const j = jalurById(id)!;
+  if (j.jaringan === "TJ") return j.premium ? "Royaltrans" : "TransJakarta";
   return j.jaringan === "MRT" ? "MRT" : j.jaringan === "LRTJ" ? "LRT Jakarta" : j.jaringan === "LRTJBD" ? "LRT Jabodebek" : "KRL";
 }
 
@@ -58,7 +68,8 @@ export function hitungTarif(r: Rute, waktu: Date = new Date()): Tarif {
     if (l.jenis === "jalan") { sebelumnyaJalan = true; continue; }
     const moda = modaJalur(l.jalur);
     const akhir = grup.at(-1);
-    if (akhir && akhir.moda === moda && !sebelumnyaJalan && moda !== "KA Bandara") akhir.langkah.push(l);
+    // pindah koridor TJ di halte yang sama juga tidak tap ulang; KA Bandara & Royaltrans bayar per perjalanan
+    if (akhir && akhir.moda === moda && !sebelumnyaJalan && moda !== "KA Bandara" && moda !== "Royaltrans") akhir.langkah.push(l);
     else grup.push({ moda, langkah: [l] });
     sebelumnyaJalan = false;
   }
@@ -73,6 +84,8 @@ export function hitungTarif(r: Rute, waktu: Date = new Date()): Tarif {
       case "LRT Jakarta": return { ...dasar, rp: T.lrtJakarta.flat, catatan: "Tarif flat" };
       case "LRT Jabodebek": return { ...dasar, ...tarifLrtJabodebek(meter, waktu) };
       case "KA Bandara": return { ...dasar, ...tarifBandara(pertama.stasiun[0], terakhir.stasiun.at(-1)!) };
+      case "TransJakarta": return { ...dasar, ...tarifTransjakarta(waktu) };
+      case "Royaltrans": return { ...dasar, rp: T.transjakarta.royaltrans, catatan: "Bus premium" };
     }
   });
   return { total: rincian.reduce((t, x) => t + x.rp, 0), rincian };

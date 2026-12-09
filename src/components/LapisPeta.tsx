@@ -1,6 +1,6 @@
 "use client";
 // Lapisan di atas peta: kartu atas (kembali + sakelar Peta rute / Peta asli) dan kartu mengambang di bawah.
-import { jaringan, jalurById, stasiunById, LABEL_JARINGAN } from "@/lib/jaringan";
+import { jalurById, stasiunById, halte, jalurRel, jaringan, jalurBus, LABEL_JARINGAN } from "@/lib/jaringan";
 import type { Rute } from "@/lib/rute";
 import { namaPendek } from "@/lib/skema-tata";
 import { RingkasRute } from "./KartuRute";
@@ -31,9 +31,14 @@ export default function LapisPeta(props: {
   onDetailRute: () => void;
   fokusJalur: string | null;
   onFokusJalur: (id: string | null) => void;
+  tampilTj: boolean;
+  onTampilTj: (v: boolean) => void;
   bawah?: React.ReactNode;
 }) {
   const s = props.stasiun ? stasiunById(props.stasiun) : null;
+  // peta skema hanya kereta; TransJakarta ada di peta asli (bisa dinyalakan)
+  const bolehTj = props.mode === "asli";
+  const daftarLegenda = bolehTj && props.tampilTj ? jaringan.jalur : jalurRel;
   return (
     <div className={`lapis-peta lapis-peta--${props.mode}`}>
       <header className="peta-atas">
@@ -48,7 +53,7 @@ export default function LapisPeta(props: {
             <span className="kartu-peta-gambar"><PetaStasiun id={s.id} /></span>
             <div className="kartu-peta-teks">
               <b>{namaPendek(s.nama)}</b>
-              <small>Stasiun {LABEL_JARINGAN[s.jaringan]}</small>
+              <small>{halte(s) ? "Halte" : "Stasiun"} {LABEL_JARINGAN[s.jaringan]}</small>
               <span className="kartu-peta-chip">{s.jalur.map((j) => <i key={j} style={{ background: jalurById(j)!.warna }} />)}{s.jalur.length} jalur</span>
             </div>
             <div className="kartu-peta-aksi">
@@ -67,7 +72,13 @@ export default function LapisPeta(props: {
         ) : (
           <div className="legenda" role="tablist" aria-label="Sorot jalur">
             <button type="button" role="tab" aria-selected={!props.fokusJalur} className={!props.fokusJalur ? "aktif" : ""} onClick={() => props.onFokusJalur(null)}>Semua</button>
-            {jaringan.jalur.map((j) => (
+            {bolehTj && (
+              <button type="button" className={`legenda-tj${props.tampilTj ? " aktif" : ""}`} aria-pressed={props.tampilTj}
+                onClick={() => { if (props.tampilTj && props.fokusJalur && jalurBus(jalurById(props.fokusJalur)!)) props.onFokusJalur(null); props.onTampilTj(!props.tampilTj); }}>
+                <Ikon nama="bus" ukuran={14} />Bus TJ
+              </button>
+            )}
+            {daftarLegenda.map((j) => (
               <button key={j.id} type="button" role="tab" aria-selected={props.fokusJalur === j.id} className={props.fokusJalur === j.id ? "aktif" : ""} onClick={() => props.onFokusJalur(props.fokusJalur === j.id ? null : j.id)}>
                 <i style={{ background: j.warna }} />{j.singkat}
               </button>

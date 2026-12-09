@@ -18,9 +18,31 @@ function bacaRelasi(id) {
   const j = JSON.parse(fs.readFileSync(new URL(`${id}.json`, SUMBER)));
   const el = new Map(j.elements.map((e) => [`${e.type}${e.id}`, e]));
   const rel = el.get(`relation${id}`);
-  const stop = rel.members.filter((m) => m.type === "node" && m.role.startsWith("stop")).map((m) => el.get(`node${m.ref}`));
   const ways = rel.members.filter((m) => m.type === "way" && m.role === "").map((m) => el.get(`way${m.ref}`)).filter(Boolean);
   const titik = (nid) => { const n = el.get(`node${nid}`); return [n.lon, n.lat]; };
+  // Halte/stasiun: titik "stop"; kalau tidak bernama, pakai nama "platform" sesudahnya (umum di data bus).
+  // Relasi yang hanya punya platform: pakai platformnya (way → titik pertamanya).
+  const anggota = rel.members.filter((m) => m.role.startsWith("stop") || m.role.startsWith("platform"));
+  const posisi = (m) => {
+    const e = el.get(`${m.type}${m.ref}`);
+    if (!e) return null;
+    if (m.type === "node") return { lon: e.lon, lat: e.lat, tags: e.tags ?? {} };
+    if (m.type === "way" && e.nodes?.length) { const [lon, lat] = titik(e.nodes[0]); return { lon, lat, tags: e.tags ?? {} }; }
+    return null;
+  };
+  const adaStop = anggota.some((m) => m.role.startsWith("stop"));
+  const stop = [];
+  anggota.forEach((m, i) => {
+    if (adaStop ? !m.role.startsWith("stop") : !m.role.startsWith("platform")) return;
+    const p = posisi(m);
+    if (!p) return;
+    let nama = p.tags.name;
+    if (!nama) for (const n of anggota.slice(i + 1, i + 3)) { if (n.role.startsWith("platform")) { nama = posisi(n)?.tags.name; break; } }
+    if (!nama) return;
+    nama = nama.replace(/^Halte\s+/i, "").trim();
+    if (stop.at(-1)?.tags.name === nama) return; // stop & platform kembar berurutan
+    stop.push({ lon: p.lon, lat: p.lat, tags: { ...p.tags, name: nama } });
+  });
   return { rel, stop, ways: ways.map((w) => w.nodes), titik };
 }
 
@@ -104,7 +126,7 @@ for (const j of JALUR) {
       const lurus = jarak([sa.lon, sa.lat], [sb.lon, sb.lat]);
       if (m > lurus * 2.5 + 500) { ruas = [[sa.lon, sa.lat], [sb.lon, sb.lat]]; m = lurus * 1.15; console.warn(`  ! ruas aneh ${j.id} ${sa.nama}→${sb.nama}, pakai garis lurus`); }
       ruas = [[sa.lon, sa.lat], ...ruas.slice(1, -1), [sb.lon, sb.lat]];
-      segmen.push(sederhanakan(ruas).map(bulat));
+      segmen.push(sederhanakan(ruas, j.jaringan === "TJ" ? 0.00008 : undefined).map(bulat));
       meter.push(Math.round(m));
     }
     layanan.push({ id: String(id), nama: rel.tags.name, stasiun: ids, segmen, meter });
@@ -124,9 +146,10 @@ const tambahTransit = (a, b, menit, catatan) => {
 };
 for (let i = 0; i < daftar.length; i++) for (let k = i + 1; k < daftar.length; k++) {
   const a = daftar[i], b = daftar[k];
-  if (a.jaringan === b.jaringan) continue;
   const d = jarak([a.lon, a.lat], [b.lon, b.lat]);
-  if (d < 350) tambahTransit(a, b, Math.max(3, Math.round((d * 1.4) / 75) + 2));
+  // beda jaringan (halte ↔ stasiun) < 350 m; antar-halte TJ yang namanya beda < 200 m
+  const batas = a.jaringan !== b.jaringan ? 350 : a.jaringan === "TJ" ? 200 : 0;
+  if (d < batas) tambahTransit(a, b, Math.max(3, Math.round((d * 1.4) / 75) + 2), a.jaringan === b.jaringan ? "Jalan kaki antar-halte" : a.jaringan === "TJ" || b.jaringan === "TJ" ? "Jalan kaki halte ↔ stasiun" : "");
 }
 for (const [ka, kb, menit, catatan] of TRANSIT_MANUAL) {
   const a = stasiun.get(ka), b = stasiun.get(kb);
@@ -143,5 +166,6 @@ const hasil = {
 };
 fs.mkdirSync(new URL("./", KELUAR), { recursive: true });
 fs.writeFileSync(KELUAR, JSON.stringify(hasil));
+for (const j of hasil.jalur) for (const l of j.layanan) if (l.stasiun.length < 2) console.warn(`  ! layanan kosong ${j.id} ${l.nama}`);
 console.log(`stasiun ${hasil.stasiun.length}, jalur ${hasil.jalur.length}, transit ${hasil.transit.length}, ${(fs.statSync(KELUAR).size / 1024).toFixed(0)} KB`);
-for (const t of hasil.transit) console.log(`  ⇄ ${t.a} — ${t.b} (${t.menit} mnt) ${t.catatan}`);
+if (process.argv.includes("--rinci")) for (const t of hasil.transit) console.log(`  ⇄ ${t.a} — ${t.b} (${t.menit} mnt) ${t.catatan}`);

@@ -1,7 +1,7 @@
 // Status jalur untuk halaman "Jadwal": buka/tutup, jam sibuk, kereta tiap berapa menit.
 // Angkanya ada di src/data/layanan.json (frekuensi, jamSibuk, perubahan, perjalananKrl).
 // Angka tanpa sumber berita ditandai `perkiraan`.
-import { jaringan, jalurById } from "./jaringan";
+import { jaringan, jalurById, jalurRel } from "./jaringan";
 import { LAYANAN, keMenit, type IdSumber } from "./layanan";
 import { JAM, tampilJam, waktuWib } from "./operasional";
 
@@ -32,13 +32,13 @@ export const FREKUENSI: Record<string, Frekuensi> = Object.fromEntries(Object.en
   jamSibuk: LAYANAN.jamSibuk[f.jamSibuk].map(([a, b]): Rentang => [keMenit(a), keMenit(b)]),
 }]));
 
-export type Kelompok = "krl" | "mrt" | "lrt" | "bandara";
+export type Kelompok = "krl" | "mrt" | "lrt" | "tj" | "bandara";
 export function kelompok(id: string): Kelompok {
   if (id === "ka-bandara") return "bandara";
   const jar = jalurById(id)!.jaringan;
-  return jar === "KRL" ? "krl" : jar === "MRT" ? "mrt" : "lrt";
+  return jar === "KRL" ? "krl" : jar === "MRT" ? "mrt" : jar === "TJ" ? "tj" : "lrt";
 }
-export const LABEL_KELOMPOK: Record<Kelompok, string> = { krl: "KRL", mrt: "MRT", lrt: "LRT", bandara: "KA Bandara" };
+export const LABEL_KELOMPOK: Record<Kelompok, string> = { krl: "KRL", mrt: "MRT", lrt: "LRT", tj: "TJ", bandara: "KA Bandara" };
 /** Kelompok yang punya jalur, urut seperti LABEL_KELOMPOK: moda baru cukup ditambah di sana dan di data. */
 export const DAFTAR_KELOMPOK = (Object.keys(LABEL_KELOMPOK) as Kelompok[]).filter((k) => jaringan.jalur.some((j) => kelompok(j.id) === k));
 
@@ -101,14 +101,15 @@ export type Ringkasan = { buka: number; total: number; judul: string; keterangan
 
 /** Ringkasan untuk kartu status di Beranda & Jadwal. */
 export function ringkasan(waktu: Date): Ringkasan {
-  const total = jaringan.jalur.length;
-  const buka = jaringan.jalur.filter((j) => statusJalur(j.id, waktu).buka).length;
+  // banner = kereta saja (TJ punya layanan malam, jadi selalu "buka")
+  const total = jalurRel.length;
+  const buka = jalurRel.filter((j) => statusJalur(j.id, waktu).buka).length;
   if (buka > 0) {
     const s = bacaSuasana(waktu);
     return buka === total
       ? { buka, total, judul: "Semua jalur beroperasi", keterangan: s.panjang, singkat: { judul: "Semua jalur buka", keterangan: s.singkat } }
       : { buka, total, judul: `${buka} dari ${total} jalur beroperasi`, keterangan: s.panjang, singkat: { judul: `${buka}/${total} jalur buka`, keterangan: s.singkat } };
   }
-  const pertama = `Kereta pertama ±${jamTitik(Math.min(...jaringan.jalur.map((j) => keMenit(JAM[j.id].mulai))))}`;
+  const pertama = `Kereta pertama ±${jamTitik(Math.min(...jalurRel.map((j) => keMenit(JAM[j.id].mulai))))}`;
   return { buka, total, judul: "Belum ada kereta beroperasi", keterangan: pertama, singkat: { judul: "Belum ada kereta", keterangan: pertama } };
 }

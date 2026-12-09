@@ -1,6 +1,6 @@
 // Jam operasional per jalur + peringatan rute di luar jam operasi.
 // Angkanya ada di src/data/layanan.json (bagian "jalur.*.jam" & "bandaraTerbatas"), sumbernya di sumber.json.
-import { jalurById } from "./jaringan";
+import { jalurById, jalurBus } from "./jaringan";
 import { LAYANAN, keMenit, type IdSumber } from "./layanan";
 import type { Rute } from "./rute";
 
@@ -40,10 +40,11 @@ export function cekJamOperasi(r: Rute, waktu: Date = new Date()): Peringatan[] {
       const khusus = l.jalur === "ka-bandara" ? BANDARA_TERBATAS[l.stasiun[0]] : undefined;
       if (khusus) { [mulai, selesai] = khusus.map(keMenit); catatanKhusus = ` dari ${l.dari}`; }
       const nama = jalurById(l.jalur)!.nama;
+      const [Moda, moda] = jalurBus(jalurById(l.jalur)!) ? ["Bus", "bus"] : ["Kereta", "kereta"];
       if (naik < mulai) {
-        hasil.push({ jalur: l.jalur, jenis: "belum", pesan: `${nama} belum beroperasi saat kamu sampai di ${l.dari} (±${tampilJam(menitKeJam(naik))}). Kereta pertama${catatanKhusus} ±${tampilJam(menitKeJam(mulai))}.` });
+        hasil.push({ jalur: l.jalur, jenis: "belum", pesan: `${nama} belum beroperasi saat kamu sampai di ${l.dari} (±${tampilJam(menitKeJam(naik))}). ${Moda} pertama${catatanKhusus} ±${tampilJam(menitKeJam(mulai))}.` });
       } else if (naik > selesai) {
-        hasil.push({ jalur: l.jalur, jenis: "lewat", pesan: `Kereta terakhir ${nama}${catatanKhusus} ±${tampilJam(menitKeJam(selesai))}. Kamu baru sampai di ${l.dari} ±${tampilJam(menitKeJam(naik))}, kemungkinan sudah tidak ada kereta.` });
+        hasil.push({ jalur: l.jalur, jenis: "lewat", pesan: `${Moda} terakhir ${nama}${catatanKhusus} ±${tampilJam(menitKeJam(selesai))}. Kamu baru sampai di ${l.dari} ±${tampilJam(menitKeJam(naik))}, kemungkinan sudah tidak ada ${moda}.` });
       }
     }
     t = naik + l.menit;

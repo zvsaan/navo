@@ -1,7 +1,7 @@
 "use client";
 // Ringkasan rute (chip jalur + total waktu) dan timeline langkah demi langkah.
 import { useState } from "react";
-import { jalurById, stasiunById, LABEL_JARINGAN } from "@/lib/jaringan";
+import { jalurById, stasiunById, jalurBus, LABEL_JARINGAN } from "@/lib/jaringan";
 import type { Langkah, Rute } from "@/lib/rute";
 import { hitungTarif, rupiah } from "@/lib/tarif";
 import { cekJamOperasi, rentangJam } from "@/lib/operasional";
@@ -52,7 +52,7 @@ export function KartuJam({ r, onSumber }: { r: Rute; onSumber: () => void }) {
         <span className="info-jam-ikon"><Ikon nama="jam" ukuran={18} /></span>
         <span className="info-jam-teks">
           <b>Masih dalam jam operasi kalau berangkat sekarang</b>
-          <small>{jalur.map((id) => `${jalurById(id)!.singkat} ${rentangJam(id)}`).join(" · ")}</small>
+          <small>{jalur.map((id) => `${jalurById(id)!.singkat}: ${rentangJam(id)}`).join(" · ")}</small>
         </span>
       </p>
     );
@@ -61,7 +61,7 @@ export function KartuJam({ r, onSumber }: { r: Rute; onSumber: () => void }) {
     <section className="info-jam info-jam--awas" role="alert">
       <span className="info-jam-ikon"><Ikon nama="jam" ukuran={18} /></span>
       <span className="info-jam-teks">
-        <b>{peringatan.some((p) => p.jenis === "lewat") ? "Mungkin sudah lewat jam operasi" : "Kereta belum beroperasi"}</b>
+        <b>{peringatan.some((p) => p.jenis === "lewat") ? "Mungkin sudah lewat jam operasi" : "Belum beroperasi"}</b>
         {peringatan.map((p, i) => <small key={i}>{p.pesan}</small>)}
         <button type="button" className="tautan-sumber" onClick={onSumber}><Ikon nama="buku" ukuran={15} /> Sumber jam operasi</button>
       </span>
@@ -141,11 +141,12 @@ function LangkahItem({ l, sebelum, lewat, dekat, onStasiun }: { l: Langkah; sebe
   const j = jalurById(l.jalur)!;
   const tengah = l.stasiun.slice(1, -1);
   const gantiDiStasiunSama = sebelum?.jenis === "naik";
+  const bus = jalurBus(j);
   return (
     <li className="tl-naik" style={{ "--warna": j.warna } as React.CSSProperties}>
-      <span className="tl-ikon tl-ikon--naik"><Ikon nama="kereta" ukuran={16} /></span>
+      <span className="tl-ikon tl-ikon--naik"><Ikon nama={bus ? "bus" : "kereta"} ukuran={16} /></span>
       <div>
-        {gantiDiStasiunSama && <p className="tl-pindah"><Ikon nama="pindah" ukuran={14} /> Pindah peron di {l.dari}</p>}
+        {gantiDiStasiunSama && <p className="tl-pindah"><Ikon nama="pindah" ukuran={14} /> {bus && jalurBus(jalurById(sebelum.jalur)!) ? "Ganti bus" : "Pindah peron"} di {l.dari}</p>}
         <div className="tl-kepala">
           <ChipJalur id={l.jalur} />
           <small>{LABEL_JARINGAN[j.jaringan]}</small>
@@ -154,7 +155,7 @@ function LangkahItem({ l, sebelum, lewat, dekat, onStasiun }: { l: Langkah; sebe
         <p className="tl-arah">Naik arah <b>{l.arah}</b> · tunggu ±{l.tunggu} mnt</p>
         {tengah.length > 0 && (
           <button type="button" className="tl-buka" onClick={() => setBuka(!buka)} aria-expanded={buka}>
-            {tengah.length} stasiun dilewati · {l.menit} mnt <Ikon nama={buka ? "kembali" : "maju"} ukuran={14} className="tl-buka-ikon" />
+            {tengah.length} {bus ? "halte" : "stasiun"} dilewati · {l.menit} mnt <Ikon nama={buka ? "kembali" : "maju"} ukuran={14} className="tl-buka-ikon" />
           </button>
         )}
         {tengah.length === 0 && <p className="tl-arah">Langsung, tanpa berhenti · {l.menit} mnt</p>}

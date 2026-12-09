@@ -8,7 +8,9 @@ const API = "https://api.openstreetmap.org/api/0.6/relation";
 const FOLDER = new URL("../data-osm/", import.meta.url);
 const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const ids = JALUR.flatMap((j) => j.relasi);
+// default: hanya relasi yang belum ada; `--semua` mengunduh ulang semuanya (dipakai perbarui-data)
+const semua = process.argv.includes("--semua");
+const ids = JALUR.flatMap((j) => j.relasi).filter((id) => semua || !fs.existsSync(new URL(`${id}.json`, FOLDER)));
 const hasil = new Map();
 for (const id of ids) {
   const res = await fetch(`${API}/${id}/full.json`, { headers: { "User-Agent": "navo-data-updater/1.0" } });

@@ -18,7 +18,7 @@ import Tanya from "./panel/Tanya";
 import Simpan from "./panel/Simpan";
 import Sumber from "./panel/Sumber";
 import Jadwal from "./panel/Jadwal";
-import { stasiunById, stasiunTerdekat, jarak, type Koordinat } from "@/lib/jaringan";
+import { stasiunById, stasiunTerdekat, jarak, jalurById, jalurBus, halte, type Koordinat } from "@/lib/jaringan";
 import { pilihanRute, koordinatTitik } from "@/lib/rute";
 import { useRiwayat, samaTitik, type TitikLabel } from "@/lib/simpanan";
 
@@ -49,6 +49,7 @@ export default function Aplikasi() {
   const [stasiunPeta, setStasiunPeta] = useState<string | null>(null);
   const [fokusLegenda, setFokusLegenda] = useState<string | null>(null);
   const [mode, setMode] = useState<ModePeta>("skema");
+  const [tampilTj, setTampilTj] = useState(false);
   const [pesan, setPesan] = useState("");
   const [, aturRiwayat] = useRiwayat();
   const gulir = useRef<HTMLDivElement>(null);
@@ -134,7 +135,11 @@ export default function Aplikasi() {
   }
 
   const bukaPetaRute = () => { setMode("asli"); buka({ j: "peta", fokus: "rute" }); };
-  const bukaPetaJalur = (id: string | null) => { setFokusLegenda(id); buka({ j: "peta", fokus: "jaringan" }); };
+  const bukaPetaJalur = (id: string | null) => {
+    // jalur TransJakarta tidak ada di peta skema: buka peta asli
+    if (id && jalurBus(jalurById(id)!)) setMode("asli");
+    setFokusLegenda(id); buka({ j: "peta", fokus: "jaringan" });
+  };
 
   // ----- ukuran layar -----
   const [layarUk, setLayarUk] = useState({ w: 390, h: 844 });
@@ -191,7 +196,7 @@ export default function Aplikasi() {
       onKe={() => { aturRute(asal, titik); buka({ j: "rute" }); }}
       onStasiun={(id) => buka({ j: "stasiun", id })}
       onJalur={(id) => buka({ j: "jalur", id })}
-      onPeta={() => { bukaPetaJalur(null); setStasiunPeta(h.id); }}
+      onPeta={() => { bukaPetaJalur(null); if (halte(stasiunById(h.id)!)) setMode("asli"); setStasiunPeta(h.id); }}
     />;
   } else if (h.j === "rute") {
     isi = <PanelRute
@@ -223,6 +228,7 @@ export default function Aplikasi() {
       <div className="area-peta">
         <Peta
           fokusJalur={petaJalur}
+          tampilTj={tampilTj && mode === "asli"}
           rute={petaRute}
           stasiunPilih={petaStasiun}
           titikAsal={petaRute && asal?.jenis === "tempat" ? koordinatTitik(asal) : null}
@@ -241,7 +247,7 @@ export default function Aplikasi() {
         <aside className="sisi">
           <div className="sisi-logo">
             <Image className="sisi-logo-ikon" src="/icon-192.png" alt="" width={44} height={44} priority />
-            <b>Navo<small>KRL · MRT · LRT</small></b>
+            <b>Navo<small>KRL · MRT · LRT · TJ</small></b>
           </div>
           <nav className="sisi-nav" aria-label="Menu utama">
             {NAV.map((n) => (
@@ -275,6 +281,8 @@ export default function Aplikasi() {
           onDetailRute={() => { if (diPeta) { if (halaman.j === "rute") kembali(); else buka({ j: "rute" }); } }}
           fokusJalur={petaJalur}
           onFokusJalur={setFokusLegenda}
+          tampilTj={tampilTj}
+          onTampilTj={setTampilTj}
         />
       )}
 

@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Navo: Rute KRL, MRT & LRT",
+    name: "Navo: Rute KRL, MRT, LRT & TransJakarta",
     short_name: "Navo",
-    description: "Cari rute, jadwal, dan peta KRL, MRT, LRT Jabodetabek.",
+    description: "Cari rute, jadwal, dan peta KRL, MRT, LRT, dan TransJakarta Jabodetabek.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",

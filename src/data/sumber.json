@@ -226,13 +226,43 @@
       "judul": "LRT Jakarta",
       "penerbit": "Situs resmi",
       "url": "https://www.lrtjakarta.co.id"
+    },
+    "tarifTjBisnis": {
+      "judul": "Lengkap! Tarif Transjakarta, KRL, MRT, hingga LRT awal 2026",
+      "penerbit": "Bisnis.com",
+      "url": "https://ekonomi.bisnis.com/read/20260106/98/1942136/lengkap-tarif-transjakarta-krl-mrt-hingga-lrt-awal-2026"
+    },
+    "tarifTjBatalNaik": {
+      "judul": "Tarif Transjakarta batal naik (2026)",
+      "penerbit": "Bisnis.com",
+      "url": "https://ekonomi.bisnis.com/read/20260108/98/1942749/tarif-transjakarta-batal-naik-anggaran-bakal-dikerek-jadi-rp48-triliun"
+    },
+    "tarifTj2027": {
+      "judul": "Tarif Transjakarta disesuaikan mulai 2027",
+      "penerbit": "Kompas.id",
+      "url": "https://www.kompas.id/artikel/tarif-transjakarta-disesuaikan-mulai-2027-akses-transportasi-gratis-diperluas"
+    },
+    "jamTjWiki": {
+      "judul": "Transjakarta: jam layanan & AMARI",
+      "penerbit": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Transjakarta"
+    },
+    "jamTjAmari": {
+      "judul": "14 koridor utama Transjakarta beroperasi 24 jam",
+      "penerbit": "GridOto",
+      "url": "https://www.gridoto.com/read/224336876/pulang-tahun-baruan-enggak-perlu-waswas-transjakarta-lembur-sampai-dini-hari"
+    },
+    "resmiTj": {
+      "judul": "TransJakarta",
+      "penerbit": "Situs resmi",
+      "url": "https://transjakarta.co.id"
     }
   },
   "grup": [
     {
       "id": "tarif",
       "judul": "Tarif",
-      "keterangan": "Tarif dihitung dari aturan yang diberitakan: KRL Rp3.000 untuk 25 km pertama lalu +Rp1.000 per 10 km; MRT Rp3.000 + Rp1.000 per stasiun (maks Rp14.000); LRT Jakarta flat Rp5.000; LRT Jabodebek Rp5.000 + Rp700/km (maks Rp20.000 jam sibuk, Rp10.000 di luar itu); KA Bandara Rp35.000–Rp85.000 tergantung stasiun.",
+      "keterangan": "Tarif dihitung dari aturan yang diberitakan: KRL Rp3.000 untuk 25 km pertama lalu +Rp1.000 per 10 km; MRT Rp3.000 + Rp1.000 per stasiun (maks Rp14.000); LRT Jakarta flat Rp5.000; LRT Jabodebek Rp5.000 + Rp700/km (maks Rp20.000 jam sibuk, Rp10.000 di luar itu); KA Bandara Rp35.000–Rp85.000 tergantung stasiun. TransJakarta Rp3.500 (Rp2.000 pukul 05.00–07.00), pindah koridor di dalam halte tidak bayar lagi; Royaltrans Rp20.000. Tarif TransJakarta berubah mulai 1 Januari 2027, besarannya belum diumumkan.",
       "sumber": [
         "tarifKrlDetik",
         "tarifKrlPanduan",
@@ -243,13 +273,16 @@
         "tarifLrtjKompas",
         "bandaraBisnis",
         "bandaraGebrak",
-        "bandaraMetro"
+        "bandaraMetro",
+        "tarifTjBisnis",
+        "tarifTjBatalNaik",
+        "tarifTj2027"
       ]
     },
     {
       "id": "jam",
       "judul": "Jam operasional",
-      "keterangan": "Jam kereta pertama & terakhir per jalur (GAPEKA 2026, berlaku 1 Desember 2026). Dipakai untuk peringatan kalau rute dicari di luar jam operasi.",
+      "keterangan": "Jam kereta pertama & terakhir per jalur (GAPEKA 2026, berlaku 1 Desember 2026). Dipakai untuk peringatan kalau rute dicari di luar jam operasi. Bus TransJakarta umumnya 05.00–22.00; malam hari ada layanan AMARI di 14 koridor utama (lebih jarang).",
       "sumber": [
         "jamKrlKatadata",
         "jamKrlOwrite",
@@ -262,7 +295,9 @@
         "jamLrtjbd",
         "jamLrtj",
         "jamBandaraBogor",
-        "bandaraMetro"
+        "bandaraMetro",
+        "jamTjWiki",
+        "jamTjAmari"
       ]
     },
     {

@@ -1,7 +1,7 @@
 "use client";
 // Semua jalur & detail satu jalur (kepala sederhana, tentang, jam operasi, urutan stasiun).
 import { useState } from "react";
-import { jaringan, jalurById, stasiunById, LABEL_JARINGAN, type Jalur as TJalur, type NamaJaringan } from "@/lib/jaringan";
+import { jaringan, jalurById, jalurBus, stasiunById, LABEL_JARINGAN, type Jalur as TJalur, type NamaJaringan } from "@/lib/jaringan";
 import { useJalurFavorit } from "@/lib/simpanan";
 import { namaPendek } from "@/lib/skema-tata";
 import { ChipJalur } from "../KartuRute";
@@ -11,14 +11,14 @@ import Ikon from "../Ikon";
 import { JAM, rentangJam } from "@/lib/operasional";
 
 export function DaftarJalur({ onJalur, onKembali }: { onJalur: (id: string) => void; onKembali: () => void }) {
-  const grup = (["KRL", "MRT", "LRTJ", "LRTJBD"] as NamaJaringan[]).map((n) => ({ n, jalur: jaringan.jalur.filter((j) => j.jaringan === n) }));
+  const grup = (["KRL", "MRT", "LRTJ", "LRTJBD", "TJ"] as NamaJaringan[]).map((n) => ({ n, jalur: jaringan.jalur.filter((j) => j.jaringan === n) }));
   return (
     <div className="isi">
       <Kepala judul="Semua Jalur" onKembali={onKembali} />
       {grup.map(({ n, jalur }) => (
         <section key={n} className="seksi">
           <h2 className="judul-seksi">{LABEL_JARINGAN[n]}</h2>
-          <ul className="jd-daftar">{jalur.map((j) => <li key={j.id}><BarisJalur id={j.id} onBuka={() => onJalur(j.id)} keterangan={`${j.urutan.length} stasiun`} /></li>)}</ul>
+          <ul className="jd-daftar">{jalur.map((j) => <li key={j.id}><BarisJalur id={j.id} onBuka={() => onJalur(j.id)} keterangan={`${j.urutan.length} ${j.jaringan === "TJ" ? "halte" : "stasiun"}`} /></li>)}</ul>
         </section>
       ))}
     </div>
@@ -43,7 +43,9 @@ function bagianJalur(j: TJalur): Bagian[] {
     const baru = c.stasiun.filter((s) => !daftarUtama.includes(s));
     if (!baru.length) continue;
     const dari = c.stasiun[c.stasiun.indexOf(baru[0]) - 1];
-    hasil.push({ judul: `Cabang dari ${namaPendek(stasiunById(dari)?.nama ?? "")}`, stasiun: [dari, ...baru] });
+    // bus: layanan lain = arah sebaliknya, yang haltenya kadang beda (bukan cabang)
+    const judul = j.searah ? `Hanya arah ke ${namaPendek(stasiunById(c.stasiun.at(-1)!)!.nama)}` : `Cabang dari ${namaPendek(stasiunById(dari)?.nama ?? "")}`;
+    hasil.push({ judul, stasiun: dari ? [dari, ...baru] : baru });
   }
   return hasil;
 }
@@ -60,6 +62,8 @@ export function DetailJalur({ id, onKembali, onStasiun, onPeta, onSumber }: { id
   const titikTransit = j.urutan.filter((sid) => stasiunById(sid)!.jalur.length > 1 || transitJalan.has(sid));
   const bagian = bagianJalur(j);
   const melingkar = !!bagian[0].kembaliKe;
+  const bus = jalurBus(j);
+  const satuan = bus ? "halte" : "stasiun";
 
   return (
     <div className="detail">
@@ -68,7 +72,7 @@ export function DetailJalur({ id, onKembali, onStasiun, onPeta, onSumber }: { id
         <h1 className="detail-judul">{namaTampil(id)}</h1>
         <div className="detail-meta">
           <span><i style={{ background: j.warna }} />{LABEL_JARINGAN[j.jaringan]}</span>
-          <span><Ikon nama="kereta" ukuran={15} />{j.urutan.length} stasiun</span>
+          <span><Ikon nama={bus ? "bus" : "kereta"} ukuran={15} />{j.urutan.length} {satuan}</span>
           {rentangJam(id) && <span><Ikon nama="jam" ukuran={15} />{rentangJam(id)}</span>}
         </div>
 
@@ -78,7 +82,7 @@ export function DetailJalur({ id, onKembali, onStasiun, onPeta, onSumber }: { id
             {melingkar
               ? `Lin melingkar dari ${awal} lewat ${akhir} lalu kembali, sepanjang ±${Math.round(km)} km.`
               : `Menghubungkan ${awal} dan ${akhir} sepanjang ±${Math.round(km)} km.`}{" "}
-            Ada {titikTransit.length} titik transit ke jalur lain. Ujung ke ujung ±{Math.round((km / j.kmj) * 60)} menit, kereta datang tiap ±{j.tunggu * 2} menit (perkiraan).
+            Ada {titikTransit.length} titik transit ke jalur lain. Ujung ke ujung ±{Math.round((km / j.kmj) * 60)} menit, {bus ? "bus" : "kereta"} datang tiap ±{j.tunggu * 2} menit (perkiraan).
           </p>
           {JAM[id] && (
             <div className="info-jam">
@@ -93,7 +97,7 @@ export function DetailJalur({ id, onKembali, onStasiun, onPeta, onSumber }: { id
           const tampil = semua || bi > 0 ? b.stasiun : b.stasiun.slice(0, 8);
           return (
             <section key={bi} className="seksi">
-              <h2 className="judul-seksi">{b.judul ?? "Daftar stasiun"}</h2>
+              <h2 className="judul-seksi">{b.judul ?? `Daftar ${satuan}`}</h2>
               <ol className="garis-stasiun" style={{ "--warna": j.warna } as React.CSSProperties}>
                 {tampil.map((sid, i) => {
                   const s = stasiunById(sid)!;
@@ -103,7 +107,7 @@ export function DetailJalur({ id, onKembali, onStasiun, onPeta, onSumber }: { id
                   return (
                     <li key={sid} className={`${ujung ? "ujung" : ""} ${lain.length || jalanJalur.length ? "transit" : ""}`}>
                       <button type="button" onClick={() => onStasiun(sid)}>
-                        <span className="gs-nama">{s.nama}{s.kode && <small>{s.kode}</small>}</span>
+                        <span className="gs-nama">{s.nama}{s.kode && !bus && <small>{s.kode}</small>}</span>
                         {(lain.length > 0 || jalanJalur.length > 0) && (
                           <span className="gs-transit">
                             {lain.map((x) => <ChipJalur key={x} id={x} kecil />)}
@@ -116,7 +120,7 @@ export function DetailJalur({ id, onKembali, onStasiun, onPeta, onSumber }: { id
                 })}
               </ol>
               {!semua && bi === 0 && b.stasiun.length > 8 && (
-                <button type="button" className="tombol-lunak" onClick={() => setSemua(true)}>Tampilkan {b.stasiun.length - 8} stasiun lagi</button>
+                <button type="button" className="tombol-lunak" onClick={() => setSemua(true)}>Tampilkan {b.stasiun.length - 8} {satuan} lagi</button>
               )}
               {b.kembaliKe && (semua || b.stasiun.length <= 8) && <p className="catatan-kecil gs-kembali">↺ Lin melingkar: kembali ke {stasiunById(b.kembaliKe)!.nama}</p>}
             </section>

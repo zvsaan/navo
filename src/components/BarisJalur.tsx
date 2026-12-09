@@ -4,13 +4,14 @@ import { jalurById, stasiunById } from "@/lib/jaringan";
 import { namaPendek } from "@/lib/skema-tata";
 import Ikon from "./Ikon";
 
-/** Nama pendek: "KRL Bogor", "LRT Cibubur", dst. */
+/** Nama pendek: "KRL Bogor", "LRT Cibubur", "TJ Koridor 1", "Transjabodetabek S21", dst. */
 export function namaTampil(id: string) {
   const j = jalurById(id)!;
   if (id === "ka-bandara") return "KA Bandara";
   if (j.jaringan === "KRL") return `KRL ${j.singkat}`;
   if (j.jaringan === "MRT") return "MRT Jakarta";
   if (j.jaringan === "LRTJ") return "LRT Jakarta";
+  if (j.jaringan === "TJ") return /^tj-d+$/.test(id) ? `TJ ${j.nama.split(" ").slice(0, 2).join(" ")}` : j.nama.split(" ").slice(0, 2).join(" ");
   return `LRT ${j.singkat}`;
 }
 

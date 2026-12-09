@@ -3,11 +3,13 @@
 // rute terpilih, dan posisi pengguna. Semua update dilakukan imperatif supaya peta tidak dibuat ulang.
 import { useEffect, useRef } from "react";
 import type { Map as PetaML, GeoJSONSource, LngLatBoundsLike, MapLayerMouseEvent } from "maplibre-gl";
-import { jaringan, jalurById, stasiunById, type Koordinat } from "@/lib/jaringan";
+import { jaringan, jalurById, stasiunById, halte, jalurBus, stasiunRel, type Koordinat } from "@/lib/jaringan";
 import type { Rute } from "@/lib/rute";
 
 export type PropsPeta = {
   fokusJalur: string | null;
+  /** tampilkan garis & halte TransJakarta (default disembunyikan supaya peta tidak ramai) */
+  tampilTj?: boolean;
   rute: Rute | null;
   stasiunPilih: string | null;
   titikAsal?: Koordinat | null;
@@ -33,7 +35,7 @@ function geojsonJalur() {
     const kb = `${j.id}:${seg.at(-1)}:${seg[0]}`;
     if (lihat.has(k) || lihat.has(kb)) continue;
     lihat.add(k);
-    features.push({ type: "Feature" as const, properties: { jalur: j.id, warna: j.warna, jaringan: j.jaringan }, geometry: { type: "LineString" as const, coordinates: seg } });
+    features.push({ type: "Feature" as const, properties: { jalur: j.id, warna: j.warna, jaringan: j.jaringan, bus: jalurBus(j) ? 1 : 0 }, geometry: { type: "LineString" as const, coordinates: seg } });
   }
   return { type: "FeatureCollection" as const, features };
 }
@@ -47,6 +49,7 @@ function geojsonStasiun() {
       properties: {
         id: s.id, nama: s.nama, warna: jalurById(s.jalur[0])!.warna,
         jalurStr: `|${s.jalur.join("|")}|`,
+        bus: halte(s) ? 1 : 0,
         transit: s.jalur.length > 1 || punyaTransit.has(s.id) ? 1 : 0,
       },
       geometry: { type: "Point" as const, coordinates: [s.lon, s.lat] },
@@ -112,9 +115,10 @@ export default function Peta(props: PropsPeta) {
         p.addSource("titik", { type: "geojson", data: kosong });
 
         p.addLayer({ id: "jalur-tepi", type: "line", source: "jalur", layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 3.5, 14, 9] } });
+          paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "bus"], 1], 2, 3.5], 14, ["case", ["==", ["get", "bus"], 1], 6, 9]] } });
+        // bus lebih tipis dari rel, supaya kereta tetap jadi tulang punggung peta
         p.addLayer({ id: "jalur-garis", type: "line", source: "jalur", layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": ["get", "warna"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 2, 14, 5.5] } });
+          paint: { "line-color": ["get", "warna"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "bus"], 1], 1, 2], 14, ["case", ["==", ["get", "bus"], 1], 3.5, 5.5]] } });
 
         p.addLayer({ id: "rute-tepi", type: "line", source: "rute", filter: ["==", ["get", "jenis"], "naik"], layout: { "line-cap": "round", "line-join": "round" },
           paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 7, 14, 14] } });
@@ -128,9 +132,9 @@ export default function Peta(props: PropsPeta) {
 
         p.addLayer({ id: "stasiun-titik", type: "circle", source: "stasiun",
           paint: {
-            "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "transit"], 1], 3.5, 2], 14, ["case", ["==", ["get", "transit"], 1], 8, 6]],
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "bus"], 1], 1.2, ["==", ["get", "transit"], 1], 3.5, 2], 14, ["case", ["==", ["get", "bus"], 1], 4.5, ["==", ["get", "transit"], 1], 8, 6]],
             "circle-color": "#fff",
-            "circle-stroke-color": ["case", ["==", ["get", "transit"], 1], "#1E2B45", ["get", "warna"]],
+            "circle-stroke-color": ["case", ["==", ["get", "bus"], 1], ["get", "warna"], ["==", ["get", "transit"], 1], "#1E2B45", ["get", "warna"]],
             "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 9, 1.2, 14, 2.5],
           } });
         p.addLayer({ id: "rute-stasiun", type: "circle", source: "rute-titik",
@@ -146,10 +150,11 @@ export default function Peta(props: PropsPeta) {
         p.addLayer({ id: "stasiun-label", type: "symbol", source: "stasiun",
           minzoom: 11,
           layout: {
-            "text-field": ["get", "nama"], "text-font": ["Noto Sans Bold"],
+            // nama halte baru muncul saat zoom dekat, supaya tidak menutupi nama stasiun
+            "text-field": ["step", ["zoom"], ["case", ["==", ["get", "bus"], 1], "", ["get", "nama"]], 14, ["get", "nama"]], "text-font": ["Noto Sans Bold"],
             "text-size": ["interpolate", ["linear"], ["zoom"], 11, 10, 15, 13],
             "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true, "text-max-width": 9,
-            "symbol-sort-key": ["-", 1, ["get", "transit"]],
+            "symbol-sort-key": ["+", ["-", 1, ["get", "transit"]], ["*", 2, ["get", "bus"]]],
           },
           paint: { "text-color": "#1E2B45", "text-halo-color": "#fff", "text-halo-width": 1.6 } });
         p.addLayer({ id: "rute-label", type: "symbol", source: "rute-titik",
@@ -189,8 +194,14 @@ export default function Peta(props: PropsPeta) {
   function terapkan(awal = false) {
     const p = peta.current;
     if (!p || !siap.current) return;
-    const { fokusJalur, rute, stasiunPilih, titikAsal, titikTujuan, posisiku, padding } = terbaru.current;
+    const { fokusJalur, rute, stasiunPilih, titikAsal, titikTujuan, posisiku, padding, tampilTj } = terbaru.current;
     const lalu = sebelumnya.current;
+
+    // TransJakarta hanya tampil kalau dinyalakan, atau sedang melihat jalur/halte TJ
+    const pilihHalte = stasiunPilih ? halte(stasiunById(stasiunPilih) ?? { jaringan: "KRL" }) : false;
+    const lihatBus = !!tampilTj || !!(fokusJalur && jalurById(fokusJalur) && jalurBus(jalurById(fokusJalur)!)) || pilihHalte;
+    const saring = lihatBus ? null : ["==", ["get", "bus"], 0];
+    for (const id of ["jalur-tepi", "jalur-garis", "stasiun-titik", "stasiun-label"]) p.setFilter(id, saring as never);
 
     // redupkan jalur lain saat fokus satu jalur / ada rute
     const opJalur = rute ? 0.18 : fokusJalur ? ["case", ["==", ["get", "jalur"], fokusJalur], 1, 0.12] : 1;
@@ -217,7 +228,7 @@ export default function Peta(props: PropsPeta) {
     const opsiKamera = { padding, duration: awal ? 0 : 700, maxZoom: 15 };
     if (awal && !rute && !stasiunPilih && !fokusJalur) {
       // tampilan awal: inti jaringan (tanpa ujung jauh Rangkasbitung) tetap terlihat di samping panel
-      const b = batas(jaringan.stasiun.filter((s) => s.lon > 106.55).map((s) => [s.lon, s.lat] as Koordinat));
+      const b = batas(stasiunRel.filter((s) => s.lon > 106.55).map((s) => [s.lon, s.lat] as Koordinat));
       if (b) p.fitBounds(b, { ...opsiKamera, maxZoom: 12 });
     } else if (rute && rute !== lalu.rute) {
       const b = batas(rute.langkah.flatMap((l) => l.garis));
@@ -235,5 +246,5 @@ export default function Peta(props: PropsPeta) {
 
   useEffect(() => { terapkan(); });
 
-  return <div ref={wadah} className="peta" role="application" aria-label="Peta jalur KRL, MRT, dan LRT Jabodetabek" />;
+  return <div ref={wadah} className="peta" role="application" aria-label="Peta jalur KRL, MRT, LRT, dan TransJakarta Jabodetabek" />;
 }

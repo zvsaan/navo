@@ -89,7 +89,7 @@ export default function PanelRute(props: {
               {pakaiKereta && <KartuTarif r={r} onSumber={props.onSumber} />}
               <TimelineRute r={r} lewat={props.lewat} dekat={props.dekat} onStasiun={props.onStasiun} />
               <p className="catatan-kecil">
-                {pakaiKereta ? "Waktu tempuh & tunggu adalah perkiraan dari jarak rel, bukan jadwal resmi." : "Lebih cepat tanpa kereta."}
+                {pakaiKereta ? "Waktu tempuh & tunggu adalah perkiraan dari jarak rute, bukan jadwal resmi." : "Lebih cepat tanpa kereta."}
                 {adaOjek(r) && " Waktu ojek/angkot dihitung kasar dari jarak (±22 km/jam + 5 mnt tunggu)."}
               </p>
               <div className="bawah-lengket">

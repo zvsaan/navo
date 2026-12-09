@@ -11,7 +11,7 @@
     "data": "node scripts/bangun-data.mjs && tsx scripts/bangun-skema.ts",
     "skema": "tsx scripts/bangun-skema.ts",
     "unduh-osm": "node scripts/unduh-osm.mjs",
-    "perbarui-data": "npm run unduh-osm && npm run data && npm test",
+    "perbarui-data": "npm run unduh-osm -- --semua && npm run data && npm test",
     "ikon": "node scripts/buat-ikon.mjs"
   },
   "dependencies": {

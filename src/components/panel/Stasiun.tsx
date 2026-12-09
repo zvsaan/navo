@@ -1,6 +1,6 @@
 "use client";
 // Detail stasiun (sederhana): jalur & tetangga, transit jalan kaki, aksi rute.
-import { jaringan, jalurById, stasiunById, LABEL_JARINGAN } from "@/lib/jaringan";
+import { jaringan, jalurById, stasiunById, halte, LABEL_JARINGAN } from "@/lib/jaringan";
 import { useFavorit } from "@/lib/simpanan";
 import { namaPendek } from "@/lib/skema-tata";
 import { ChipJalur } from "../KartuRute";
@@ -33,7 +33,9 @@ export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, 
   const s = stasiunById(id)!;
   const [favorit, aturFavorit] = useFavorit();
   const fav = favorit.includes(id);
-  const transit = jaringan.transit.filter((t) => t.a === id || t.b === id).map((t) => ({ s: stasiunById(t.a === id ? t.b : t.a)!, menit: t.menit, catatan: t.catatan }));
+  // stasiun kereta dulu, lalu halte TransJakarta terdekat
+  const transit = jaringan.transit.filter((t) => t.a === id || t.b === id).map((t) => ({ s: stasiunById(t.a === id ? t.b : t.a)!, menit: t.menit, catatan: t.catatan }))
+    .sort((a, b) => Number(halte(a.s)) - Number(halte(b.s)) || a.menit - b.menit);
 
   return (
     <div className="detail">
@@ -41,7 +43,7 @@ export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, 
         <Kepala judul="" onKembali={onKembali} kanan={<button type="button" className="tombol-bulat" onClick={onPeta} aria-label="Lihat di peta"><Ikon nama="peta" /></button>} />
         <h1 className="detail-judul">{s.nama}</h1>
         <div className="detail-meta">
-          <span><Ikon nama="kereta" ukuran={15} />Stasiun {LABEL_JARINGAN[s.jaringan]}</span>
+          <span><Ikon nama={halte(s) ? "bus" : "kereta"} ukuran={15} />{halte(s) ? "Halte" : "Stasiun"} {LABEL_JARINGAN[s.jaringan]}</span>
           {s.kode && <span><Ikon nama="info" ukuran={15} />{s.kode}</span>}
           <span><Ikon nama="lapis" ukuran={15} />{s.jalur.length} jalur</span>
         </div>
@@ -84,7 +86,7 @@ export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, 
                   <button type="button" className="jd-baris" onClick={() => onStasiun(t.s.id)}>
                     <Ikon nama="jalan" ukuran={20} className="jd-ikon" />
                     <span className="jd-teks">
-                      <b>{t.s.nama}</b>
+                      <b>{halte(t.s) ? `Halte ${t.s.nama}` : t.s.nama}</b>
                       <small>±{t.menit} mnt · {t.catatan}</small>
                     </span>
                     <span className="jd-chip">{t.s.jalur.map((x) => <ChipJalur key={x} id={x} kecil />)}</span>

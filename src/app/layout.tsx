@@ -7,8 +7,8 @@ import "./globals.css";
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--nf-jakarta", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Navo: Rute KRL, MRT & LRT", template: "%s · Navo" },
-  description: "Cari rute, jadwal, dan peta KRL, MRT, LRT Jabodetabek.",
+  title: { default: "Navo: Rute KRL, MRT, LRT & TransJakarta", template: "%s · Navo" },
+  description: "Cari rute, jadwal, dan peta KRL, MRT, LRT, dan TransJakarta Jabodetabek.",
   applicationName: "Navo",
   appleWebApp: { capable: true, title: "Navo", statusBarStyle: "default" },
   icons: { icon: [{ url: "/favicon-32.png", sizes: "32x32" }, { url: "/icon-192.png", sizes: "192x192" }], apple: "/apple-touch-icon.png" },

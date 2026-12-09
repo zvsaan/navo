@@ -2,7 +2,10 @@
 // Titik jangkar ditentukan manual (satuan grid); stasiun di antaranya dibagi rata sepanjang garis.
 // Label ditempatkan otomatis: dicoba 8 posisi, dipilih yang paling sedikit menabrak garis/label lain.
 // Dipakai oleh scripts/bangun-skema.ts → src/data/skema.json (dihitung sekali, bukan di browser).
-import { jaringan, jalurById, type NamaJaringan } from "./jaringan";
+import { jaringan, jalurById, stasiunRel, jalurRel, halte, stasiunById, type NamaJaringan } from "./jaringan";
+
+// Peta skema hanya kereta: halte & jalur TransJakarta tidak ikut digambar.
+const transitRel = jaringan.transit.filter((t) => !halte(stasiunById(t.a)!) && !halte(stasiunById(t.b)!));
 
 export type P = [number, number];
 type Entri = { n: string; p?: P } | { b: P };
@@ -10,7 +13,7 @@ type SpekBiasa = { id: string; jalur: string; isi: Entri[] };
 type SpekSalin = { id: string; jalur: string; geser: number; ikut: [string, string, string][]; ekor?: Entri[]; berhenti?: string[] };
 type Spek = SpekBiasa | SpekSalin;
 
-const JAR: Record<string, NamaJaringan> = Object.fromEntries(jaringan.jalur.map((j) => [j.id, j.jaringan]));
+const JAR: Record<string, NamaJaringan> = Object.fromEntries(jalurRel.map((j) => [j.id, j.jaringan]));
 
 export const SPEK: Spek[] = [
   { id: "bogor", jalur: "krl-bogor", isi: [
@@ -203,7 +206,7 @@ export function hitungSkema(): Skema {
 
   // kelompokkan per stasiun (id dari data jaringan)
   const idDari = (jalur: string, nama: string) => {
-    const s = jaringan.stasiun.find((x) => x.jaringan === JAR[jalur] && x.nama === nama);
+    const s = stasiunRel.find((x) => x.jaringan === JAR[jalur] && x.nama === nama);
     if (!s) throw new Error(`stasiun skema tidak dikenal: ${jalur} / ${nama}`);
     return s.id;
   };
@@ -219,15 +222,15 @@ export function hitungSkema(): Skema {
       if ((i === 0 || i === h.stasiun.length - 1) && h.id !== "cik-b" && h.id !== "cik-a") ujungSet.add(id);
     });
   }
-  for (const s of jaringan.stasiun) if (!kumpulan.has(s.id)) throw new Error(`stasiun belum ada di skema: ${s.nama} (${s.jaringan})`);
+  for (const s of stasiunRel) if (!kumpulan.has(s.id)) throw new Error(`stasiun belum ada di skema: ${s.nama} (${s.jaringan})`);
   ujungSet.add(idDari("krl-cikarang", "Cikarang"));
 
-  const punyaTransit = new Set(jaringan.transit.flatMap((t) => [t.a, t.b]));
+  const punyaTransit = new Set(transitRel.flatMap((t) => [t.a, t.b]));
   const garis: GarisSkema[] = [...hasil.values()].map((h) => ({ id: h.id, jalur: h.jalur, warna: jalurById(h.jalur)!.warna, titik: h.garis }));
 
   // garis jalan kaki antar-stasiun transit (titik terdekat)
   const jalan: [P, P][] = [];
-  for (const t of jaringan.transit) {
+  for (const t of transitRel) {
     const a = kumpulan.get(t.a)!, b = kumpulan.get(t.b)!;
     if ([...a.jalur].some((j) => b.jalur.has(j))) continue; // satu jalur (mis. Sudirman–BNI City): tak perlu garis jalan
     let best: [P, P] = [a.posisi[0], b.posisi[0]], dMin = Infinity;

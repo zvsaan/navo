@@ -247,6 +247,456 @@
           "lrtjbdJawapos"
         ]
       }
+    },
+    "tj-1": {
+      "relasi": "Blok M ⇄ Kali Besar",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "sumber": [
+          "jamTjWiki",
+          "jamTjAmari"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi per koridor.",
+        "sumber": []
+      }
+    },
+    "tj-2": {
+      "relasi": "Pulo Gadung ⇄ Monas",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "sumber": [
+          "jamTjWiki",
+          "jamTjAmari"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi per koridor.",
+        "sumber": []
+      }
+    },
+    "tj-3": {
+      "relasi": "Kalideres ⇄ Monas",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "sumber": [
+          "jamTjWiki",
+          "jamTjAmari"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi per koridor.",
+        "sumber": []
+      }
+    },
+    "tj-4": {
+      "relasi": "Pulo Gadung ⇄ Galunggung",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "sumber": [
+          "jamTjWiki",
+          "jamTjAmari"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi per koridor.",
+        "sumber": []
+      }
+    },
+    "tj-5": {
+      "relasi": "Ancol ⇄ Kampung Melayu",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "sumber": [
+          "jamTjWiki",
+          "jamTjAmari"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi per koridor.",
+        "sumber": []
+      }
+    },
+    "tj-6": {
+      "relasi": "Ragunan ⇄ Galunggung",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "sumber": [
+          "jamTjWiki",
+          "jamTjAmari"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi per koridor.",
+        "sumber": []
+      }
+    },
+    "tj-7": {
+      "relasi": "Kampung Rambutan ⇄ Kampung Melayu",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "sumber": [
+          "jamTjWiki",
+          "jamTjAmari"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi per koridor.",
+        "sumber": []
+      }
+    },
+    "tj-8": {
+      "relasi": "Lebak Bulus ⇄ Pasar Baru",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "sumber": [
+          "jamTjWiki",
+          "jamTjAmari"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi per koridor.",
+        "sumber": []
+      }
+    },
+    "tj-9": {
+      "relasi": "Pinang Ranti ⇄ Pluit",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "sumber": [
+          "jamTjWiki",
+          "jamTjAmari"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi per koridor.",
+        "sumber": []
+      }
+    },
+    "tj-10": {
+      "relasi": "PGC ⇄ Tanjung Priok",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "sumber": [
+          "jamTjWiki",
+          "jamTjAmari"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi per koridor.",
+        "sumber": []
+      }
+    },
+    "tj-11": {
+      "relasi": "Pulogebang ⇄ Kampung Melayu",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "sumber": [
+          "jamTjWiki",
+          "jamTjAmari"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi per koridor.",
+        "sumber": []
+      }
+    },
+    "tj-12": {
+      "relasi": "Pluit ⇄ Tanjung Priok",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "sumber": [
+          "jamTjWiki",
+          "jamTjAmari"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi per koridor.",
+        "sumber": []
+      }
+    },
+    "tj-13": {
+      "relasi": "Ciledug ⇄ Tegal Mampang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "sumber": [
+          "jamTjWiki",
+          "jamTjAmari"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 10,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Belum ada angka headway resmi per koridor.",
+        "sumber": []
+      }
+    },
+    "tj-s11": {
+      "relasi": "BSD ⇄ Jelambar",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "sumber": [
+          "jamTjWiki"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 20,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
+        "sumber": []
+      }
+    },
+    "tj-s21": {
+      "relasi": "Ciputat ⇄ Kejaksaan Agung",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "sumber": [
+          "jamTjWiki"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 20,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
+        "sumber": []
+      }
+    },
+    "tj-s22": {
+      "relasi": "Ciputat ⇄ Kampung Rambutan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "sumber": [
+          "jamTjWiki"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 20,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
+        "sumber": []
+      }
+    },
+    "tj-d11": {
+      "relasi": "Depok ⇄ Cawang Sentral",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "sumber": [
+          "jamTjWiki"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 20,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
+        "sumber": []
+      }
+    },
+    "tj-d21": {
+      "relasi": "UI ⇄ Lebak Bulus",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "sumber": [
+          "jamTjWiki"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 20,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
+        "sumber": []
+      }
+    },
+    "tj-b11": {
+      "relasi": "Summarecon Bekasi ⇄ Cawang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "sumber": [
+          "jamTjWiki"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 20,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
+        "sumber": []
+      }
+    },
+    "tj-b21": {
+      "relasi": "Bekasi Timur ⇄ Cawang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "sumber": [
+          "jamTjWiki"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 20,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
+        "sumber": []
+      }
+    },
+    "tj-b41": {
+      "relasi": "Cawang Sentral ⇄ Vida Bekasi",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "sumber": [
+          "jamTjWiki"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 20,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
+        "sumber": []
+      }
+    },
+    "tj-s12": {
+      "relasi": "BSD ⇄ Fatmawati",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "sumber": [
+          "jamTjWiki"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 30,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
+        "sumber": []
+      }
+    },
+    "tj-b13": {
+      "relasi": "Bekasi Barat ⇄ Blok M",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "sumber": [
+          "jamTjWiki"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 30,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
+        "sumber": []
+      }
     }
   },
   "bandaraTerbatas": {
@@ -387,7 +837,26 @@
         "moda": "KA Bandara",
         "harga": "Rp35–85 rb",
         "rinci": "Rawa Buaya/Batuceper 35 rb · BNI City/Duri/Manggarai 70 rb · Bogor/Depok promo 85 rb"
+      },
+      {
+        "moda": "TransJakarta",
+        "harga": "Rp3.500",
+        "rinci": "Flat · Rp2.000 pukul 05.00–07.00 · berubah mulai 2027"
+      },
+      {
+        "moda": "Royaltrans",
+        "harga": "Rp20.000",
+        "rinci": "Bus premium S12 & B13"
       }
-    ]
+    ],
+    "transjakarta": {
+      "flat": 3500,
+      "pagi": 2000,
+      "jamPagi": [
+        "05:00",
+        "07:00"
+      ],
+      "royaltrans": 20000
+    }
   }
 }

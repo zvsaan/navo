@@ -2,7 +2,7 @@
 // Beranda: sapaan, cari, banner status kereta, aksi cepat, rute terakhir, jalur (dengan filter), stasiun transit.
 import { useState } from "react";
 import Image from "next/image";
-import { jaringan, jalurById, stasiunById } from "@/lib/jaringan";
+import { jaringan, jalurById, jalurBus, stasiunById } from "@/lib/jaringan";
 import { ringkasan } from "@/lib/jadwal";
 import { waktuWib } from "@/lib/operasional";
 import { useKini } from "@/lib/kini";
@@ -18,7 +18,8 @@ const TRANSIT_UTAMA = ["krl-manggarai", "mrt-dukuh-atas-bni", "krl-tanah-abang",
 /** Semua jalur di simpul transit: jalur stasiun itu + jalur stasiun lain yang tersambung jalan kaki (mis. Dukuh Atas MRT ↔ BNI City ↔ LRT). */
 export function jalurSimpul(id: string) {
   const tetangga = jaringan.transit.flatMap((t) => (t.a === id ? [t.b] : t.b === id ? [t.a] : []));
-  return [...new Set([id, ...tetangga].flatMap((x) => stasiunById(x)?.jalur ?? []))];
+  // kereta saja: halte TJ di sekitar stasiun tidak ikut jadi titik warna
+  return [...new Set([id, ...tetangga].flatMap((x) => stasiunById(x)?.jalur ?? []))].filter((j) => !jalurBus(jalurById(j)!));
 }
 
 function sapaan(kini: Date | null) {
@@ -115,7 +116,7 @@ export default function Beranda(props: {
       )}
 
       <section className="seksi">
-        <h2 className="judul-seksi">Jalur kereta</h2>
+        <h2 className="judul-seksi">Jalur</h2>
         <FilterJenis nilai={filter} onUbah={setFilter} />
         <ul className="jd-daftar" key={filter}>
           {daftar.map((j) => <li key={j.id}><BarisJalur id={j.id} onBuka={() => props.onJalur(j.id)} /></li>)}

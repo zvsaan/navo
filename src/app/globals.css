@@ -162,6 +162,9 @@ button:active:not(:disabled) { transform: scale(.97); }
 }
 .legenda button i { width: 10px; height: 10px; border-radius: 50%; }
 .legenda button.aktif { background: var(--biru); color: #fff; }
+/* sakelar TransJakarta: beda dari chip jalur (bukan sorotan, tapi nyala/mati lapisan) */
+.legenda .legenda-tj { color: var(--redup-2); gap: 6px; }
+.legenda .legenda-tj.aktif { background: var(--biru-muda); color: var(--biru-teks); box-shadow: inset 0 0 0 1.5px var(--biru-muda-2); }
 
 /* notifikasi: selebar layar di HP (maks 520px), di atas */
 .toast {

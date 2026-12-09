@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cariRute } from "./rute";
-import { hitungTarif, tarifKrl, tarifLrtJabodebek, tarifMrt } from "./tarif";
+import { jaringan } from "./jaringan";
+import { hitungTarif, tarifKrl, tarifLrtJabodebek, tarifMrt, tarifTransjakarta } from "./tarif";
 
 const st = (id: string) => ({ jenis: "stasiun" as const, id });
 // Selasa 9 Des 2026: 07.30 (jam sibuk) dan 13.00 (bukan jam sibuk); Sabtu 12 Des 07.30
@@ -57,4 +58,26 @@ test("KA Bandara: BNI City Rp70.000, Batuceper Rp35.000, Bogor promo Rp85.000", 
   assert.equal(bandara("krl-bni-city"), 70000);
   assert.equal(bandara("krl-batu-ceper"), 35000);
   assert.equal(bandara("krl-bogor"), 85000);
+});
+
+test("TransJakarta: Rp3.500, Rp2.000 pukul 05.00–07.00", () => {
+  assert.equal(tarifTransjakarta(wib(8, 6, 30)).rp, 2000);
+  assert.equal(tarifTransjakarta(wib(8, 7)).rp, 3500);
+  assert.equal(tarifTransjakarta(SEPI).rp, 3500);
+});
+
+test("TransJakarta: ganti koridor di halte yang sama cukup sekali bayar", () => {
+  const r = cariRute(st("tj-pulo-mas"), st("tj-grogol"))!;
+  assert.ok(r.transit >= 1, "Pulo Mas → Grogol perlu ganti koridor");
+  assert.ok(r.jalur.every((j) => j.startsWith("tj-")));
+  const t = hitungTarif(r, SEPI);
+  assert.equal(t.total, 3500);
+  assert.equal(t.rincian.length, 1);
+});
+
+test("Royaltrans dihitung tarif premium, per perjalanan", () => {
+  const selainB13 = new Set(jaringan.jalur.map((j) => j.id).filter((id) => id !== "tj-b13"));
+  const r = cariRute(st("tj-mega-mall-bekasi"), st("tj-blok-m-jalur-4"), "cepat", selainB13)!;
+  assert.deepEqual(r.jalur, ["tj-b13"]);
+  assert.deepEqual(hitungTarif(r, SEPI).rincian.map((x) => [x.moda, x.rp]), [["Royaltrans", 20000]]);
 });
