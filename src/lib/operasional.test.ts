@@ -6,7 +6,8 @@ import { SUMBER, GRUP_SUMBER, relasiOsm } from "./sumber";
 import { jaringan } from "./jaringan";
 
 const st = (id: string) => ({ jenis: "stasiun" as const, id });
-const jam = (h: number, m = 0) => new Date(2026, 11, 8, h, m);
+// Jam WIB (UTC+7) yang tidak tergantung zona waktu mesin (server Navo memakai Asia/Shanghai).
+const jam = (h: number, m = 0) => new Date(Date.UTC(2026, 11, 8, h - 7, m));
 
 test("semua jalur punya jam operasi dan sumbernya terdaftar", () => {
   for (const j of jaringan.jalur) {

@@ -5,9 +5,11 @@ import { hitungTarif, tarifKrl, tarifLrtJabodebek, tarifMrt } from "./tarif";
 
 const st = (id: string) => ({ jenis: "stasiun" as const, id });
 // Selasa 9 Des 2026: 07.30 (jam sibuk) dan 13.00 (bukan jam sibuk); Sabtu 12 Des 07.30
-const SIBUK = new Date(2026, 11, 8, 7, 30);
-const SEPI = new Date(2026, 11, 8, 13, 0);
-const SABTU = new Date(2026, 11, 12, 7, 30);
+// Jam WIB (UTC+7) yang tidak tergantung zona waktu mesin. 8 Des 2026 = Selasa, 12 Des 2026 = Sabtu.
+const wib = (tgl: number, h: number, m = 0) => new Date(Date.UTC(2026, 11, tgl, h - 7, m));
+const SIBUK = wib(8, 7, 30);
+const SEPI = wib(8, 13);
+const SABTU = wib(12, 7, 30);
 
 test("rumus KRL: Rp3.000 sampai 25 km, +Rp1.000 per 10 km berikutnya", () => {
   assert.equal(tarifKrl(10_000), 3000);
