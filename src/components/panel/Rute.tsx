@@ -3,7 +3,7 @@
 import type { Rute } from "@/lib/rute";
 import { useRuteFavorit, samaTitik, type TitikLabel } from "@/lib/simpanan";
 import KotakCari from "../KotakCari";
-import { KartuJam, KartuTarif, RingkasRute, TimelineRute } from "../KartuRute";
+import { KartuJam, KartuTarif, RingkasRute, TimelineRute, adaOjek } from "../KartuRute";
 import Ikon from "../Ikon";
 import Kepala from "../Kepala";
 
@@ -30,6 +30,7 @@ export default function PanelRute(props: {
   const [favRute, aturFavRute] = useRuteFavorit();
   const { asal, tujuan, pilihan, aktif } = props;
   const r = pilihan[aktif];
+  const pakaiKereta = !!r?.langkah.some((l) => l.jenis === "naik");
   const sudahFav = asal && tujuan && favRute.some((f) => samaTitik(f.asal, asal) && samaTitik(f.tujuan, tujuan));
   const lengkap = asal && tujuan;
 
@@ -70,9 +71,11 @@ export default function PanelRute(props: {
           {r && (
             <>
               <div className="aksi-dua">
-                <button type="button" className={`tombol ${props.ikuti ? "tombol--pink" : "tombol--biru"}`} onClick={props.onIkuti}>
-                  <Ikon nama="naviga" ukuran={18} /> {props.ikuti ? "Berhenti" : "Ikuti rute"}
-                </button>
+                {pakaiKereta && (
+                  <button type="button" className={`tombol ${props.ikuti ? "tombol--pink" : "tombol--biru"}`} onClick={props.onIkuti}>
+                    <Ikon nama="naviga" ukuran={18} /> {props.ikuti ? "Berhenti" : "Ikuti rute"}
+                  </button>
+                )}
                 <button type="button" className="tombol tombol--garis" aria-pressed={!!sudahFav}
                   onClick={() => aturFavRute((l) => sudahFav ? l.filter((f) => !(samaTitik(f.asal, asal!) && samaTitik(f.tujuan, tujuan!))) : [{ asal: asal!, tujuan: tujuan!, kapan: Date.now() }, ...l].slice(0, 20))}>
                   <Ikon nama="hati" ukuran={18} isi={!!sudahFav} /> {sudahFav ? "Tersimpan" : "Simpan"}
@@ -82,10 +85,13 @@ export default function PanelRute(props: {
               {props.ikuti && !props.galatIkuti && (
                 <p className="info-ikuti">{props.dekat ? "Posisimu ditandai di timeline & peta. Stasiun yang sudah lewat dicoret." : "Menunggu GPS… dekati stasiun pada rute ini."}</p>
               )}
-              <KartuJam r={r} onSumber={props.onSumber} />
-              <KartuTarif r={r} onSumber={props.onSumber} />
+              {pakaiKereta && <KartuJam r={r} onSumber={props.onSumber} />}
+              {pakaiKereta && <KartuTarif r={r} onSumber={props.onSumber} />}
               <TimelineRute r={r} lewat={props.lewat} dekat={props.dekat} onStasiun={props.onStasiun} />
-              <p className="catatan-kecil">Waktu tempuh & tunggu adalah perkiraan dari jarak rel, bukan jadwal resmi.</p>
+              <p className="catatan-kecil">
+                {pakaiKereta ? "Waktu tempuh & tunggu adalah perkiraan dari jarak rel, bukan jadwal resmi." : "Lebih cepat tanpa kereta."}
+                {adaOjek(r) && " Waktu ojek/angkot dihitung kasar dari jarak (±22 km/jam + 5 mnt tunggu)."}
+              </p>
               <div className="bawah-lengket">
                 <button type="button" className="tombol-utama" onClick={props.onPeta}>Lihat di peta</button>
               </div>

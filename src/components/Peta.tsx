@@ -58,7 +58,7 @@ function geojsonRute(r: Rute | null) {
   if (!r) return { garis: kosong, titik: kosong };
   const garis = r.langkah.map((l) => ({
     type: "Feature" as const,
-    properties: l.jenis === "naik" ? { jenis: "naik", warna: jalurById(l.jalur)!.warna } : { jenis: "jalan", warna: "#5F6B66" },
+    properties: l.jenis === "naik" ? { jenis: "naik", warna: jalurById(l.jalur)!.warna } : { jenis: l.ojek ? "ojek" : "jalan", warna: "#5F6B66" },
     geometry: { type: "LineString" as const, coordinates: l.garis },
   }));
   const titik: { type: "Feature"; properties: Record<string, string | number>; geometry: { type: "Point"; coordinates: Koordinat } }[] = [];
@@ -122,6 +122,9 @@ export default function Peta(props: PropsPeta) {
           paint: { "line-color": ["get", "warna"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 4.5, 14, 9] } });
         p.addLayer({ id: "rute-jalan", type: "line", source: "rute", filter: ["==", ["get", "jenis"], "jalan"], layout: { "line-cap": "round" },
           paint: { "line-color": "#1E2B45", "line-width": 3, "line-dasharray": [0.6, 1.8] } });
+        // ojek/angkot: garis putus panjang & tipis (perkiraan, bukan lintasan jalan sebenarnya)
+        p.addLayer({ id: "rute-ojek", type: "line", source: "rute", filter: ["==", ["get", "jenis"], "ojek"], layout: { "line-cap": "round" },
+          paint: { "line-color": "#1E2B45", "line-opacity": 0.55, "line-width": 2.5, "line-dasharray": [2.5, 2] } });
 
         p.addLayer({ id: "stasiun-titik", type: "circle", source: "stasiun",
           paint: {

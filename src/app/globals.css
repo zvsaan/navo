@@ -261,7 +261,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 .tombol--pink { background: var(--pink); color: #fff; }
 .tombol--garis { background: var(--kartu); border: 1.5px solid var(--garis); }
 .tombol--garis[aria-pressed="true"] { color: var(--pink); border-color: var(--pink-muda); background: var(--pink-muda); }
-.aksi-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.aksi-dua { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
 
 /* keadaan kosong: langsung di latar halaman (tanpa kartu) — maskot tidur + judul + petunjuk + aksi */
 .kosong { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 40px 24px 24px; color: var(--redup); }

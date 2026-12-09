@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cariRute, pilihanRute } from "./rute";
+import { cariRute, pilihanRute, menitOjek, BATAS_JALAN, type Titik } from "./rute";
 import { cariStasiun, jaringan, stasiunById } from "./jaringan";
 
 const id = (q: string) => {
@@ -93,4 +93,45 @@ test("KA Bandara tidak dipakai untuk perjalanan yang bukan ke bandara", () => {
   for (const r of pilihanRute({ jenis: "stasiun", id: id("bogor") }, { jenis: "stasiun", id: id("jatimulya") })) {
     assert.ok(!r.jalur.includes("ka-bandara"), r.label);
   }
+});
+
+// --- jalan kaki vs ojek/angkot di ujung rute ---
+const pamulang: Titik = { jenis: "tempat", nama: "Pamulang", lon: 106.7356, lat: -6.3428 };
+const ojekAtauDekat = (r: { langkah: { jenis: string; meter?: number; ojek?: boolean }[] }) =>
+  r.langkah.filter((l) => l.jenis === "jalan" && (l.meter ?? 0) > BATAS_JALAN).every((l) => l.ojek);
+
+test("perkiraan ojek: 5 mnt tunggu + jarak jalan raya ±22 km/jam", () => {
+  assert.equal(menitOjek(0), 5);
+  assert.equal(menitOjek(6000), 27);
+});
+
+test("Pamulang → Jurangmangu: langsung ojek ke stasiun, bukan memutar lewat MRT", () => {
+  const p = pilihanRute(pamulang, { jenis: "stasiun", id: id("jurangmangu") });
+  assert.equal(p[0].label, "Langsung ojek");
+  assert.equal(p[0].langkah.length, 1);
+  for (const r of p) assert.ok(!r.jalur.some((j) => j.startsWith("mrt")), r.label);
+});
+
+test("jarak > 1,5 km ke stasiun selalu ojek/angkot, tidak pernah jalan kaki 1 jam", () => {
+  for (const tujuan of ["tanjung priok", "bundaran hi", "bekasi"]) {
+    for (const r of pilihanRute(pamulang, { jenis: "stasiun", id: id(tujuan) })) {
+      assert.ok(ojekAtauDekat(r), `${tujuan} ${r.label}`);
+      const awal = r.langkah[0];
+      assert.ok(awal.jenis === "jalan" && awal.menit <= 40, `${tujuan} ${r.label}: ${awal.menit} mnt ke stasiun`);
+    }
+  }
+});
+
+test("pilihan rute dibedakan per moda dan labelnya tidak kembar", () => {
+  const p = pilihanRute(pamulang, { jenis: "tempat", nama: "Mall Kelapa Gading", lon: 106.9087, lat: -6.1576 });
+  assert.ok(p.length >= 2);
+  assert.equal(new Set(p.map((r) => r.label)).size, p.length);
+  assert.ok(p.some((r) => r.jalur.includes("lrt-jakarta")), "ada pilihan lewat LRT Jakarta sampai depan mall");
+  for (let i = 1; i < p.length; i++) assert.ok(p[i].menit >= p[i - 1].menit, "urut dari tercepat");
+});
+
+test("tujuan dekat: jalan kaki saja", () => {
+  const a: Titik = { jenis: "tempat", nama: "A", lon: 106.8017, lat: -6.2441 };
+  const b: Titik = { jenis: "tempat", nama: "B", lon: 106.8030, lat: -6.2380 };
+  assert.equal(pilihanRute(a, b)[0].label, "Jalan kaki");
 });

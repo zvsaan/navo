@@ -40,6 +40,7 @@ async function selesaikan(teks: string): Promise<(Titik & { label: string }) | n
 /** Ringkasan rute dalam teks biasa (dipakai sebagai fakta untuk AI, sekaligus cadangan kalau AI gagal). */
 export function teksRute(r: Rute): string {
   const baris = r.langkah.map((l, i) => {
+    if (l.jenis === "jalan" && l.ojek) return `${i + 1}. Naik ojek/angkot ${l.dari} → ${l.ke} ±${l.menit} menit (perkiraan, ±${((l.meter ?? 0) / 1000).toFixed(1)} km garis lurus; tarif ojek tidak dihitung)`;
     if (l.jenis === "jalan") return `${i + 1}. Jalan kaki ${l.dari} → ${l.ke} ±${l.menit} menit${l.catatan && !l.catatan.startsWith("Jalan kaki ke") ? ` (${l.catatan})` : ""}`;
     const j = jalurById(l.jalur)!;
     return `${i + 1}. Naik ${j.nama} dari ${l.dari} arah ${l.arah}, turun di ${l.ke} (${l.stasiun.length - 1} stasiun, ±${l.menit} menit)`;
