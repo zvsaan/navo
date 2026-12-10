@@ -330,6 +330,9 @@ export default function Aplikasi() {
     isi = <Simpan onRute={(a, t) => { aturRute(a, t); buka({ j: "rute" }); }} onStasiun={(id) => buka({ j: "stasiun", id })} onJalur={(id) => buka({ j: "jalur", id })}
       onSemuaJalur={() => buka({ j: "semua" })} onCari={() => buka({ j: "rute", fokusKe: true })} />;
   }
+  // HP: peta (WebGL + ±1 MB JS + ubin) baru dijalankan saat layar peta pertama kali dibuka, lalu dibiarkan hidup
+  const [petaHidup, setPetaHidup] = useState(false);
+  if ((desktop || diPeta) && !petaHidup) setPetaHidup(true);
   const navAktif = diPeta ? "peta" : h.j;
   const navBawah = !desktop && (diPeta || h.j === "beranda" || h.j === "simpan" || (h.j === "jadwal" && !h.id));
 
@@ -337,7 +340,7 @@ export default function Aplikasi() {
     <div className={`aplikasi ${diPeta ? "aplikasi--peta" : ""} ${desktop ? "aplikasi--lebar" : ""} ${navBawah ? "ada-nav" : ""}`}
       style={{ "--kiri-peta": `${kiriPeta}px` } as React.CSSProperties}>
       <div className="area-peta">
-        <Peta
+        {petaHidup && <Peta
           fokusJalur={petaJalur}
           lapisan={mode === "asli" ? lapisan : "semua"}
           rute={petaRute}
@@ -348,7 +351,7 @@ export default function Aplikasi() {
           pusatkanKe={pusat}
           padding={padding}
           onStasiun={ketukStasiun}
-        />
+        />}
         {mode === "skema" && (desktop || diPeta) && (
           <PetaSkema sorot={petaJalur} onSorot={sorotJalur} onStasiun={ketukStasiun}
             sorotStasiun={petaStasiun ? [petaStasiun] : stasiunRute} />
