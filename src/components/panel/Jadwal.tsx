@@ -47,7 +47,7 @@ function usePapan(id: string | undefined, kini: Date | null) {
   return useMemo<Papan | null>(() => (perlu && modul && kini ? modul.papanStasiun(id!, kini) : null), [perlu, modul, kini, id]);
 }
 
-function PilihStasiun({ onPilih, onBatal, bisaBatal }: { onPilih: (id: string) => void; onBatal: () => void; bisaBatal: boolean }) {
+function PilihStasiun({ onPilih, onBatal, bisaBatal, fokus }: { onPilih: (id: string) => void; onBatal: () => void; bisaBatal: boolean; fokus: boolean }) {
   const [q, setQ] = useState("");
   const [galat, setGalat] = useState("");
   const [terakhir] = useState(bacaTerakhir);
@@ -68,7 +68,7 @@ function PilihStasiun({ onPilih, onBatal, bisaBatal }: { onPilih: (id: string) =
     <div className="papan-cari">
       <div className="papan-cari-kotak">
         <Ikon nama="cari" ukuran={18} />
-        <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari stasiun atau halte" aria-label="Cari stasiun atau halte" />
+        <input autoFocus={fokus} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari stasiun atau halte" aria-label="Cari stasiun atau halte" />
         {bisaBatal && <button type="button" onClick={onBatal}>Batal</button>}
       </div>
       {hasil.length > 0 ? (
@@ -193,18 +193,19 @@ export default function Jadwal({ id, onStasiun, onDetail, onSumber }: {
 }) {
   const kini = useKini();
   const [cari, setCari] = useState(false);
-  const s = id ? stasiunById(id) : undefined;
+  // tanpa stasiun di alamat: langsung pakai stasiun terakhir (dibaca sekali saat halaman dibuka, tanpa layar cari dulu)
+  const [terakhir] = useState(() => (id ? null : bacaTerakhir()[0] ?? null));
+  const s = stasiunById(id ?? terakhir ?? "") ?? undefined;
   const papan = usePapan(s?.id, kini);
   const w = kini ? waktuWib(kini) : null;
   const sekarang = w ? w.jam * 60 + w.menit : 0;
   const k = PERJALANAN_KRL.kerja;
 
-  // tanpa stasiun di alamat: buka stasiun terakhir
+  // alamat ikut stasiun yang tampil (/jadwal → /jadwal/krl-manggarai), dan catat sebagai terakhir
   useEffect(() => {
-    if (id) { catatTerakhir(id); return; }
-    const [t] = bacaTerakhir();
-    if (t) onStasiun(t);
-  }, [id, onStasiun]);
+    if (id) catatTerakhir(id);
+    else if (terakhir) onStasiun(terakhir);
+  }, [id, terakhir, onStasiun]);
 
   const pilih = (x: string) => { setCari(false); onStasiun(x); };
   const berjadwalDiSini = !!s && s.jalur.some(berjadwal);
@@ -217,7 +218,7 @@ export default function Jadwal({ id, onStasiun, onDetail, onSumber }: {
       </header>
 
       {!s || cari ? (
-        <PilihStasiun onPilih={pilih} onBatal={() => setCari(false)} bisaBatal={!!s} />
+        <PilihStasiun onPilih={pilih} onBatal={() => setCari(false)} bisaBatal={!!s} fokus={cari} />
       ) : (
         <section className="jadwal-blok">
           <div className="papan-kepala">
