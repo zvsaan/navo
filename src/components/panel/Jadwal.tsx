@@ -185,7 +185,8 @@ function PapanFrekuensi({ jalur, kini }: { jalur: string[]; kini: Date | null })
   );
 }
 
-export default function Jadwal({ id, onStasiun, onDetail, onSumber }: {
+export default function Jadwal({ id, onStasiun, onDetail, onSumber, onKembali }: {
+  onKembali?: () => void;
   id?: string;
   onStasiun: (id: string) => void;
   onDetail: (id: string) => void;
@@ -213,7 +214,10 @@ export default function Jadwal({ id, onStasiun, onDetail, onSumber }: {
   return (
     <div className="isi jadwal">
       <header className="kepala-halaman">
-        <h1>Jadwal</h1>
+        <div className="kepala-halaman-kiri">
+          {onKembali && <button type="button" className="tombol-bulat" onClick={onKembali} aria-label="Kembali"><Ikon nama="kembali" /></button>}
+          <h1>Jadwal</h1>
+        </div>
         {w && <span className="jadwal-jam">{jam(sekarang)} WIB</span>}
       </header>
 

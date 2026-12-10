@@ -873,3 +873,4 @@ button:active:not(:disabled) { transform: scale(.97); }
 .ringkas-catatan { font-size: 12.5px; color: var(--redup); }
 .chat-contoh-ikon { flex: none; color: var(--biru); }
 .chat-contoh-lain { align-self: center; min-height: 44px; padding: 0 16px; font-size: 13px; font-weight: 700; color: var(--biru-teks); }
+.kepala-halaman-kiri { display: flex; align-items: center; gap: 12px; min-width: 0; }

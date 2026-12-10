@@ -329,11 +329,11 @@ export default function Aplikasi() {
   } else if (h.j === "tanya") {
     isi = <Tanya onKembali={kembali} onLihat={(a, t, k) => { aturRute(a, t, k); bukaPetaRute(); }} />;
   } else if (h.j === "jadwal") {
-    isi = <Jadwal id={h.id} onStasiun={gantiJadwal} onDetail={(id) => buka({ j: "stasiun", id })} onSumber={() => buka({ j: "sumber", tab: "jam" })} />;
+    isi = <Jadwal onKembali={desktop ? undefined : kembali} id={h.id} onStasiun={gantiJadwal} onDetail={(id) => buka({ j: "stasiun", id })} onSumber={() => buka({ j: "sumber", tab: "jam" })} />;
   } else if (h.j === "sumber") {
     isi = <Sumber onKembali={kembali} tabAwal={h.tab} />;
   } else {
-    isi = <Simpan onRute={(a, t) => { aturRute(a, t); buka({ j: "rute" }); }} onStasiun={(id) => buka({ j: "stasiun", id })} onJalur={(id) => buka({ j: "jalur", id })}
+    isi = <Simpan onKembali={desktop ? undefined : kembali} onRute={(a, t) => { aturRute(a, t); buka({ j: "rute" }); }} onStasiun={(id) => buka({ j: "stasiun", id })} onJalur={(id) => buka({ j: "jalur", id })}
       onSemuaJalur={() => buka({ j: "semua" })} onCari={() => buka({ j: "rute", fokusKe: true })} />;
   }
   const navAktif = diPeta ? "peta" : h.j;
