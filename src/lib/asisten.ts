@@ -4,10 +4,10 @@ import { z } from "zod";
 import { panggil, tanyaJson, GalatAI, type PesanAI } from "./ai";
 import { jalurRel, jaringan, jalurById, jalurBus, stasiunById, stasiunYakin, cariStasiun, namaUnik, LABEL_JARINGAN } from "./jaringan";
 import { pilihanRute, ruteLewat, modaRute, type PilihanRute, type Rute, type Titik } from "./rute";
-import { LABEL_KELOMPOK } from "./jadwal";
+import { LABEL_KELOMPOK, FREKUENSI } from "./jadwal";
 import { cariTempat } from "./tempat";
-import { hitungTarif, rupiah } from "./tarif";
-import { cekJamOperasi } from "./operasional";
+import { hitungTarif, rupiah, ATURAN_TARIF } from "./tarif";
+import { cekJamOperasi, JAM, rentangJam, waktuWib } from "./operasional";
 
 const SkemaMaksud = z.object({
   maksud: z.enum(["rute", "info", "lain"]),
@@ -23,11 +23,36 @@ export type JawabanAsisten = {
   rute?: PilihanRute[];
 };
 
+// Fakta untuk mode "info": jam operasi & jarak antar-kereta dari src/data/layanan.json (bersumber), plus aturan tarif.
+const jamFrek = (id: string) => {
+  const j = JAM[id], f = FREKUENSI[id];
+  return [
+    j && `jam operasi ${rentangJam(id)}${j.catatan ? ` (${j.catatan})` : ""}`,
+    f && `tiap ±${f.sibuk} mnt saat jam sibuk, ±${f.biasa} mnt di luar jam sibuk${f.perkiraan ? " (perkiraan)" : ""}`,
+  ].filter(Boolean).join("; ");
+};
 // Ringkasan jaringan untuk konteks AI: kereta lengkap dengan stasiunnya; TransJakarta cukup nama rutenya (halte terlalu banyak).
 const RINGKAS = [
-  ...jalurRel.map((j) => `${j.nama} (${LABEL_JARINGAN[j.jaringan]}): ${j.urutan.map((id) => stasiunById(id)!.nama).join(" – ")}`),
-  `TransJakarta: ${jaringan.jalur.filter(jalurBus).map((j) => j.nama).join("; ")}`,
+  "JALUR KERETA (urutan stasiun | jam operasi | jarak antar-kereta):",
+  ...jalurRel.map((j) => `${j.nama} (${LABEL_JARINGAN[j.jaringan]}): ${j.urutan.map((id) => stasiunById(id)!.nama).join(" – ")} | ${jamFrek(j.id)}`),
+  "TRANSJAKARTA (rute | jam operasi | jarak antar-bus):",
+  ...jaringan.jalur.filter(jalurBus).map((j) => `${j.nama} | ${jamFrek(j.id)}`),
+  "ATURAN TARIF:",
+  ...ATURAN_TARIF.map((t) => `${t.moda}: ${t.harga} (${t.rinci})`),
 ].join("\n");
+const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const sekarang = () => { const w = waktuWib(new Date()); return `${HARI[w.hari]} pukul ${String(w.jam).padStart(2, "0")}.${String(w.menit).padStart(2, "0")} WIB`; };
+
+/** Asal belum disebut: beri contoh waktu & tarif dari ujung jalur, supaya tetap ada jawaban. */
+function contohDariUjung(t: Titik): string {
+  if (t.jenis !== "stasiun") return "";
+  const s = stasiunById(t.id), j = s && jalurById(s.jalur[0]);
+  if (!s || !j) return "";
+  const ujung = j.urutan[0] === s.id ? j.urutan[j.urutan.length - 1] : j.urutan[0];
+  const [r] = pilihanRute({ jenis: "stasiun", id: ujung }, t);
+  if (!r || !r.langkah.some((l) => l.jenis === "naik")) return "";
+  return `\nContoh dari ${stasiunById(ujung)!.nama}: ±${r.menit} menit, perkiraan tarif ${rupiah(hitungTarif(r).total)}.`;
+}
 
 async function selesaikan(teks: string): Promise<(Titik & { label: string }) | null> {
   const yakin = stasiunYakin(teks);
@@ -62,6 +87,7 @@ export async function tanyaAsisten(riwayat: PesanAI[], lokasi?: { lon: number; l
     [
       "Kamu membaca pertanyaan orang tentang KRL, MRT, LRT, KA Bandara, dan bus TransJakarta di Jabodetabek.",
       'maksud: "rute" kalau ia ingin pergi dari satu tempat ke tempat lain; "info" kalau bertanya tentang jalur/stasiun/transportasi; "lain" kalau di luar itu.',
+      'Pertanyaan tarif/ongkos/lama perjalanan ke suatu tempat ("tarif ke Rangkasbitung", "berapa lama ke Bogor") juga "rute" (asal null kalau tidak disebut). Pertanyaan jam operasi, jadwal, kereta pertama/terakhir, atau seberapa sering kereta datang = "info".',
       'Kalau pesan terakhir mengulang, mengoreksi, atau memprotes permintaan rute sebelumnya (mis. "masa ga ada Jurangmangu?", "maksudnya yang di Bekasi"), maksud tetap "rute"; ambil asal/tujuan dari percakapan dan pakai koreksinya.',
       "asal & tujuan: tulis nama stasiun/tempat/daerah seperti yang dimaksud (boleh lengkapi dari percakapan sebelumnya). Tambahkan nama kota/daerah kalau disebut. Jabarkan singkatan tempat yang umum (UT = Universitas Terbuka, UI = Universitas Indonesia, Tangsel = Tangerang Selatan, Jaksel = Jakarta Selatan, MKG = Mall Kelapa Gading). Untuk stasiun cukup namanya, tanpa kata \"Stasiun\"/\"KRL\".",
       'naik: "krl"|"mrt"|"lrt"|"tj" kalau ia minta naik moda tertentu (TransJakarta/busway = "tj"), selain itu null.',
@@ -79,7 +105,7 @@ export async function tanyaAsisten(riwayat: PesanAI[], lokasi?: { lon: number; l
     else if (lokasi) asal = { jenis: "tempat", nama: "Lokasimu", lon: lokasi.lon, lat: lokasi.lat, label: "Lokasimu" };
 
     if (!tujuan) return { teks: `Aku belum menemukan "${maksud.tujuan}". Coba tulis nama stasiun atau tempat yang lebih lengkap, ya.` };
-    if (!asal) return { teks: `Mau berangkat dari mana ke ${tujuan.label}? Sebutkan stasiun/tempat asal, atau nyalakan lokasi.`, tujuan };
+    if (!asal) return { teks: `Mau berangkat dari mana ke ${tujuan.label}? Sebutkan stasiun/tempat asal, atau ketuk tombol lokasi di kiri bawah.${contohDariUjung(tujuan)}`, tujuan };
 
     let rute = pilihanRute(asal, tujuan);
     // minta moda tertentu: opsi lewat moda itu ditaruh paling atas, atau dibilang jujur kalau tidak ada
@@ -120,8 +146,11 @@ export async function tanyaAsisten(riwayat: PesanAI[], lokasi?: { lon: number; l
   try {
     const teks = await panggil(
       [
-        "Kamu asisten transportasi rel Jabodetabek yang ramah. Jawab dalam bahasa Indonesia santai dan singkat (maks 6 kalimat).",
-        "Untuk urutan stasiun & jalur, gunakan HANYA DATA berikut. Kalau tidak tahu (tarif, jadwal persis), bilang terus terang.",
+        "Kamu asisten KRL, MRT, LRT, dan TransJakarta Jabodetabek yang ramah. Jawab dalam bahasa Indonesia santai dan singkat (maks 6 kalimat).",
+        `Sekarang ${sekarang()}.`,
+        "Jawab dari DATA berikut: urutan stasiun, jam operasi, jarak antar-kereta, dan aturan tarif ada di sana. Jangan bilang tidak tahu kalau jawabannya ada di DATA. Kalau angka di DATA ditandai perkiraan/belum terkonfirmasi, sebut begitu.",
+        "Jadwal keberangkatan per menit di tiap stasiun TIDAK ada di DATA: untuk pertanyaan jadwal, sebut jam operasi (kereta pertama/terakhir) dan jarak antar-kereta, lalu sarankan cek aplikasi resmi operator untuk jam persis.",
+        "Kalau ditanya tarif tanpa asal, jelaskan aturan tarifnya lalu minta asal supaya dihitung pasti.",
         "Jangan menyusun rute perjalanan sendiri. Kalau ia ingin tahu cara ke suatu tempat, minta ia menyebut asal dan tujuan (mis. \"dari UT Pondok Cabe ke Stasiun Jurangmangu\") supaya rute dihitung program.",
         maksud.maksud === "lain" ? "Kalau pertanyaannya di luar transportasi, arahkan dengan sopan ke pertanyaan rute." : "",
         `DATA:\n${RINGKAS}`,
