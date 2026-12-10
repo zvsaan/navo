@@ -47,7 +47,7 @@ function bacaRelasi(id) {
 }
 
 // Sambung way satu per satu (balik arah kalau perlu) jadi satu garis berurutan.
-function sambung(ways) {
+function sambung(ways, titik) {
   if (!ways.length) return [];
   let garis = [...ways[0]];
   if (ways[1] && (ways[1].includes(garis[0])) && !ways[1].includes(garis.at(-1))) garis.reverse();
@@ -59,11 +59,51 @@ function sambung(ways) {
       garis.reverse();
       garis.push(...(w[0] === garis.at(-1) ? w.slice(1) : [...w].reverse().slice(1)));
     } else {
-      // celah di data: pilih arah yang ujungnya lebih dekat
-      garis.push(...w);
+      // celah di data: pilih arah yang ujungnya lebih dekat ke ujung garis sejauh ini
+      const p = titik(ujung);
+      garis.push(...(jarak(p, titik(w[0])) <= jarak(p, titik(w.at(-1))) ? w : [...w].reverse()));
     }
   }
   return garis;
+}
+
+// Graf titik dari semua way relasi. Dipakai kalau garis berurutan gagal (urutan way acak / ada celah):
+// cari lintasan terpendek di atas rel antara titik terdekat stasiun A dan B.
+function grafRel(ways, titik) {
+  const tetangga = new Map();
+  const tambah = (a, b) => {
+    const m = jarak(titik(a), titik(b));
+    if (!tetangga.has(a)) tetangga.set(a, []);
+    if (!tetangga.has(b)) tetangga.set(b, []);
+    tetangga.get(a).push([b, m]); tetangga.get(b).push([a, m]);
+  };
+  for (const w of ways) for (let i = 1; i < w.length; i++) tambah(w[i - 1], w[i]);
+  const simpul = [...tetangga.keys()];
+  const terdekat = (p) => {
+    let t = null, dt = Infinity;
+    for (const n of simpul) { const d = jarak(titik(n), p); if (d < dt) { dt = d; t = n; } }
+    return dt < 800 ? t : null;
+  };
+  return (pa, pb) => {
+    const a = terdekat(pa), b = terdekat(pb);
+    if (a == null || b == null || a === b) return null;
+    const jarakKe = new Map([[a, 0]]), asal = new Map(), antre = [[0, a]], selesai = new Set();
+    while (antre.length) {
+      let k = 0;
+      for (let i = 1; i < antre.length; i++) if (antre[i][0] < antre[k][0]) k = i;
+      const [d, n] = antre.splice(k, 1)[0];
+      if (selesai.has(n)) continue;
+      selesai.add(n);
+      if (n === b) break;
+      for (const [x, m] of tetangga.get(n)) {
+        if (d + m < (jarakKe.get(x) ?? Infinity)) { jarakKe.set(x, d + m); asal.set(x, n); antre.push([d + m, x]); }
+      }
+    }
+    if (!asal.has(b)) return null;
+    const jalan = [b];
+    while (jalan.at(-1) !== a) jalan.push(asal.get(jalan.at(-1)));
+    return jalan.reverse().map(titik);
+  };
 }
 
 // Douglas–Peucker sederhana (derajat), cukup untuk tampilan peta.
@@ -92,17 +132,22 @@ for (const j of JALUR) {
   const layanan = [];
   for (const id of j.relasi) {
     const { rel, stop, ways, titik } = bacaRelasi(id);
-    const garis = sambung(ways).map(titik);
+    const garis = sambung(ways, titik).map(titik);
+    let graf = null; // dibuat kalau perlu
     const ids = [];
     const idxGaris = [];
     let mulai = 0;
+    const sts = [];
     for (const s of stop) {
       const nama = s.tags.name;
-      const kunci = `${j.jaringan}:${nama}`;
+      let kunci = `${j.jaringan}:${nama}`, ke = 1;
+      // nama sama tapi > 2 km: tempat lain (mis. "Kebon Nanas" Jakarta Timur vs Tangerang)
+      while (stasiun.has(kunci) && jarak([stasiun.get(kunci).lon, stasiun.get(kunci).lat], [s.lon, s.lat]) > 2000) kunci = `${j.jaringan}:${nama}#${++ke}`;
       if (!stasiun.has(kunci)) {
-        stasiun.set(kunci, { id: `${j.jaringan.toLowerCase()}-${slug(nama)}`, nama, jaringan: j.jaringan, lon: s.lon, lat: s.lat, jalur: [], kode: s.tags.ref });
+        stasiun.set(kunci, { id: `${j.jaringan.toLowerCase()}-${slug(nama)}${ke > 1 ? `-${ke}` : ""}`, nama, jaringan: j.jaringan, lon: s.lon, lat: s.lat, jalur: [], kode: s.tags.ref });
       }
       const st = stasiun.get(kunci);
+      sts.push(st);
       if (!st.jalur.includes(j.id)) st.jalur.push(j.id);
       ids.push(st.id);
       // titik garis terdekat, maju terus dari stasiun sebelumnya (aman untuk lin melingkar)
@@ -119,11 +164,17 @@ for (const j of JALUR) {
     const meter = [];
     for (let i = 0; i < ids.length - 1; i++) {
       const a = idxGaris[i], b = idxGaris[i + 1];
-      const sa = stasiun.get(`${j.jaringan}:${stop[i].tags.name}`), sb = stasiun.get(`${j.jaringan}:${stop[i + 1].tags.name}`);
-      let ruas = a >= 0 && b > a ? garis.slice(a, b + 1) : [[sa.lon, sa.lat], [sb.lon, sb.lat]];
-      let m = 0;
-      for (let k = 1; k < ruas.length; k++) m += jarak(ruas[k - 1], ruas[k]);
+      const sa = sts[i], sb = sts[i + 1];
+      const panjang = (r) => { let x = 0; for (let k = 1; k < r.length; k++) x += jarak(r[k - 1], r[k]); return x; };
       const lurus = jarak([sa.lon, sa.lat], [sb.lon, sb.lat]);
+      let ruas = a >= 0 && b > a ? garis.slice(a, b + 1) : null;
+      if (!ruas || panjang(ruas) > lurus * 2.5 + 500) {
+        graf ??= grafRel(ways, titik);
+        const lintas = graf([sa.lon, sa.lat], [sb.lon, sb.lat]);
+        if (lintas && panjang(lintas) <= lurus * 2.5 + 500) ruas = lintas;
+      }
+      ruas ??= [[sa.lon, sa.lat], [sb.lon, sb.lat]];
+      let m = panjang(ruas);
       if (m > lurus * 2.5 + 500) { ruas = [[sa.lon, sa.lat], [sb.lon, sb.lat]]; m = lurus * 1.15; console.warn(`  ! ruas aneh ${j.id} ${sa.nama}→${sb.nama}, pakai garis lurus`); }
       ruas = [[sa.lon, sa.lat], ...ruas.slice(1, -1), [sb.lon, sb.lat]];
       segmen.push(sederhanakan(ruas, j.jaringan === "TJ" ? 0.00008 : undefined).map(bulat));

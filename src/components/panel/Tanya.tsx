@@ -1,8 +1,9 @@
 "use client";
 // Tanya rute ke AI. AI hanya membaca maksud & merangkum; rute dihitung program lalu bisa dibuka di peta.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PilihanRute } from "@/lib/rute";
-import type { TitikLabel } from "@/lib/simpanan";
+import { useRiwayat, useSimpanan, type TitikLabel } from "@/lib/simpanan";
+import { saranTanya } from "@/lib/saran-tanya";
 import { RingkasRute } from "../KartuRute";
 import Ikon from "../Ikon";
 import Kepala from "../Kepala";
@@ -16,20 +17,23 @@ type Pesan = {
   galat?: boolean;
 };
 
-const CONTOH = [
-  "Dari Lebak Bulus ke Summarecon Mall Kelapa Gading naik apa?",
-  "Bogor ke Bandara Soekarno-Hatta",
-  "Dari Tangerang ke Blok M",
-  "LRT Jabodebek lewat stasiun mana saja?",
-];
+const KOSONG: string[] = [];
 
 export default function Tanya({ onLihat, onKembali }: { onLihat: (asal: TitikLabel, tujuan: TitikLabel, aktif: number) => void; onKembali: () => void }) {
   const [masuk, setMasuk] = useState<boolean | null>(null);
   const [pesan, setPesan] = useState<Pesan[]>([]);
   const [teks, setTeks] = useState("");
   const [sibuk, setSibuk] = useState(false);
+  // contoh pertanyaan: dari riwayatmu + acak sesuai waktu; diacak ulang lewat tombol "Contoh lain"
+  const [riwayat] = useRiwayat();
+  const [tanyaLalu, aturTanyaLalu] = useSimpanan<string[]>("navo:tanya-lalu", KOSONG);
+  const [putaran, setPutaran] = useState(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- sengaja hanya diacak saat dibuka / tombol diketuk
+  const contoh = useMemo(() => saranTanya(riwayat, tanyaLalu, new Date()), [putaran, riwayat.length]);
   const [lokasi, setLokasi] = useState<{ lon: number; lat: number } | null>(null);
-  const [infoLokasi, setInfoLokasi] = useState("");
+  const [infoLokasi, setInfoLokasi] = useState<{ teks: string; galat?: boolean } | null>(null);
+  // pesan galat lokasi hilang sendiri
+  useEffect(() => { if (!infoLokasi?.galat) return; const t = setTimeout(() => setInfoLokasi(null), 4000); return () => clearTimeout(t); }, [infoLokasi]);
   const bawah = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -40,6 +44,7 @@ export default function Tanya({ onLihat, onKembali }: { onLihat: (asal: TitikLab
   async function kirim(isi: string) {
     const t = isi.trim();
     if (!t || sibuk) return;
+    aturTanyaLalu((l) => [t, ...l.filter((x) => x.toLowerCase() !== t.toLowerCase())].slice(0, 10));
     const baru: Pesan[] = [...pesan, { peran: "saya", teks: t }];
     setPesan(baru);
     setTeks("");
@@ -62,11 +67,12 @@ export default function Tanya({ onLihat, onKembali }: { onLihat: (asal: TitikLab
   }
 
   function pakaiLokasi() {
-    if (lokasi) { setLokasi(null); setInfoLokasi(""); return; }
-    setInfoLokasi("Mencari lokasimu…");
-    navigator.geolocation?.getCurrentPosition(
-      (p) => { setLokasi({ lon: p.coords.longitude, lat: p.coords.latitude }); setInfoLokasi("Lokasi dipakai sebagai titik berangkat kalau kamu tidak menyebut asal."); },
-      () => setInfoLokasi("Izin lokasi ditolak atau GPS lemah."),
+    if (lokasi) { setLokasi(null); setInfoLokasi(null); return; }
+    if (!navigator.geolocation || !window.isSecureContext) { setInfoLokasi({ teks: "Lokasi hanya bisa dipakai di navo.fauzyy.my.id (https).", galat: true }); return; }
+    setInfoLokasi({ teks: "Mencari lokasimu…" });
+    navigator.geolocation.getCurrentPosition(
+      (p) => { setLokasi({ lon: p.coords.longitude, lat: p.coords.latitude }); setInfoLokasi({ teks: "Berangkat dari lokasimu, kecuali kamu sebut asal." }); },
+      () => setInfoLokasi({ teks: "Izin lokasi ditolak atau GPS lemah.", galat: true }),
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
   }
@@ -83,8 +89,13 @@ export default function Tanya({ onLihat, onKembali }: { onLihat: (asal: TitikLab
             <span className="kartu-ai-ikon"><Ikon nama="tanya" ukuran={24} /></span>
             <p>Tulis mau dari mana ke mana. Boleh nama stasiun, mall, kantor, atau kampus.</p>
             <div className="chat-contoh">
-              {CONTOH.map((c) => <button key={c} type="button" onClick={() => kirim(c)}>{c}</button>)}
+              {contoh.map((c) => (
+                <button key={c.teks} type="button" onClick={() => kirim(c.teks)}>
+                  {c.pribadi && <Ikon nama="jam" ukuran={15} className="chat-contoh-ikon" />}{c.teks}
+                </button>
+              ))}
             </div>
+            <button type="button" className="chat-contoh-lain" onClick={() => setPutaran((n) => n + 1)}>Contoh lain</button>
           </div>
         )}
         {pesan.map((p, i) => (
@@ -107,13 +118,13 @@ export default function Tanya({ onLihat, onKembali }: { onLihat: (asal: TitikLab
         <div ref={bawah} />
       </div>
       <form className="chat-kirim" onSubmit={(e) => { e.preventDefault(); kirim(teks); }}>
+        {infoLokasi && <p className={`chat-info${infoLokasi.galat ? " chat-info--galat" : ""}`} role="status">{infoLokasi.teks}</p>}
         <button type="button" className={`tombol-bulat ${lokasi ? "tombol-bulat--aktif" : ""}`} onClick={pakaiLokasi} aria-pressed={!!lokasi} aria-label="Pakai lokasiku sebagai asal">
           <Ikon nama="arahku" ukuran={19} />
         </button>
         <input value={teks} onChange={(e) => setTeks(e.target.value)} placeholder="Mau ke mana?" aria-label="Pertanyaan rute" maxLength={500} />
         <button type="submit" className="tombol-bulat tombol-bulat--utama" disabled={!teks.trim() || sibuk} aria-label="Kirim"><Ikon nama="kirim" ukuran={19} /></button>
       </form>
-      {infoLokasi && <p className="catatan-kecil">{infoLokasi}</p>}
     </div>
   );
 }

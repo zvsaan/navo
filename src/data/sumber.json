@@ -121,6 +121,12 @@
       "url": "https://megapolitan.kompas.com/read/2026/12/01/08391111/jadwal-ka-bandara-soekarno-hatta-bogor-ada-6-perjalanan-setiap-hari",
       "tanggal": "1 Des 2026"
     },
+    "jadwalKci2026": {
+      "judul": "Jadwal Commuter Line Jabodetabek, Nambo & Basoetta sesuai GAPEKA 2026 (PDF, update 7 Des 2026)",
+      "penerbit": "KAI Commuter (resmi)",
+      "url": "https://www.kci.id/layanan/info-pelanggan/jadwalcommuterline-gapeka2026",
+      "tanggal": "7 Des 2026"
+    },
     "jadwalCnn": {
       "judul": "Jadwal KRL terbaru 1 Desember 2026: perjalanan bertambah, ada rute malam",
       "penerbit": "CNN Indonesia",
@@ -303,8 +309,9 @@
     {
       "id": "jadwal",
       "judul": "Jadwal & perubahan GAPEKA 2026",
-      "keterangan": "Jumlah perjalanan, perubahan per lintas, dan jarak antar-kereta. Angka yang tidak ada sumbernya ditandai \"perkiraan\".",
+      "keterangan": "Jam berangkat & tiba tiap kereta KRL dan KA Bandara diambil dari PDF jadwal resmi KAI Commuter. Kereta yang batal Sabtu/Minggu disaring otomatis; libur nasional belum. Jumlah perjalanan, perubahan per lintas, dan jarak antar-kereta MRT/LRT dari berita; yang tidak ada sumbernya ditandai \"perkiraan\".",
       "sumber": [
+        "jadwalKci2026",
         "jadwalCnn",
         "jadwalMetro",
         "jadwalKompas",

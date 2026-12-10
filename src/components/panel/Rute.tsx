@@ -1,12 +1,15 @@
 "use client";
 // Perencana rute: Dari/Ke, pilihan rute (tercepat / sedikit transit / alternatif), timeline, ikuti perjalanan.
+import { useState } from "react";
 import type { PilihanRute, PrefRute } from "@/lib/rute";
+import type { Opsi } from "@/lib/keberangkatan";
 import PreferensiRute from "../PreferensiRute";
 import { useRuteFavorit, samaTitik, type TitikLabel } from "@/lib/simpanan";
 import KotakCari from "../KotakCari";
-import { KartuJam, KartuTarif, RingkasRute, TimelineRute, adaOjek } from "../KartuRute";
+import { KartuJam, KartuTarif, RingkasRute, TimelineRute } from "../KartuRute";
 import Ikon from "../Ikon";
 import Kepala from "../Kepala";
+import { PilihJam, useJadwal } from "../KartuJadwal";
 
 export default function PanelRute(props: {
   asal: TitikLabel | null;
@@ -36,6 +39,12 @@ export default function PanelRute(props: {
   const pakaiKereta = !!r?.langkah.some((l) => l.jenis === "naik");
   const sudahFav = asal && tujuan && favRute.some((f) => samaTitik(f.asal, asal) && samaTitik(f.tujuan, tujuan));
   const lengkap = asal && tujuan;
+  // jam berangkat yang dipilih (menit); kalau keretanya sudah lewat / rute berganti, pakai kereta berikutnya
+  const jadwal = useJadwal(r);
+  const [pilihMenit, aturPilihMenit] = useState<number | null>(null);
+  const [ruteLalu, aturRuteLalu] = useState(r);
+  if (ruteLalu !== r) { aturRuteLalu(r); aturPilihMenit(null); }
+  const opsi: Opsi | null = jadwal.j ? (jadwal.j.opsi.find((o) => o.berangkat === pilihMenit) ?? jadwal.j.opsi[0] ?? null) : null;
 
   return (
     <div className="isi">
@@ -76,29 +85,26 @@ export default function PanelRute(props: {
 
           {r && (
             <>
-              <div className="aksi-dua">
+              {jadwal.j && <PilihJam j={jadwal.j} sekarang={jadwal.sekarang} pilih={opsi} onPilih={(o) => aturPilihMenit(o.berangkat)} onSumber={props.onSumber} />}
+              {pakaiKereta && <KartuJam r={r} onSumber={props.onSumber} />}
+              <TimelineRute r={r} jadwal={opsi} lewat={props.lewat} dekat={props.dekat} onStasiun={props.onStasiun} />
+              <div className="aksi-rute">
                 {pakaiKereta && (
                   <button type="button" className={`tombol ${props.ikuti ? "tombol--pink" : "tombol--biru"}`} onClick={props.onIkuti}>
                     <Ikon nama="naviga" ukuran={18} /> {props.ikuti ? "Berhenti" : "Ikuti rute"}
                   </button>
                 )}
-                <button type="button" className="tombol tombol--garis" aria-pressed={!!sudahFav}
+                <button type="button" className="tombol tombol--garis aksi-simpan" aria-pressed={!!sudahFav} aria-label={sudahFav ? "Hapus dari tersimpan" : "Simpan rute"}
                   onClick={() => aturFavRute((l) => sudahFav ? l.filter((f) => !(samaTitik(f.asal, asal!) && samaTitik(f.tujuan, tujuan!))) : [{ asal: asal!, tujuan: tujuan!, kapan: Date.now() }, ...l].slice(0, 20))}>
-                  <Ikon nama="hati" ukuran={18} isi={!!sudahFav} /> {sudahFav ? "Tersimpan" : "Simpan"}
+                  <Ikon nama="hati" ukuran={18} isi={!!sudahFav} />{!pakaiKereta && (sudahFav ? " Tersimpan" : " Simpan")}
                 </button>
               </div>
               {props.galatIkuti && <p className="cari-galat">{props.galatIkuti}</p>}
               {props.ikuti && !props.galatIkuti && (
                 <p className="info-ikuti">{props.dekat ? "Posisimu ditandai di timeline & peta. Stasiun yang sudah lewat dicoret." : "Menunggu GPS… dekati stasiun pada rute ini."}</p>
               )}
-              {pakaiKereta && <KartuJam r={r} onSumber={props.onSumber} />}
               {pakaiKereta && <KartuTarif r={r} onSumber={props.onSumber} />}
-              <TimelineRute r={r} lewat={props.lewat} dekat={props.dekat} onStasiun={props.onStasiun} />
-              <p className="catatan-kecil">
-                {pakaiKereta ? "Waktu tempuh & tunggu adalah perkiraan dari jarak rute, bukan jadwal resmi." : "Lebih cepat tanpa kereta."}
-                {adaOjek(r) && " Waktu ojek/angkot dihitung kasar dari jarak (±22 km/jam + 5 mnt tunggu)."}
-                {r.langkah.some((l) => l.jenis === "jalan" && l.motor) && " Waktu motor dihitung kasar dari jarak (±22 km/jam + 3 mnt parkir)."}
-              </p>
+              {!pakaiKereta && <p className="catatan-kecil">Lebih cepat tanpa kereta.</p>}
               <div className="bawah-lengket">
                 <button type="button" className="tombol-utama" onClick={props.onPeta}>Lihat di peta</button>
               </div>

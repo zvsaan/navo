@@ -6,6 +6,7 @@ import { namaPendek } from "@/lib/skema-tata";
 import { ChipJalur } from "../KartuRute";
 import Kepala from "../Kepala";
 import Ikon from "../Ikon";
+import { berjadwal } from "@/lib/berjadwal";
 
 function tetangga(jalurId: string, sid: string) {
   const j = jalurById(jalurId)!;
@@ -21,7 +22,7 @@ function tetangga(jalurId: string, sid: string) {
   return hasil;
 }
 
-export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, onJalur, onPeta }: {
+export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, onJalur, onPeta, onJadwal }: {
   id: string;
   onKembali: () => void;
   onDari: () => void;
@@ -29,6 +30,7 @@ export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, 
   onStasiun: (id: string) => void;
   onJalur: (id: string) => void;
   onPeta: () => void;
+  onJadwal: () => void;
 }) {
   const s = stasiunById(id)!;
   const [favorit, aturFavorit] = useFavorit();
@@ -51,6 +53,11 @@ export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, 
         <button type="button" className="kartu-aksi" onClick={onDari}>
           <span className="kartu-aksi-ikon"><Ikon nama="arahku" ukuran={18} /></span>
           <span><b>Berangkat dari sini</b><small>Pilih tujuan, rute langsung dihitung</small></span>
+          <Ikon nama="maju" ukuran={16} className="jd-panah" />
+        </button>
+        <button type="button" className="kartu-aksi kartu-aksi--lunak" onClick={onJadwal}>
+          <span className="kartu-aksi-ikon"><Ikon nama="jam" ukuran={18} /></span>
+          <span><b>Jadwal keberangkatan</b><small>{s.jalur.some(berjadwal) ? "Kereta berikutnya dari sini" : "Tiap berapa menit & jam buka"}</small></span>
           <Ikon nama="maju" ukuran={16} className="jd-panah" />
         </button>
 

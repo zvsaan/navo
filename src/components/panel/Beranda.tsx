@@ -1,15 +1,13 @@
 "use client";
-// Beranda: sapaan, cari, banner status kereta, aksi cepat, rute terakhir, jalur (dengan filter), stasiun transit.
-import { useState } from "react";
+// Beranda: sapaan, cari, banner status kereta, aksi cepat, rute terakhir, jalur per moda, stasiun transit.
 import Image from "next/image";
 import { jaringan, jalurById, jalurBus, stasiunById } from "@/lib/jaringan";
-import { ringkasan } from "@/lib/jadwal";
+import { ringkasan, kelompok, DAFTAR_KELOMPOK, LABEL_KELOMPOK, type Kelompok } from "@/lib/jadwal";
 import { waktuWib } from "@/lib/operasional";
 import { useKini } from "@/lib/kini";
 import { useRiwayat, type TitikLabel } from "@/lib/simpanan";
 import { namaPendek } from "@/lib/skema-tata";
-import BarisJalur from "../BarisJalur";
-import FilterJenis, { cocokFilter, type Filter } from "../FilterJenis";
+import { ujungJalur } from "../BarisJalur";
 import Ikon, { type NamaIkon } from "../Ikon";
 import MaskotNavo from "../MaskotNavo";
 
@@ -27,6 +25,16 @@ function sapaan(kini: Date | null) {
   const jam = waktuWib(kini).jam;
   return jam < 4 ? "Selamat malam" : jam < 11 ? "Selamat pagi" : jam < 15 ? "Selamat siang" : jam < 18 ? "Selamat sore" : "Selamat malam";
 }
+
+/** Satu baris per moda (KRL, MRT, LRT, TJ, KA Bandara). Ringkasan isinya: nama jalur, atau ujung-ujungnya bila cuma satu. */
+const MODA = DAFTAR_KELOMPOK.map((k) => {
+  const jalur = jaringan.jalur.filter((j) => kelompok(j.id) === k);
+  const nama = k === "tj" ? [] : jalur.map((j) => (k === "lrt" && j.jaringan === "LRTJ" ? "Jakarta" : j.singkat));
+  const ket = jalur.length === 1 ? ujungJalur(jalur[0].id)
+    : k === "tj" ? `${jalur.length} koridor & rute`
+    : `${jalur.length} jalur · ${nama.slice(0, 3).join(", ")}${nama.length > 3 ? ", …" : ""}`;
+  return { k, jalur, ket };
+});
 
 const duaDigit = (n: number) => String(n).padStart(2, "0");
 
@@ -51,6 +59,7 @@ export default function Beranda(props: {
   onCari: () => void;
   onRute: (asal: TitikLabel | null, tujuan: TitikLabel) => void;
   onJalur: (id: string) => void;
+  onModa: (k: Kelompok) => void;
   onStasiun: (id: string) => void;
   onTanya: () => void;
   onPetaRute: () => void;
@@ -60,9 +69,7 @@ export default function Beranda(props: {
   onSumber: () => void;
 }) {
   const kini = useKini();
-  const [filter, setFilter] = useState<Filter>("semua");
   const [riwayat] = useRiwayat();
-  const daftar = jaringan.jalur.filter((j) => cocokFilter(filter, j.id));
 
   const aksiCepat: { label: string; ikon: NamaIkon; aksi: () => void }[] = [
     { label: "Tanya AI", ikon: "tanya", aksi: props.onTanya },
@@ -117,9 +124,16 @@ export default function Beranda(props: {
 
       <section className="seksi">
         <h2 className="judul-seksi">Jalur</h2>
-        <FilterJenis nilai={filter} onUbah={setFilter} />
-        <ul className="jd-daftar" key={filter}>
-          {daftar.map((j) => <li key={j.id}><BarisJalur id={j.id} onBuka={() => props.onJalur(j.id)} /></li>)}
+        <ul className="jd-daftar">
+          {MODA.map(({ k, jalur, ket }) => (
+            <li key={k}>
+              <button type="button" className="jd-baris" onClick={() => (jalur.length === 1 ? props.onJalur(jalur[0].id) : props.onModa(k))}>
+                <span className="moda-titik" aria-hidden>{jalur.slice(0, 4).map((j) => <i key={j.id} style={{ background: j.warna }} />)}</span>
+                <span className="jd-teks"><b>{LABEL_KELOMPOK[k]}</b><small>{ket}</small></span>
+                <Ikon nama="maju" ukuran={16} className="jd-panah" />
+              </button>
+            </li>
+          ))}
         </ul>
       </section>
 

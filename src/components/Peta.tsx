@@ -5,11 +5,12 @@ import { useEffect, useRef } from "react";
 import type { Map as PetaML, GeoJSONSource, LngLatBoundsLike, MapLayerMouseEvent } from "maplibre-gl";
 import { jaringan, jalurById, stasiunById, halte, jalurBus, stasiunRel, type Koordinat } from "@/lib/jaringan";
 import type { Rute } from "@/lib/rute";
+import { kelompok, type Kelompok } from "@/lib/jadwal";
 
 export type PropsPeta = {
   fokusJalur: string | null;
-  /** tampilkan garis & halte TransJakarta (default disembunyikan supaya peta tidak ramai) */
-  tampilTj?: boolean;
+  /** Moda yang tampil di peta asli (KRL, MRT, LRT, TJ, KA Bandara) atau semua. */
+  lapisan?: Lapisan;
   rute: Rute | null;
   stasiunPilih: string | null;
   titikAsal?: Koordinat | null;
@@ -37,7 +38,7 @@ function geojsonJalur() {
     const kb = `${j.id}:${seg.at(-1)}:${seg[0]}`;
     if (lihat.has(k) || lihat.has(kb)) continue;
     lihat.add(k);
-    features.push({ type: "Feature" as const, properties: { jalur: j.id, warna: j.warna, jaringan: j.jaringan, bus: jalurBus(j) ? 1 : 0 }, geometry: { type: "LineString" as const, coordinates: seg } });
+    features.push({ type: "Feature" as const, properties: { jalur: j.id, warna: j.warna, jaringan: j.jaringan, kelompok: kelompok(j.id), bus: jalurBus(j) ? 1 : 0 }, geometry: { type: "LineString" as const, coordinates: seg } });
   }
   return { type: "FeatureCollection" as const, features };
 }
@@ -51,6 +52,7 @@ function geojsonStasiun() {
       properties: {
         id: s.id, nama: s.nama, warna: jalurById(s.jalur[0])!.warna,
         jalurStr: `|${s.jalur.join("|")}|`,
+        kelompokStr: `|${[...new Set(s.jalur.map(kelompok))].join("|")}|`,
         bus: halte(s) ? 1 : 0,
         transit: s.jalur.length > 1 || punyaTransit.has(s.id) ? 1 : 0,
       },
@@ -85,6 +87,8 @@ function batas(koordinat: Koordinat[]): LngLatBoundsLike | null {
   for (const [x, y] of koordinat) { x1 = Math.min(x1, x); y1 = Math.min(y1, y); x2 = Math.max(x2, x); y2 = Math.max(y2, y); }
   return [[x1, y1], [x2, y2]];
 }
+
+export type Lapisan = "semua" | Kelompok;
 
 export default function Peta(props: PropsPeta) {
   const wadah = useRef<HTMLDivElement>(null);
@@ -196,16 +200,20 @@ export default function Peta(props: PropsPeta) {
   function terapkan(awal = false) {
     const p = peta.current;
     if (!p || !siap.current) return;
-    const { fokusJalur, rute, stasiunPilih, titikAsal, titikTujuan, posisiku, padding, tampilTj, pusatkanKe = 0 } = terbaru.current;
+    const { fokusJalur, rute, stasiunPilih, titikAsal, titikTujuan, posisiku, padding, lapisan = "semua", pusatkanKe = 0 } = terbaru.current;
     const lalu = sebelumnya.current;
 
-    // TransJakarta hanya tampil kalau dinyalakan, atau sedang melihat jalur/halte TJ
-    const lihatBus = !!tampilTj || !!(fokusJalur && jalurById(fokusJalur) && jalurBus(jalurById(fokusJalur)!));
-    // halte dipilih (TJ tidak dinyalakan): cukup rute yang lewat halte itu, bukan semua bus
+    // Moda yang tampil: pilihan pengguna, ditambah jalur/stasiun yang sedang dilihat (dari halaman lain).
+    const jf = fokusJalur ? jalurById(fokusJalur) : undefined;
     const sh = stasiunPilih ? stasiunById(stasiunPilih) : undefined;
-    const jalurHalte = !lihatBus && sh && halte(sh) ? sh.jalur : [];
-    const saringGaris = lihatBus ? null : jalurHalte.length ? ["any", ["==", ["get", "bus"], 0], ["in", ["get", "jalur"], ["literal", jalurHalte]]] : ["==", ["get", "bus"], 0];
-    const saringTitik = lihatBus ? null : jalurHalte.length ? ["any", ["==", ["get", "bus"], 0], ...jalurHalte.map((j) => ["in", `|${j}|`, ["get", "jalurStr"]])] : ["==", ["get", "bus"], 0];
+    const semua = lapisan === "semua" || !!rute;
+    const moda = new Set<Kelompok>(semua ? [] : [lapisan]);
+    if (jf) moda.add(kelompok(jf.id));
+    if (sh && !halte(sh)) for (const j of sh.jalur) moda.add(kelompok(j));
+    // halte dipilih saat TJ tidak tampil: cukup rute bus yang lewat halte itu, bukan semua bus
+    const jalurHalte = !semua && !moda.has("tj") && sh && halte(sh) ? sh.jalur : [];
+    const saringGaris = semua ? null : ["any", ...[...moda].map((k) => ["==", ["get", "kelompok"], k]), ...(jalurHalte.length ? [["in", ["get", "jalur"], ["literal", jalurHalte]]] : [])];
+    const saringTitik = semua ? null : ["any", ...[...moda].map((k) => ["in", `|${k}|`, ["get", "kelompokStr"]]), ...jalurHalte.map((j) => ["in", `|${j}|`, ["get", "jalurStr"]])];
     for (const id of ["jalur-tepi", "jalur-garis"]) p.setFilter(id, saringGaris as never);
     for (const id of ["stasiun-titik", "stasiun-label"]) p.setFilter(id, saringTitik as never);
 

@@ -12,7 +12,8 @@
     "skema": "tsx scripts/bangun-skema.ts",
     "unduh-osm": "node scripts/unduh-osm.mjs",
     "perbarui-data": "npm run unduh-osm -- --semua && npm run data && npm test",
-    "ikon": "node scripts/buat-ikon.mjs"
+    "ikon": "node scripts/buat-ikon.mjs",
+    "jadwal": "node scripts/bangun-jadwal.mjs"
   },
   "dependencies": {
     "jose": "^6.2.19",
@@ -29,6 +30,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "pdfjs-dist": "^4.10.38",
     "tsx": "^4.23.15",
     "typescript": "^5"
   },

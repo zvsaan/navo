@@ -1,24 +1,28 @@
 "use client";
 // Semua jalur & detail satu jalur (kepala sederhana, tentang, jam operasi, urutan stasiun).
-import { useState } from "react";
-import { jaringan, jalurById, jalurBus, stasiunById, LABEL_JARINGAN, type Jalur as TJalur, type NamaJaringan } from "@/lib/jaringan";
+import { useEffect, useState } from "react";
+import { jaringan, jalurById, jalurBus, stasiunById, LABEL_JARINGAN, type Jalur as TJalur } from "@/lib/jaringan";
 import { useJalurFavorit } from "@/lib/simpanan";
 import { namaPendek } from "@/lib/skema-tata";
 import { ChipJalur } from "../KartuRute";
-import BarisJalur, { namaTampil } from "../BarisJalur";
+import BarisJalur, { namaTampil, ujungJalur } from "../BarisJalur";
+import { DAFTAR_KELOMPOK, LABEL_KELOMPOK, kelompok, type Kelompok } from "@/lib/jadwal";
 import Kepala from "../Kepala";
 import Ikon from "../Ikon";
 import { JAM, rentangJam } from "@/lib/operasional";
+import { berjadwal } from "@/lib/berjadwal";
+import type { RingkasJalur } from "@/lib/keberangkatan";
 
-export function DaftarJalur({ onJalur, onKembali }: { onJalur: (id: string) => void; onKembali: () => void }) {
-  const grup = (["KRL", "MRT", "LRTJ", "LRTJBD", "TJ"] as NamaJaringan[]).map((n) => ({ n, jalur: jaringan.jalur.filter((j) => j.jaringan === n) }));
+/** Semua jalur per moda; dengan `moda` hanya jalur moda itu (dibuka dari baris moda di Beranda). */
+export function DaftarJalur({ moda, onJalur, onKembali }: { moda?: Kelompok; onJalur: (id: string) => void; onKembali: () => void }) {
+  const grup = (moda ? [moda] : DAFTAR_KELOMPOK).map((k) => ({ k, jalur: jaringan.jalur.filter((j) => kelompok(j.id) === k) }));
   return (
     <div className="isi">
-      <Kepala judul="Semua Jalur" onKembali={onKembali} />
-      {grup.map(({ n, jalur }) => (
-        <section key={n} className="seksi">
-          <h2 className="judul-seksi">{LABEL_JARINGAN[n]}</h2>
-          <ul className="jd-daftar">{jalur.map((j) => <li key={j.id}><BarisJalur id={j.id} onBuka={() => onJalur(j.id)} keterangan={`${j.urutan.length} ${j.jaringan === "TJ" ? "halte" : "stasiun"}`} /></li>)}</ul>
+      <Kepala judul={moda ? `Jalur ${LABEL_KELOMPOK[moda]}` : "Semua Jalur"} onKembali={onKembali} />
+      {grup.map(({ k, jalur }) => (
+        <section key={k} className="seksi">
+          {!moda && <h2 className="judul-seksi">{LABEL_KELOMPOK[k]}</h2>}
+          <ul className="jd-daftar">{jalur.map((j) => <li key={j.id}><BarisJalur id={j.id} onBuka={() => onJalur(j.id)} keterangan={`${ujungJalur(j.id)} · ${j.urutan.length} ${j.jaringan === "TJ" ? "halte" : "stasiun"}`} /></li>)}</ul>
         </section>
       ))}
     </div>
@@ -50,11 +54,52 @@ function bagianJalur(j: TJalur): Bagian[] {
   return hasil;
 }
 
+const jamM = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}.${String(m % 60).padStart(2, "0")}`;
+
+/** Ringkasan dari jadwal resmi; data jadwal (±170 KB) baru dimuat untuk jalur berjadwal. */
+function useRingkas(id: string) {
+  const [r, setR] = useState<{ id: string; isi: RingkasJalur | null } | null>(null);
+  useEffect(() => {
+    if (!berjadwal(id)) return;
+    let batal = false;
+    import("@/lib/keberangkatan").then((m) => { if (!batal) setR({ id, isi: m.ringkasJalur(id) }); });
+    return () => { batal = true; };
+  }, [id]);
+  return r?.id === id ? r.isi : null;
+}
+
+function KartuJadwalJalur({ r, onSumber }: { r: RingkasJalur; onSumber: () => void }) {
+  const tiap = (a: number | null, b: number | null) => (a === null ? "–" : b === null || a === b ? `${a} mnt` : `${Math.min(a, b)}–${Math.max(a, b)} mnt`);
+  return (
+    <div className="ringkas-jadwal">
+      <div className="ringkas-kepala">
+        <b>Jadwal resmi</b>
+        <button type="button" className="pilih-jam-sumber" onClick={onSumber}>Sumber</button>
+      </div>
+      {r.arah.map((a) => (
+        <div key={a.ke} className="ringkas-arah">
+          <b className="ringkas-ke">ke {namaPendek(stasiunById(a.ke)!.nama)}</b>
+          <div className="ringkas-angka">
+            <span><small>Pertama</small><b>{jamM(a.pertama.jam)}</b><small>{namaPendek(stasiunById(a.pertama.dari)!.nama)}</small></span>
+            <span><small>Terakhir</small><b>{jamM(a.terakhir.jam)}</b><small>{namaPendek(stasiunById(a.terakhir.dari)!.nama)}</small></span>
+            <span><small>Tiap</small><b>{tiap(a.sibuk, a.siang)}</b><small>sibuk–siang</small></span>
+          </div>
+        </div>
+      ))}
+      <small className="ringkas-catatan">{r.kerja} perjalanan per hari kerja{r.libur < r.kerja ? ` · ${r.libur} di Sabtu/Minggu` : ""}</small>
+    </div>
+  );
+}
+
 export function DetailJalur({ id, onKembali, onStasiun, onPeta, onSumber }: { id: string; onKembali: () => void; onStasiun: (id: string) => void; onPeta: () => void; onSumber: () => void }) {
   const j = jalurById(id)!;
   const [fav, aturFav] = useJalurFavorit();
   const [semua, setSemua] = useState(false);
   const suka = fav.includes(id);
+  const ringkas = useRingkas(id);
+  const jamOperasi = ringkas
+    ? `${jamM(Math.min(...ringkas.arah.map((a) => a.pertama.jam)))}–${jamM(Math.max(...ringkas.arah.map((a) => a.terakhir.jam)))}`
+    : rentangJam(id);
   const km = j.layanan[0].meter.reduce((a, b) => a + b, 0) / 1000;
   const awal = namaPendek(stasiunById(j.layanan[0].stasiun[0])!.nama), akhir = namaPendek(stasiunById(ujungLayanan(j))!.nama);
   const transitJalan = new Map<string, string[]>();
@@ -73,7 +118,7 @@ export function DetailJalur({ id, onKembali, onStasiun, onPeta, onSumber }: { id
         <div className="detail-meta">
           <span><i style={{ background: j.warna }} />{LABEL_JARINGAN[j.jaringan]}</span>
           <span><Ikon nama={bus ? "bus" : "kereta"} ukuran={15} />{j.urutan.length} {satuan}</span>
-          {rentangJam(id) && <span><Ikon nama="jam" ukuran={15} />{rentangJam(id)}</span>}
+          {jamOperasi && <span><Ikon nama="jam" ukuran={15} />{jamOperasi}</span>}
         </div>
 
         <section className="seksi">
@@ -82,9 +127,10 @@ export function DetailJalur({ id, onKembali, onStasiun, onPeta, onSumber }: { id
             {melingkar
               ? `Lin melingkar dari ${awal} lewat ${akhir} lalu kembali, sepanjang ±${Math.round(km)} km.`
               : `Menghubungkan ${awal} dan ${akhir} sepanjang ±${Math.round(km)} km.`}{" "}
-            Ada {titikTransit.length} titik transit ke jalur lain. Ujung ke ujung ±{Math.round((km / j.kmj) * 60)} menit, {bus ? "bus" : "kereta"} datang tiap ±{j.tunggu * 2} menit (perkiraan).
+            Ada {titikTransit.length} titik transit ke jalur lain. Ujung ke ujung ±{Math.round((km / j.kmj) * 60)} menit{berjadwal(id) ? "." : <>, {bus ? "bus" : "kereta"} datang tiap ±{j.tunggu * 2} menit (perkiraan).</>}
           </p>
-          {JAM[id] && (
+          {ringkas && <KartuJadwalJalur r={ringkas} onSumber={onSumber} />}
+          {JAM[id] && !berjadwal(id) && (
             <div className="info-jam">
               <span className="info-jam-ikon"><Ikon nama="jam" ukuran={18} /></span>
               <span className="info-jam-teks"><b>Jam operasi {rentangJam(id)}</b><small>{JAM[id].catatan}</small></span>

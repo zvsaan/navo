@@ -5,6 +5,9 @@ import { jalurById, stasiunById, jalurBus, LABEL_JARINGAN } from "@/lib/jaringan
 import type { Langkah, Rute } from "@/lib/rute";
 import { hitungTarif, rupiah } from "@/lib/tarif";
 import { cekJamOperasi, rentangJam } from "@/lib/operasional";
+import { berjadwal } from "@/lib/berjadwal";
+import type { Naik, Opsi } from "@/lib/keberangkatan";
+import { jamMenit } from "./KartuJadwal";
 import Ikon from "./Ikon";
 
 /** Rute ini memakai ojek/angkot di salah satu langkahnya? */
@@ -18,16 +21,18 @@ export function ChipJalur({ id, kecil }: { id: string; kecil?: boolean }) {
   return <span className={`chip-jalur${kecil ? " chip-jalur--kecil" : ""}`}><i style={{ background: j.warna }} />{j.singkat}</span>;
 }
 
-/** Rincian perkiraan tarif per moda. */
+/** Tarif dalam satu baris; rincian per moda & sumbernya dibuka saat diketuk. */
 export function KartuTarif({ r, onSumber }: { r: Rute; onSumber: () => void }) {
   const t = hitungTarif(r);
+  const [buka, setBuka] = useState(false);
   return (
-    <section className="kartu-tarif" aria-label="Perkiraan tarif">
-      <div className="kartu-tarif-kepala">
-        <span><Ikon nama="info" ukuran={17} /> Perkiraan tarif</span>
+    <section className={`kartu-tarif${buka ? " buka" : ""}`} aria-label="Perkiraan tarif">
+      <button type="button" className="kartu-tarif-kepala" aria-expanded={buka} onClick={() => setBuka(!buka)}>
+        <span>Tarif{adaOjek(r) ? " (tanpa ojek)" : ""}</span>
         <b>{rupiah(t.total)}</b>
-      </div>
-      {t.rincian.length > 1 || t.rincian[0]?.catatan ? (
+        <Ikon nama={buka ? "atas" : "bawah"} ukuran={18} />
+      </button>
+      {buka && (t.rincian.length > 1 || t.rincian[0]?.catatan) ? (
         <ul>
           {t.rincian.map((x, i) => (
             <li key={i}>
@@ -38,33 +43,29 @@ export function KartuTarif({ r, onSumber }: { r: Rute; onSumber: () => void }) {
           ))}
         </ul>
       ) : null}
-      <p className="catatan-kecil">{adaOjek(r) && <><b>Belum termasuk ojek/angkot.</b> </>}Dihitung dari aturan tarif yang diberitakan (Des 2026), tiap moda dibayar terpisah. Cek aplikasi resmi sebelum berangkat.</p>
-      <button type="button" className="tautan-sumber" onClick={onSumber}><Ikon nama="buku" ukuran={15} /> Lihat sumber tarif</button>
+      {buka && (
+        <>
+          <p className="catatan-kecil">Perkiraan dari aturan tarif yang diberitakan (Des 2026); tiap moda dibayar terpisah.</p>
+          <button type="button" className="tautan-sumber" onClick={onSumber}><Ikon nama="buku" ukuran={15} /> Sumber tarif</button>
+        </>
+      )}
     </section>
   );
 }
 
-/** Peringatan kalau kereta di rute ini kemungkinan belum / sudah tidak beroperasi (berangkat sekarang). */
+/** Peringatan kalau kereta di rute ini kemungkinan belum / sudah tidak beroperasi (berangkat sekarang).
+ *  Jalur yang punya jadwal resmi (KRL, KA Bandara) dilewati: jamnya sudah tampil di KartuJadwal. */
 export function KartuJam({ r, onSumber }: { r: Rute; onSumber: () => void }) {
-  const peringatan = cekJamOperasi(r);
-  const jalur = [...new Set(r.langkah.flatMap((l) => (l.jenis === "naik" ? [l.jalur] : [])))];
-  if (peringatan.length === 0) {
-    return (
-      <p className="info-jam info-jam--aman">
-        <span className="info-jam-ikon"><Ikon nama="jam" ukuran={18} /></span>
-        <span className="info-jam-teks">
-          <b>Masih dalam jam operasi kalau berangkat sekarang</b>
-          <small>{jalur.map((id) => `${jalurById(id)!.singkat}: ${rentangJam(id)}`).join(" · ")}</small>
-        </span>
-      </p>
-    );
-  }
+  const peringatan = cekJamOperasi(r).filter((p) => !berjadwal(p.jalur));
+  const jalur = [...new Set(r.langkah.flatMap((l) => (l.jenis === "naik" && !berjadwal(l.jalur) ? [l.jalur] : [])))];
+  if (jalur.length === 0 || peringatan.length === 0) return null;
   return (
     <section className="info-jam info-jam--awas" role="alert">
       <span className="info-jam-ikon"><Ikon nama="jam" ukuran={18} /></span>
       <span className="info-jam-teks">
         <b>{peringatan.some((p) => p.jenis === "lewat") ? "Mungkin sudah lewat jam operasi" : "Belum beroperasi"}</b>
         {peringatan.map((p, i) => <small key={i}>{p.pesan}</small>)}
+        <small>{jalur.map((id) => `${jalurById(id)!.singkat}: ${rentangJam(id)}`).join(" · ")}</small>
         <button type="button" className="tautan-sumber" onClick={onSumber}><Ikon nama="buku" ukuran={15} /> Sumber jam operasi</button>
       </span>
     </section>
@@ -106,18 +107,35 @@ export function RingkasRute({ r }: { r: Rute }) {
   );
 }
 
-export function TimelineRute({ r, lewat, dekat, onStasiun }: { r: Rute; lewat?: Set<string>; dekat?: string | null; onStasiun?: (id: string) => void }) {
+/** Bagi kereta di satu pilihan jadwal ke tiap langkah naik berjadwal (urutan sama, satu langkah bisa >1 kereta kalau ganti). */
+function jamPerLangkah(r: Rute, jadwal?: Opsi | null): (Naik[] | undefined)[] {
+  const out: (Naik[] | undefined)[] = r.langkah.map(() => undefined);
+  if (!jadwal) return out;
+  const grup: Naik[][] = [];
+  for (const n of jadwal.naik) { if (grup.at(-1)?.[0].jalur === n.jalur) grup.at(-1)!.push(n); else grup.push([n]); }
+  let g = 0;
+  r.langkah.forEach((l, i) => {
+    if (l.jenis !== "naik" || !berjadwal(l.jalur) || g >= grup.length) return;
+    if (grup[g][0].dari === l.stasiun[0] && grup[g].at(-1)!.ke === l.stasiun.at(-1)) out[i] = grup[g++];
+    else g = grup.length; // urutan tidak cocok: berhenti mengisi jam
+  });
+  return out;
+}
+
+export function TimelineRute({ r, jadwal, lewat, dekat, onStasiun }: { r: Rute; jadwal?: Opsi | null; lewat?: Set<string>; dekat?: string | null; onStasiun?: (id: string) => void }) {
+  const jam = jamPerLangkah(r, jadwal);
+  const tibaAkhir = jam.at(-1)?.at(-1)?.tiba;
   return (
     <ol className="timeline">
       {r.langkah.map((l, i) => (
-        <LangkahItem key={i} l={l} sebelum={r.langkah[i - 1]} lewat={lewat} dekat={dekat} onStasiun={onStasiun} />
+        <LangkahItem key={i} l={l} sebelum={r.langkah[i - 1]} waktu={jam[i]} lewat={lewat} dekat={dekat} onStasiun={onStasiun} />
       ))}
-      <li className="tl-selesai"><span className="tl-ikon tl-ikon--selesai"><Ikon nama="lokasi" ukuran={16} /></span><b>Sampai di {r.langkah.at(-1)?.ke}</b></li>
+      <li className="tl-selesai"><span className="tl-ikon tl-ikon--selesai"><Ikon nama="lokasi" ukuran={16} /></span><b>Sampai di {r.langkah.at(-1)?.ke}{tibaAkhir !== undefined && <span className="tl-jam">{jamMenit(tibaAkhir)}</span>}</b></li>
     </ol>
   );
 }
 
-function LangkahItem({ l, sebelum, lewat, dekat, onStasiun }: { l: Langkah; sebelum?: Langkah; lewat?: Set<string>; dekat?: string | null; onStasiun?: (id: string) => void }) {
+function LangkahItem({ l, sebelum, waktu, lewat, dekat, onStasiun }: { l: Langkah; sebelum?: Langkah; waktu?: Naik[]; lewat?: Set<string>; dekat?: string | null; onStasiun?: (id: string) => void }) {
   const [buka, setBuka] = useState(false);
   if (l.jenis === "jalan" && l.motor) {
     return (
@@ -156,6 +174,7 @@ function LangkahItem({ l, sebelum, lewat, dekat, onStasiun }: { l: Langkah; sebe
   const tengah = l.stasiun.slice(1, -1);
   const gantiDiStasiunSama = sebelum?.jenis === "naik";
   const bus = jalurBus(j);
+  const menit = waktu ? waktu.at(-1)!.tiba - waktu[0].berangkat : l.menit;
   return (
     <li className="tl-naik" style={{ "--warna": j.warna } as React.CSSProperties}>
       <span className="tl-ikon tl-ikon--naik"><Ikon nama={bus ? "bus" : "kereta"} ukuran={16} /></span>
@@ -165,25 +184,28 @@ function LangkahItem({ l, sebelum, lewat, dekat, onStasiun }: { l: Langkah; sebe
           <ChipJalur id={l.jalur} />
           <small>{LABEL_JARINGAN[j.jaringan]}</small>
         </div>
-        <StasiunBaris id={l.stasiun[0]} tebal lewat={lewat} dekat={dekat} onStasiun={onStasiun} />
-        <p className="tl-arah">Naik arah <b>{l.arah}</b> · tunggu ±{l.tunggu} mnt</p>
+        <StasiunBaris id={l.stasiun[0]} tebal jam={waktu?.[0].berangkat} lewat={lewat} dekat={dekat} onStasiun={onStasiun} />
+        <p className="tl-arah">Arah <b>{l.arah}</b> · {waktu ? `KA ${waktu[0].ka}` : `tunggu ±${l.tunggu} mnt`}</p>
         {tengah.length > 0 && (
           <button type="button" className="tl-buka" onClick={() => setBuka(!buka)} aria-expanded={buka}>
-            {tengah.length} {bus ? "halte" : "stasiun"} dilewati · {l.menit} mnt <Ikon nama={buka ? "kembali" : "maju"} ukuran={14} className="tl-buka-ikon" />
+            {tengah.length} {bus ? "halte" : "stasiun"} · {menit} mnt <Ikon nama={buka ? "kembali" : "maju"} ukuran={14} className="tl-buka-ikon" />
           </button>
         )}
-        {tengah.length === 0 && <p className="tl-arah">Langsung, tanpa berhenti · {l.menit} mnt</p>}
+        {tengah.length === 0 && <p className="tl-arah">Langsung · {menit} mnt</p>}
         {buka && <ul className="tl-tengah">{tengah.map((id) => <StasiunBaris key={id} id={id} lewat={lewat} dekat={dekat} onStasiun={onStasiun} />)}</ul>}
-        <StasiunBaris id={l.stasiun.at(-1)!} tebal turun lewat={lewat} dekat={dekat} onStasiun={onStasiun} />
+        {waktu?.slice(1).map((n) => (
+          <p key={n.ka} className="tl-pindah"><Ikon nama="pindah" ukuran={14} /> Ganti kereta di {stasiunById(n.dari)!.nama} · KA {n.ka} {jamMenit(n.berangkat)}</p>
+        ))}
+        <StasiunBaris id={l.stasiun.at(-1)!} tebal turun jam={waktu?.at(-1)!.tiba} lewat={lewat} dekat={dekat} onStasiun={onStasiun} />
       </div>
     </li>
   );
 }
 
-function StasiunBaris({ id, tebal, turun, lewat, dekat, onStasiun }: { id: string; tebal?: boolean; turun?: boolean; lewat?: Set<string>; dekat?: string | null; onStasiun?: (id: string) => void }) {
+function StasiunBaris({ id, tebal, turun, jam, lewat, dekat, onStasiun }: { id: string; tebal?: boolean; turun?: boolean; jam?: number; lewat?: Set<string>; dekat?: string | null; onStasiun?: (id: string) => void }) {
   const s = stasiunById(id)!;
   const kelas = ["tl-stasiun", tebal ? "tl-stasiun--ujung" : "", lewat?.has(id) ? "tl-stasiun--lewat" : "", dekat === id ? "tl-stasiun--disini" : ""].join(" ");
-  const isi = <>{turun && <span className="tl-turun">Turun</span>}{s.nama}{dekat === id && <span className="tl-disini">Kamu di sini</span>}</>;
+  const isi = <>{turun && <span className="tl-turun">Turun</span>}{s.nama}{dekat === id && <span className="tl-disini">Kamu di sini</span>}{jam !== undefined && <span className="tl-jam">{jamMenit(jam)}</span>}</>;
   const Tag = tebal ? "div" : "li";
   return (
     <Tag className={kelas}>

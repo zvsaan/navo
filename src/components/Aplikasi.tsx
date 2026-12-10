@@ -2,9 +2,9 @@
 // Kerangka aplikasi.
 // HP: halaman penuh bertumpuk + navigasi bawah; layar "peta" = peta rute skematik / peta asli dengan kartu mengambang.
 // Laptop: sidebar navigasi | kolom halaman | peta selalu terlihat (layar "peta" melebarkan peta).
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import Peta from "./Peta";
+import Peta, { type Lapisan } from "./Peta";
 import PetaSkema from "./PetaSkema";
 import LapisPeta, { type ModePeta } from "./LapisPeta";
 import Ikon, { type NamaIkon } from "./Ikon";
@@ -22,13 +22,19 @@ import { stasiunById, stasiunTerdekat, jarak, jalurById, jalurBus, halte, namaUn
 import { pilihanRute, koordinatTitik } from "@/lib/rute";
 import { useRiwayat, usePrefRute, samaTitik, type TitikLabel } from "@/lib/simpanan";
 import { rapikanPref } from "./PreferensiRute";
+import { kelompok } from "@/lib/jadwal";
+import { BERANDA, dariAlamat, judulLayar, keAlamat, tulisTitik, type Konteks, type Layar } from "@/lib/alamat";
 
 /** Browser hanya mengizinkan lokasi di alamat aman (HTTPS), jadi fitur ini aktif setelah Navo online. */
 const PESAN_LOKASI_MATI = "Lokasi belum bisa dipakai di alamat ini. Nanti aktif setelah Navo online.";
 
-type Layar =
-  | { j: "beranda" } | { j: "semua" } | { j: "jalur"; id: string } | { j: "stasiun"; id: string }
-  | { j: "rute"; fokusKe?: boolean } | { j: "peta"; fokus: "rute" | "jaringan" } | { j: "tanya" } | { j: "simpan" } | { j: "sumber"; tab?: string } | { j: "jadwal" };
+/** Tulis tumpukan halaman ke riwayat browser; alamatnya dari halaman paling atas. */
+function tulisRiwayat(t: Layar[], cara: "push" | "replace", k: Konteks) {
+  const url = keAlamat(t[t.length - 1], k);
+  if (cara === "push") window.history.pushState({ navo: t }, "", url);
+  else window.history.replaceState({ navo: t }, "", url);
+}
+const samaT = (a: TitikLabel | null, b: TitikLabel | null) => (a && tulisTitik(a)) === (b && tulisTitik(b));
 
 const NAV: { label: string; ikon: NamaIkon; layar: Layar }[] = [
   { label: "Beranda", ikon: "rumah", layar: { j: "beranda" } },
@@ -50,30 +56,104 @@ export default function Aplikasi() {
   const [stasiunPeta, setStasiunPeta] = useState<string | null>(null);
   const [fokusLegenda, setFokusLegenda] = useState<string | null>(null);
   const [mode, setMode] = useState<ModePeta>("skema");
-  const [tampilTj, setTampilTj] = useState(false);
+  const [lapisan, setLapisan] = useState<Lapisan>("semua");
   const [pesan, setPesan] = useState("");
   const [, aturRiwayat] = useRiwayat();
   const gulir = useRef<HTMLDivElement>(null);
 
-  // ----- navigasi bertumpuk + tombol/gestur kembali -----
+  // ----- navigasi: tumpukan halaman = riwayat browser, tiap halaman punya alamat -----
+  // Riwayat selalu berawal dari Beranda, jadi tombol kembali tidak pernah keluar aplikasi
+  // kecuali dari Beranda. Menu utama (Beranda/Peta/Tersimpan/Jadwal) tidak menumpuk.
+  const [siap, setSiap] = useState(false);
+  const ktx = useRef<Konteks>({ asal: null, tujuan: null, jalurPeta: null });
+  const keNav = useRef<Layar | null>(null);
+  useLayoutEffect(() => { ktx.current = { asal, tujuan, jalurPeta: fokusLegenda }; });
+
   const buka = (l: Layar) => {
-    setTumpuk((t) => [...t, l]);
+    const t = [...tumpuk, l];
+    setTumpuk(t);
+    if (l.j === "jalur") setLapisan(kelompok(l.id));
     setStasiunPeta(null);
-    window.history.pushState({ rute: true }, "");
+    tulisRiwayat(t, "push", ktx.current);
   };
-  const kembali = () => { if (tumpuk.length > 1) window.history.back(); };
-  useEffect(() => {
-    const pop = () => { setTumpuk((t) => (t.length > 1 ? t.slice(0, -1) : t)); setStasiunPeta(null); };
-    window.addEventListener("popstate", pop);
-    return () => window.removeEventListener("popstate", pop);
+  // ganti halaman paling atas tanpa menambah riwayat (mis. pilih stasiun lain di Jadwal)
+  const tumpukKini = useRef(tumpuk);
+  useLayoutEffect(() => { tumpukKini.current = tumpuk; });
+  const gantiJadwal = useCallback((id: string) => {
+    const t: Layar[] = [...tumpukKini.current.slice(0, -1), { j: "jadwal", id }];
+    setTumpuk(t);
+    tulisRiwayat(t, "replace", ktx.current);
   }, []);
+  const kembali = () => { if (tumpuk.length > 1) window.history.back(); };
   const pilihNav = (l: Layar) => {
     setStasiunPeta(null);
     setFokusLegenda(null);
-    if (l.j === "beranda") { setTumpuk([l]); return; }
-    setTumpuk([{ j: "beranda" }, l]);
-    window.history.pushState({ rute: true }, "");
+    const n = tumpuk.length - 1;
+    if (l.j === "beranda") { if (n > 0) window.history.go(-n); return; }
+    const t = [BERANDA, l], k = { ...ktx.current, jalurPeta: null };
+    if (n === 0) { setTumpuk(t); tulisRiwayat(t, "push", k); }
+    else if (n === 1) { setTumpuk(t); tulisRiwayat(t, "replace", k); }
+    else { keNav.current = l; window.history.go(-(n - 1)); } // mundur ke entri menu, lalu diganti di popstate
   };
+
+  useLayoutEffect(() => {
+    // alamat → halaman. Dibaca di browser (bukan di server) supaya juga jalan saat offline lewat service worker.
+    const h = dariAlamat(location.pathname, location.search);
+    const k = { asal: h.asal, tujuan: h.tujuan, jalurPeta: h.jalurPeta };
+    const lama = window.history.state?.navo as Layar[] | undefined;
+    // refresh: riwayat lama masih ada di history.state, pakai lagi bila cocok dengan alamat
+    const pakaiLama = Array.isArray(lama) && lama.length > 0 && keAlamat(lama[lama.length - 1], k).split("?")[0] === location.pathname;
+    const t = pakaiLama ? lama : h.tumpuk;
+    const atas = t[t.length - 1];
+    // alamat browser baru bisa dibaca setelah hidrasi (server tidak tahu), jadi state diisi di sini sekali
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTumpuk(t);
+    setAsal(h.asal); setTujuan(h.tujuan); setFokusLegenda(h.jalurPeta);
+    if (h.jalurPeta) setLapisan(kelompok(h.jalurPeta));
+    if ((atas.j === "peta" && atas.fokus === "rute") || (h.jalurPeta && jalurBus(jalurById(h.jalurPeta)!))) setMode("asli");
+    if (pakaiLama) { setSiap(true); return; }
+    // link langsung: bangun riwayat Beranda → induk → halaman ini. Ditunda satu giliran supaya
+    // router Next.js sudah memasang pushState-nya (state-nya wajib ikut, kalau tidak back = reload).
+    const id = setTimeout(() => {
+      tulisRiwayat(t.slice(0, 1), "replace", k);
+      for (let i = 1; i < t.length; i++) tulisRiwayat(t.slice(0, i + 1), "push", k);
+      setSiap(true);
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    const pop = (e: PopStateEvent) => {
+      const h = dariAlamat(location.pathname, location.search);
+      let t: Layar[] = Array.isArray(e.state?.navo) ? e.state.navo : h.tumpuk;
+      if (keNav.current) {
+        t = [BERANDA, keNav.current];
+        keNav.current = null;
+        tulisRiwayat(t, "replace", { ...ktx.current, jalurPeta: null });
+      }
+      setTumpuk(t);
+      setStasiunPeta(null);
+      // kembali ke halaman rute/peta lama: pulihkan asal-tujuan & jalur yang tertulis di alamatnya
+      const atas = t[t.length - 1];
+      if (atas.j === "rute" || (atas.j === "peta" && atas.fokus === "rute")) {
+        if (!samaT(ktx.current.asal, h.asal) || !samaT(ktx.current.tujuan, h.tujuan)) { setAsal(h.asal); setTujuan(h.tujuan); setAktif(0); }
+      } else if (atas.j === "peta") { setFokusLegenda(h.jalurPeta); if (h.jalurPeta) setLapisan(kelompok(h.jalurPeta)); }
+    };
+    window.addEventListener("popstate", pop);
+    return () => window.removeEventListener("popstate", pop);
+  }, []);
+
+  // alamat & judul tab ikut keadaan halaman (mis. asal/tujuan diganti di halaman rute)
+  useEffect(() => {
+    if (!siap) return;
+    const k = { asal, tujuan, jalurPeta: fokusLegenda };
+    if (keAlamat(layar, k) !== location.pathname + location.search) tulisRiwayat(tumpuk, "replace", k);
+    // judul juga diulang sebentar kemudian: metadata Next.js dialirkan setelah halaman tampil dan bisa menimpanya
+    const judul = judulLayar(layar, k);
+    document.title = judul;
+    const id = setTimeout(() => { document.title = judul; }, 400);
+    return () => clearTimeout(id);
+  }, [siap, tumpuk, layar, asal, tujuan, fokusLegenda]);
   useEffect(() => { gulir.current?.scrollTo({ top: 0 }); }, [halaman]);
   useEffect(() => { if (!pesan) return; const t = setTimeout(() => setPesan(""), 3500); return () => clearTimeout(t); }, [pesan]);
 
@@ -164,10 +244,15 @@ export default function Aplikasi() {
   }
 
   const bukaPetaRute = () => { setMode("asli"); buka({ j: "peta", fokus: "rute" }); };
+  /** Sorot satu jalur di peta; filter moda ikut pindah ke moda jalur itu (KRL Bogor → KRL). */
+  const sorotJalur = (id: string | null) => {
+    setFokusLegenda(id);
+    if (id) setLapisan(kelompok(id));
+  };
   const bukaPetaJalur = (id: string | null) => {
     // jalur TransJakarta tidak ada di peta skema: buka peta asli
     if (id && jalurBus(jalurById(id)!)) setMode("asli");
-    setFokusLegenda(id); buka({ j: "peta", fokus: "jaringan" });
+    sorotJalur(id); buka({ j: "peta", fokus: "jaringan" });
   };
 
   // ----- ukuran layar -----
@@ -205,6 +290,7 @@ export default function Aplikasi() {
       onCari={() => buka({ j: "rute", fokusKe: true })}
       onRute={(a, t) => { aturRute(a, t); buka({ j: "rute", fokusKe: !a }); }}
       onJalur={(id) => buka({ j: "jalur", id })}
+      onModa={(moda) => buka({ j: "semua", moda })}
       onStasiun={(id) => buka({ j: "stasiun", id })}
       onTanya={() => buka({ j: "tanya" })}
       onPetaRute={() => { setMode("skema"); bukaPetaJalur(null); }}
@@ -214,7 +300,7 @@ export default function Aplikasi() {
       onSumber={() => buka({ j: "sumber" })}
     />;
   } else if (h.j === "semua") {
-    isi = <DaftarJalur onJalur={(id) => buka({ j: "jalur", id })} onKembali={kembali} />;
+    isi = <DaftarJalur key={h.moda ?? "semua"} moda={h.moda} onJalur={(id) => buka({ j: "jalur", id })} onKembali={kembali} />;
   } else if (h.j === "jalur") {
     isi = <DetailJalur key={h.id} id={h.id} onKembali={kembali} onStasiun={(id) => buka({ j: "stasiun", id })} onPeta={() => bukaPetaJalur(h.id)} onSumber={() => buka({ j: "sumber" })} />;
   } else if (h.j === "stasiun") {
@@ -226,6 +312,7 @@ export default function Aplikasi() {
       onStasiun={(id) => buka({ j: "stasiun", id })}
       onJalur={(id) => buka({ j: "jalur", id })}
       onPeta={() => { bukaPetaJalur(null); if (halte(stasiunById(h.id)!)) setMode("asli"); setStasiunPeta(h.id); }}
+      onJadwal={() => buka({ j: "jadwal", id: h.id })}
     />;
   } else if (h.j === "rute") {
     isi = <PanelRute
@@ -242,7 +329,7 @@ export default function Aplikasi() {
   } else if (h.j === "tanya") {
     isi = <Tanya onKembali={kembali} onLihat={(a, t, k) => { aturRute(a, t, k); bukaPetaRute(); }} />;
   } else if (h.j === "jadwal") {
-    isi = <Jadwal onJalur={(id) => buka({ j: "jalur", id })} onSumber={() => buka({ j: "sumber", tab: "jam" })} />;
+    isi = <Jadwal id={h.id} onStasiun={gantiJadwal} onDetail={(id) => buka({ j: "stasiun", id })} onSumber={() => buka({ j: "sumber", tab: "jam" })} />;
   } else if (h.j === "sumber") {
     isi = <Sumber onKembali={kembali} tabAwal={h.tab} />;
   } else {
@@ -258,7 +345,7 @@ export default function Aplikasi() {
       <div className="area-peta">
         <Peta
           fokusJalur={petaJalur}
-          tampilTj={tampilTj && mode === "asli"}
+          lapisan={mode === "asli" ? lapisan : "semua"}
           rute={petaRute}
           stasiunPilih={petaStasiun}
           titikAsal={petaRute && asal?.jenis === "tempat" ? koordinatTitik(asal) : null}
@@ -269,7 +356,7 @@ export default function Aplikasi() {
           onStasiun={ketukStasiun}
         />
         {mode === "skema" && (desktop || diPeta) && (
-          <PetaSkema sorot={petaJalur} onSorot={setFokusLegenda} onStasiun={ketukStasiun}
+          <PetaSkema sorot={petaJalur} onSorot={sorotJalur} onStasiun={ketukStasiun}
             sorotStasiun={petaStasiun ? [petaStasiun] : stasiunRute} />
         )}
       </div>
@@ -311,9 +398,9 @@ export default function Aplikasi() {
           judulRute={tujuan ? `ke ${tujuan.label}` : undefined}
           onDetailRute={() => { if (diPeta) { if (halaman.j === "rute") kembali(); else buka({ j: "rute" }); } }}
           fokusJalur={petaJalur}
-          onFokusJalur={setFokusLegenda}
-          tampilTj={tampilTj}
-          onTampilTj={setTampilTj}
+          onFokusJalur={sorotJalur}
+          lapisan={lapisan}
+          onLapisan={setLapisan}
           onLokasi={lokasiSaya}
           lokasiAktif={!!lokasiku}
         />
