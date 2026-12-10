@@ -13,6 +13,7 @@ import { berjadwal } from "@/lib/berjadwal";
 import type { Papan } from "@/lib/keberangkatan";
 import Ikon from "../Ikon";
 import { namaTampil } from "../BarisJalur";
+import Kepala from "../Kepala";
 
 const RESMI: { id: IdSumber; nama: string }[] = [
   { id: "resmiKci", nama: "KRL" },
@@ -47,7 +48,7 @@ function usePapan(id: string | undefined, kini: Date | null) {
   return useMemo<Papan | null>(() => (perlu && modul && kini ? modul.papanStasiun(id!, kini) : null), [perlu, modul, kini, id]);
 }
 
-function PilihStasiun({ onPilih, onBatal, bisaBatal, fokus }: { onPilih: (id: string) => void; onBatal: () => void; bisaBatal: boolean; fokus: boolean }) {
+function PilihStasiun({ onPilih }: { onPilih: (id: string) => void }) {
   const [q, setQ] = useState("");
   const [galat, setGalat] = useState("");
   const [terakhir] = useState(bacaTerakhir);
@@ -68,8 +69,7 @@ function PilihStasiun({ onPilih, onBatal, bisaBatal, fokus }: { onPilih: (id: st
     <div className="papan-cari">
       <div className="papan-cari-kotak">
         <Ikon nama="cari" ukuran={18} />
-        <input autoFocus={fokus} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari stasiun atau halte" aria-label="Cari stasiun atau halte" />
-        {bisaBatal && <button type="button" onClick={onBatal}>Batal</button>}
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari stasiun atau halte" aria-label="Cari stasiun atau halte" />
       </div>
       {hasil.length > 0 ? (
         <ul className="jd-daftar">
@@ -185,58 +185,50 @@ function PapanFrekuensi({ jalur, kini }: { jalur: string[]; kini: Date | null })
   );
 }
 
-export default function Jadwal({ id, onStasiun, onDetail, onSumber, onKembali }: {
-  onKembali?: () => void;
-  id?: string;
-  onStasiun: (id: string) => void;
+/** Halaman papan satu stasiun (dibuka dari halaman utama Jadwal atau dari halaman stasiun). */
+export function PapanJadwal({ id, onKembali, onDetail, onSumber }: {
+  id: string;
+  onKembali: () => void;
   onDetail: (id: string) => void;
   onSumber: () => void;
 }) {
   const kini = useKini();
-  const [cari, setCari] = useState(false);
-  // tanpa stasiun di alamat: langsung pakai stasiun terakhir (dibaca sekali saat halaman dibuka, tanpa layar cari dulu)
-  const [terakhir] = useState(() => (id ? null : bacaTerakhir()[0] ?? null));
-  const s = stasiunById(id ?? terakhir ?? "") ?? undefined;
-  const papan = usePapan(s?.id, kini);
+  const s = stasiunById(id)!;
+  const papan = usePapan(id, kini);
   const w = kini ? waktuWib(kini) : null;
   const sekarang = w ? w.jam * 60 + w.menit : 0;
+  useEffect(() => { catatTerakhir(id); }, [id]);
+
+  return (
+    <div className="isi jadwal">
+      <Kepala judul="Jadwal" onKembali={onKembali} kanan={w ? <span className="jadwal-jam">{jam(sekarang)}</span> : undefined} />
+      <section className="jadwal-blok">
+        <button type="button" className="papan-stasiun" onClick={() => onDetail(id)}>
+          <b>{namaUnik(s)}</b>
+          <small>{halte(s) ? "Halte" : "Stasiun"} {LABEL_JARINGAN[s.jaringan]} <Ikon nama="maju" ukuran={13} /></small>
+        </button>
+        {s.jalur.some(berjadwal)
+          ? (papan ? <PapanKereta key={id} papan={papan} sekarang={sekarang} onSumber={onSumber} /> : <p className="papan-catatan">Memuat jadwal…</p>)
+          : <PapanFrekuensi jalur={s.jalur} kini={kini} />}
+      </section>
+    </div>
+  );
+}
+
+/** Halaman utama Jadwal: pilih stasiun (cari, terdekat, kartu stasiun), lalu papannya dibuka di halaman sendiri. */
+export default function Jadwal({ onStasiun, onSumber }: { onStasiun: (id: string) => void; onSumber: () => void }) {
+  const kini = useKini();
+  const w = kini ? waktuWib(kini) : null;
   const k = PERJALANAN_KRL.kerja;
-
-  // alamat ikut stasiun yang tampil (/jadwal → /jadwal/krl-manggarai), dan catat sebagai terakhir
-  useEffect(() => {
-    if (id) catatTerakhir(id);
-    else if (terakhir) onStasiun(terakhir);
-  }, [id, terakhir, onStasiun]);
-
-  const pilih = (x: string) => { setCari(false); onStasiun(x); };
-  const berjadwalDiSini = !!s && s.jalur.some(berjadwal);
 
   return (
     <div className="isi jadwal">
       <header className="kepala-halaman">
-        <div className="kepala-halaman-kiri">
-          {onKembali && <button type="button" className="tombol-bulat" onClick={onKembali} aria-label="Kembali"><Ikon nama="kembali" /></button>}
-          <h1>Jadwal</h1>
-        </div>
-        {w && <span className="jadwal-jam">{jam(sekarang)} WIB</span>}
+        <h1>Jadwal</h1>
+        {w && <span className="jadwal-jam">{jam(w.jam * 60 + w.menit)} WIB</span>}
       </header>
 
-      {!s || cari ? (
-        <PilihStasiun onPilih={pilih} onBatal={() => setCari(false)} bisaBatal={!!s} fokus={cari} />
-      ) : (
-        <section className="jadwal-blok">
-          <div className="papan-kepala">
-            <button type="button" className="papan-stasiun" onClick={() => onDetail(s.id)}>
-              <b>{namaUnik(s)}</b>
-              <small>{halte(s) ? "Halte" : "Stasiun"} {LABEL_JARINGAN[s.jaringan]} <Ikon nama="maju" ukuran={13} /></small>
-            </button>
-            <button type="button" className="tombol-lunak papan-ganti" onClick={() => setCari(true)}><Ikon nama="cari" ukuran={16} /> Ganti</button>
-          </div>
-          {berjadwalDiSini
-            ? (papan ? <PapanKereta key={s.id} papan={papan} sekarang={sekarang} onSumber={onSumber} /> : <p className="papan-catatan">Memuat jadwal…</p>)
-            : <PapanFrekuensi jalur={s.jalur} kini={kini} />}
-        </section>
-      )}
+      <PilihStasiun onPilih={onStasiun} />
 
       <details className="jd-baru">
         <summary>

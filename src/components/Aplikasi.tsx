@@ -2,7 +2,7 @@
 // Kerangka aplikasi.
 // HP: halaman penuh bertumpuk + navigasi bawah; layar "peta" = peta rute skematik / peta asli dengan kartu mengambang.
 // Laptop: sidebar navigasi | kolom halaman | peta selalu terlihat (layar "peta" melebarkan peta).
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Peta, { type Lapisan } from "./Peta";
 import PetaSkema from "./PetaSkema";
@@ -17,7 +17,7 @@ import DetailStasiun from "./panel/Stasiun";
 import Tanya from "./panel/Tanya";
 import Simpan from "./panel/Simpan";
 import Sumber from "./panel/Sumber";
-import Jadwal from "./panel/Jadwal";
+import Jadwal, { PapanJadwal } from "./panel/Jadwal";
 import { stasiunById, stasiunTerdekat, jarak, jalurById, jalurBus, halte, namaUnik, type Koordinat } from "@/lib/jaringan";
 import { pilihanRute, koordinatTitik } from "@/lib/rute";
 import { useRiwayat, usePrefRute, samaTitik, type TitikLabel } from "@/lib/simpanan";
@@ -76,14 +76,6 @@ export default function Aplikasi() {
     setStasiunPeta(null);
     tulisRiwayat(t, "push", ktx.current);
   };
-  // ganti halaman paling atas tanpa menambah riwayat (mis. pilih stasiun lain di Jadwal)
-  const tumpukKini = useRef(tumpuk);
-  useLayoutEffect(() => { tumpukKini.current = tumpuk; });
-  const gantiJadwal = useCallback((id: string) => {
-    const t: Layar[] = [...tumpukKini.current.slice(0, -1), { j: "jadwal", id }];
-    setTumpuk(t);
-    tulisRiwayat(t, "replace", ktx.current);
-  }, []);
   const kembali = () => { if (tumpuk.length > 1) window.history.back(); };
   const pilihNav = (l: Layar) => {
     setStasiunPeta(null);
@@ -329,15 +321,17 @@ export default function Aplikasi() {
   } else if (h.j === "tanya") {
     isi = <Tanya onKembali={kembali} onLihat={(a, t, k) => { aturRute(a, t, k); bukaPetaRute(); }} />;
   } else if (h.j === "jadwal") {
-    isi = <Jadwal onKembali={desktop ? undefined : kembali} id={h.id} onStasiun={gantiJadwal} onDetail={(id) => buka({ j: "stasiun", id })} onSumber={() => buka({ j: "sumber", tab: "jam" })} />;
+    isi = h.id
+      ? <PapanJadwal key={h.id} id={h.id} onKembali={kembali} onDetail={(id) => buka({ j: "stasiun", id })} onSumber={() => buka({ j: "sumber", tab: "jam" })} />
+      : <Jadwal onStasiun={(id) => buka({ j: "jadwal", id })} onSumber={() => buka({ j: "sumber", tab: "jam" })} />;
   } else if (h.j === "sumber") {
     isi = <Sumber onKembali={kembali} tabAwal={h.tab} />;
   } else {
-    isi = <Simpan onKembali={desktop ? undefined : kembali} onRute={(a, t) => { aturRute(a, t); buka({ j: "rute" }); }} onStasiun={(id) => buka({ j: "stasiun", id })} onJalur={(id) => buka({ j: "jalur", id })}
+    isi = <Simpan onRute={(a, t) => { aturRute(a, t); buka({ j: "rute" }); }} onStasiun={(id) => buka({ j: "stasiun", id })} onJalur={(id) => buka({ j: "jalur", id })}
       onSemuaJalur={() => buka({ j: "semua" })} onCari={() => buka({ j: "rute", fokusKe: true })} />;
   }
   const navAktif = diPeta ? "peta" : h.j;
-  const navBawah = !desktop && (diPeta || ["beranda", "simpan", "jadwal"].includes(h.j));
+  const navBawah = !desktop && (diPeta || h.j === "beranda" || h.j === "simpan" || (h.j === "jadwal" && !h.id));
 
   return (
     <div className={`aplikasi ${diPeta ? "aplikasi--peta" : ""} ${desktop ? "aplikasi--lebar" : ""} ${navBawah ? "ada-nav" : ""}`}
@@ -390,7 +384,7 @@ export default function Aplikasi() {
       {(diPeta || desktop) && (
         <LapisPeta
           mode={mode} onMode={setMode}
-          onKembali={diPeta ? kembali : undefined}
+          onKembali={diPeta && tumpuk.length > 2 ? kembali : undefined}
           stasiun={stasiunPeta}
           onBukaStasiun={(id) => buka({ j: "stasiun", id })}
           onTutupStasiun={() => setStasiunPeta(null)}

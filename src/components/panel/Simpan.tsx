@@ -25,8 +25,7 @@ function Baris({ penanda, judul, ket, onBuka, onHapus }: { penanda: React.ReactN
   );
 }
 
-export default function Simpan({ onRute, onStasiun, onJalur, onSemuaJalur, onCari, onKembali }: {
-  onKembali?: () => void;
+export default function Simpan({ onRute, onStasiun, onJalur, onSemuaJalur, onCari }: {
   onRute: (a: TitikLabel, t: TitikLabel) => void;
   onStasiun: (id: string) => void;
   onJalur: (id: string) => void;
@@ -46,10 +45,7 @@ export default function Simpan({ onRute, onStasiun, onJalur, onSemuaJalur, onCar
   return (
     <div className="isi">
       <header className="kepala-halaman">
-        <div className="kepala-halaman-kiri">
-          {onKembali && <button type="button" className="tombol-bulat" onClick={onKembali} aria-label="Kembali"><Ikon nama="kembali" /></button>}
-          <h1>Tersimpan</h1>
-        </div>
+        <h1>Tersimpan</h1>
         {tab === "riwayat" && riwayat.length > 0 && <button type="button" className="tautan" onClick={() => aturRiwayat(() => [])}>Hapus semua</button>}
       </header>
       <ChipPilihan label="Jenis simpanan" nilai={tab} onUbah={setTab} pilihan={[

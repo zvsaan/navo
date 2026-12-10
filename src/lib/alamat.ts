@@ -99,7 +99,7 @@ export function dariAlamat(path: string, search = ""): HasilAlamat {
       return TAB_SUMBER.has(b) ? hasil([{ j: "sumber", tab: b }]) : hasil([{ j: "sumber" }], false);
     case "jadwal":
       if (!b) return hasil([{ j: "jadwal" }]);
-      return stasiunById(b) ? hasil([{ j: "jadwal", id: b }]) : hasil([{ j: "jadwal" }], false);
+      return stasiunById(b) ? hasil([{ j: "jadwal" }, { j: "jadwal", id: b }]) : hasil([{ j: "jadwal" }], false);
     default: return hasil([], false);
   }
 }

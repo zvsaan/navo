@@ -51,7 +51,7 @@ test("link langsung menyertakan halaman induk supaya tombol kembali tidak keluar
   assert.deepEqual(dariAlamat("/jalur", "?moda=lrt").tumpuk[1], { j: "semua", moda: "lrt" });
   assert.equal(dariAlamat("/jalur", "?moda=kapal").kenal, false);
   assert.deepEqual(j("/stasiun/krl-manggarai"), ["beranda", "stasiun:krl-manggarai"]);
-  assert.deepEqual(j("/jadwal/krl-manggarai"), ["beranda", "jadwal:krl-manggarai"]);
+  assert.deepEqual(j("/jadwal/krl-manggarai"), ["beranda", "jadwal", "jadwal:krl-manggarai"]);
   assert.deepEqual(j("/peta", "?dari=krl-manggarai&ke=krl-bogor"), ["beranda", "rute", "peta"]);
   assert.deepEqual(j("/tersimpan/"), ["beranda", "simpan"]);
 });
