@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+    <?xml-stylesheet type="text/xsl" href="https://cuaca.bmkg.go.id/data/public/cap/rss-style.xsl"?>
+    <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+        <channel>
+            <title>Peringatan Dini Cuaca BMKG</title>
+            <link>https://cuaca.bmkg.go.id/data/public/cap/nowcast/id/rss.xml</link>
+            <description>Peringatan Dini Cuaca dari BMKG (Badan Meteorologi, Klimatologi, dan Geofisika)</description>
+            <atom:link href="https://cuaca.bmkg.go.id/data/public/cap/nowcast/id/rss.xml" rel="self" type="application/rss+xml"/>
+            <language>id</language>
+            <copyright>public domain</copyright>
+            <pubDate>Fri, 11 Dec 2026 08:40:12 +0000</pubDate>
+            <lastBuildDate>Fri, 11 Dec 2026 08:40:12 +0000</lastBuildDate>
+            <docs>http://blogs.law.harvard.edu/tech/rss</docs>
+            
+        <item>
+            <title>Hujan Lebat disertai Petir di Gorontalo</title>
+            <link>https://cuaca.bmkg.go.id/data/public/cap/nowcast/id/CGT20261211003_alert.xml</link>
+            <description>Hujan lebat disertai petir akan terjadi pada 11 December 2026, 16:27 WITA di sebagian wilayah Gorontalo, khususnya di RANDANGAN.
+ Kondisi ini berpotensi menimbulkan dampak berupa jarak pandang berkurang, angin kencang, dan banjir lokal.
+ Masyarakat dihimbau untuk tetap waspada, mengurangi aktivitas di luar ruangan, serta mengambil langkah-langkah pencegahan yang diperlukan guna menjaga keselamatan.
+ Kondisi diperkirakan dapat berlangsung hingga 11 December 2026, 19:00 WITA.</description>
+            <author>cuaca.ekstrem@bmkg.go.id (BMKG)</author>
+            <category>Met</category>
+            <guid isPermaLink="false">2.49.0.1.360.0.2026.12.11.08.75.003</guid>
+            <pubDate>Fri, 11 Dec 2026 16:15:00 +0800</pubDate>
+        </item>
+<item>
+            <title>Hujan Lebat disertai Petir di Jakarta</title>
+            <link>https://cuaca.bmkg.go.id/data/public/cap/nowcast/id/CJK20261211003_alert.xml</link>
+            <description>Hujan lebat disertai petir akan terjadi pada 11 December 2026, 15:00 WIB di sebagian wilayah Jakarta, khususnya di BOJONG GEDE, BOJONGMANGU, BOJONGSARI, CIBINONG, CIBUNGBULANG, CIKARANG PUSAT, CIKARANG SELATAN, CISEENG, CURUG, GUNUNG PUTRI, KEMANG, PAMIJAHAN, PANONGAN, PARUNG, SAWANGAN, TAJURHALANG.
+ Kondisi ini berpotensi menimbulkan dampak berupa jarak pandang berkurang, angin kencang, dan banjir lokal.
+ Masyarakat dihimbau untuk tetap waspada, mengurangi aktivitas di luar ruangan, serta mengambil langkah-langkah pencegahan yang diperlukan guna menjaga keselamatan.
+ Kondisi diperkirakan dapat berlangsung hingga 11 December 2026, 17:00 WIB.</description>
+            <author>cuaca.ekstrem@bmkg.go.id (BMKG)</author>
+            <category>Met</category>
+            <guid isPermaLink="false">2.49.0.1.360.0.2026.12.11.08.31.003</guid>
+            <pubDate>Fri, 11 Dec 2026 14:50:00 +0700</pubDate>
+        </item>
+<item>
+            <title>Hujan Lebat disertai Petir di Gorontalo</title>
+            <link>https://cuaca.bmkg.go.id/data/public/cap/nowcast/id/CGT20261211002_alert.xml</link>
+            <description>Hujan lebat disertai petir akan terjadi pada 11 December 2026, 14:54 WITA di sebagian wilayah Gorontalo, khususnya di BATUDAA, MANANGGU, PINOGU.
+ Kondisi ini berpotensi menimbulkan dampak berupa jarak pandang berkurang, angin kencang, dan banjir lokal.
+ Masyarakat dihimbau untuk tetap waspada, mengurangi aktivitas di luar ruangan, serta mengambil langkah-langkah pencegahan yang diperlukan guna menjaga keselamatan.
+ Kondisi diperkirakan dapat berlangsung hingga 11 December 2026, 16:54 WITA.</description>
+            <author>cuaca.ekstrem@bmkg.go.id (BMKG)</author>
+            <category>Met</category>
+            <guid isPermaLink="false">2.49.0.1.360.0.2026.12.11.08.75.002</guid>
+            <pubDate>Fri, 11 Dec 2026 14:42:00 +0800</pubDate>
+        </item>
+</channel></rss>

@@ -262,6 +262,21 @@
       "judul": "TransJakarta",
       "penerbit": "Situs resmi",
       "url": "https://transjakarta.co.id"
+    },
+    "cuacaBmkgApi": {
+      "judul": "Data prakiraan cuaca terbuka (per kelurahan, 3 harian)",
+      "penerbit": "BMKG",
+      "url": "https://data.bmkg.go.id/prakiraan-cuaca/"
+    },
+    "cuacaBmkgCap": {
+      "judul": "Peringatan dini cuaca (CAP) BMKG",
+      "penerbit": "BMKG",
+      "url": "https://cuaca.bmkg.go.id/data/public/cap/feed/id/rss.xml"
+    },
+    "banjirPosko": {
+      "judul": "Tinggi muka air pintu air & pos pantau",
+      "penerbit": "Posko Banjir Dinas SDA DKI Jakarta",
+      "url": "https://poskobanjir.dsdadki.web.id/"
     }
   },
   "grup": [
@@ -348,6 +363,16 @@
         "resmiKai",
         "resmiMrt",
         "resmiLrtj"
+      ]
+    },
+    {
+      "id": "cuaca",
+      "judul": "Cuaca & banjir",
+      "keterangan": "Prakiraan cuaca per 3 jam dan peringatan dini hujan lebat dari BMKG (wajib mencantumkan BMKG sebagai sumber). Wilayah prakiraan dipilih supaya tiap stasiun KRL/MRT/LRT punya titik prakiraan dalam ±6 km. Tinggi muka air dan status siaga dari Posko Banjir Dinas SDA DKI; diperbarui sekitar tiap 10 menit di Navo.",
+      "sumber": [
+        "cuacaBmkgApi",
+        "cuacaBmkgCap",
+        "banjirPosko"
       ]
     }
   ]

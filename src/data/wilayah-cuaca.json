@@ -1,0 +1,25 @@
+{
+  "$catatan": "Wilayah prakiraan BMKG (kode adm4 kelurahan/desa). Dipilih supaya tiap stasiun KRL/MRT/LRT punya titik prakiraan dalam ±6 km (kecuali ujung Rangkasbitung: ±14 km). Label = nama yang dikenal pengguna.",
+  "wilayah": [
+    { "kode": "31.71.04.1001", "label": "Senen" },
+    { "kode": "31.72.02.1001", "label": "Tanjung Priok" },
+    { "kode": "31.73.01.1001", "label": "Cengkareng" },
+    { "kode": "31.74.03.1001", "label": "Mampang" },
+    { "kode": "31.75.06.1001", "label": "Cakung" },
+    { "kode": "31.75.09.1001", "label": "Ciracas" },
+    { "kode": "32.76.06.1001", "label": "Beji, Depok" },
+    { "kode": "32.76.05.1001", "label": "Sukmajaya, Depok" },
+    { "kode": "32.76.10.1001", "label": "Tapos, Depok" },
+    { "kode": "32.01.12.2001", "label": "Kemang, Bogor" },
+    { "kode": "32.71.01.1001", "label": "Kota Bogor" },
+    { "kode": "36.71.03.1001", "label": "Batuceper" },
+    { "kode": "36.74.03.1001", "label": "Pondok Aren" },
+    { "kode": "36.74.01.1001", "label": "Serpong" },
+    { "kode": "36.03.23.1001", "label": "Cisauk" },
+    { "kode": "36.03.04.2001", "label": "Jambe" },
+    { "kode": "36.02.24.2001", "label": "Rangkasbitung" },
+    { "kode": "32.75.02.1001", "label": "Bekasi Barat" },
+    { "kode": "32.16.06.1001", "label": "Tambun" },
+    { "kode": "32.16.08.2001", "label": "Cikarang" }
+  ]
+}

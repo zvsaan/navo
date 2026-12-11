@@ -8,7 +8,7 @@ import { DAFTAR_KELOMPOK, LABEL_KELOMPOK, kelompok, type Kelompok } from "./jadw
 export type Layar =
   | { j: "beranda" } | { j: "semua"; moda?: Kelompok } | { j: "jalur"; id: string } | { j: "stasiun"; id: string }
   | { j: "rute"; fokusKe?: boolean } | { j: "peta"; fokus: "rute" | "jaringan" } | { j: "tanya" } | { j: "simpan" }
-  | { j: "sumber"; tab?: string } | { j: "jadwal"; id?: string };
+  | { j: "sumber"; tab?: string } | { j: "jadwal"; id?: string } | { j: "cuaca" };
 
 /** Keadaan di luar tumpukan yang ikut tertulis di alamat. */
 export type Konteks = { asal: TitikLabel | null; tujuan: TitikLabel | null; jalurPeta: string | null };
@@ -56,6 +56,7 @@ export function keAlamat(l: Layar, k: Konteks): string {
     case "simpan": return "/tersimpan";
     case "sumber": return l.tab ? `/sumber/${l.tab}` : "/sumber";
     case "jadwal": return l.id ? `/jadwal/${l.id}` : "/jadwal";
+    case "cuaca": return "/cuaca";
   }
 }
 
@@ -100,12 +101,13 @@ export function dariAlamat(path: string, search = ""): HasilAlamat {
     case "jadwal":
       if (!b) return hasil([{ j: "jadwal" }]);
       return stasiunById(b) ? hasil([{ j: "jadwal" }, { j: "jadwal", id: b }]) : hasil([{ j: "jadwal" }], false);
+    case "cuaca": return hasil([{ j: "cuaca" }], !b);
     default: return hasil([], false);
   }
 }
 
 /** Segmen pertama alamat yang dikenal (dipakai server untuk menolak alamat ngawur dengan 404). */
-export const AWALAN = new Set(["jalur", "stasiun", "rute", "peta", "tanya", "tersimpan", "sumber", "jadwal"]);
+export const AWALAN = new Set(["jalur", "stasiun", "rute", "peta", "tanya", "tersimpan", "sumber", "jadwal", "cuaca"]);
 
 /** Judul tab browser / riwayat. */
 export function judulLayar(l: Layar, k: Konteks): string {
@@ -123,5 +125,6 @@ export function judulLayar(l: Layar, k: Konteks): string {
     case "simpan": return navo("Tersimpan");
     case "sumber": return navo("Sumber data");
     case "jadwal": { const s = l.id ? stasiunById(l.id) : null; return navo(s ? `Jadwal ${namaUnik(s)}` : "Jadwal"); }
+    case "cuaca": return navo("Cuaca & banjir");
   }
 }

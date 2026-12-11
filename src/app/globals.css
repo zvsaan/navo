@@ -872,3 +872,45 @@ button:active:not(:disabled) { transform: scale(.97); }
 .ringkas-catatan { font-size: 12.5px; color: var(--redup); }
 .chat-contoh-ikon { flex: none; color: var(--biru); }
 .chat-contoh-lain { align-self: center; min-height: 44px; padding: 0 16px; font-size: 13px; font-weight: 700; color: var(--biru-teks); }
+
+/* ---------- Cuaca & banjir ---------- */
+.cuaca-ikon { flex: none; display: inline-grid; place-items: center; color: var(--redup-2); }
+.cuaca-ikon--cerah { color: #e9a23b; }
+.cuaca-ikon--malam { color: #6b7bb5; }
+.cuaca-ikon--hujan, .cuaca-ikon--lebat { color: var(--biru); }
+.cuaca-ikon--petir { color: var(--pink); }
+.cuaca-kartu { width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 14px 18px; border-radius: 22px; background: var(--kartu); box-shadow: var(--bayang-kecil); text-align: left; animation: muncul .3s both; }
+.cuaca-kartu-atas { display: flex; align-items: center; gap: 14px; }
+.cuaca-kartu-waspada { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; border-radius: 14px; background: var(--pink-muda); color: #c2405e; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.cuaca-kartu-waspada svg { flex: none; margin-top: 1px; }
+.cuaca-kartu-pintu { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--garis); color: var(--redup-2); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.cuaca-kartu-pintu-isi { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pa-status { flex: none; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #e8f7f0; color: #1f8a5f; }
+.pa-status--3 { background: var(--pink-muda); color: #c2405e; }
+.pa-status--2, .pa-status--1 { background: var(--pink); color: #fff; }
+.cuaca-rute { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--biru-muda); color: var(--teks); font-size: 13px; line-height: 1.45; }
+.cuaca-rute svg { flex: none; margin-top: 1px; }
+.cuaca-rute--waspada { background: var(--pink-muda); color: #c2405e; font-weight: 600; }
+.cw-kepala { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.cw-kepala small { font-size: 12.5px; color: var(--redup); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cuaca-stasiun--waspada { background: var(--pink-muda); }
+.cuaca-stasiun .kartu-aksi-ikon { background: #fff; }
+.cuaca-stasiun--waspada .kartu-aksi-ikon { background: var(--pink); color: #fff; }
+.cuaca-stasiun--waspada b { color: #c2405e; }
+.cw-daftar { list-style: none; margin: 0; padding: 4px 0; border-radius: 22px; background: var(--kartu); box-shadow: var(--bayang-kecil); }
+.cw-daftar > li + li { border-top: 1px solid var(--garis); }
+.cw-baris { display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 18px; }
+.cw-kini { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.cw-lanjut { flex: none; display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.cw-lanjut li { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 34px; }
+.cw-lanjut small { font-size: 11px; color: var(--redup-2); font-variant-numeric: tabular-nums; }
+.cw-waspada { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; border-radius: 22px; background: var(--pink-muda); color: var(--teks); }
+.cw-waspada p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+.cw-waspada-judul { display: flex; align-items: center; gap: 8px; color: #c2405e; }
+.cw-waspada-judul b { font-size: 15px; }
+.cw-waspada-st { color: var(--redup-2); }
+.pa-baris { display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 18px; }
+.pa-angka { flex: none; display: flex; align-items: baseline; gap: 3px; font-variant-numeric: tabular-nums; color: var(--redup-2); }
+.pa-angka svg { align-self: center; }
+.pa-angka b { font-size: 16px; color: var(--teks); }
+.pa-angka small { font-size: 11.5px; }

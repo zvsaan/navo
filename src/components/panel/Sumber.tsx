@@ -25,7 +25,7 @@ export function KartuSumber({ s }: { s: TSumber }) {
   );
 }
 
-const DaftarSumber = ({ id, judul = "Dibaca dari" }: { id: string; judul?: string }) => (
+export const DaftarSumber = ({ id, judul = "Dibaca dari" }: { id: string; judul?: string }) => (
   <div className="sumber-daftar">
     <h3 className="sumber-subjudul">{judul}</h3>
     {GRUP_SUMBER.find((g) => g.id === id)!.sumber.map((k) => <KartuSumber key={k} s={SUMBER[k]} />)}

@@ -7,6 +7,7 @@ import { waktuWib } from "@/lib/operasional";
 import { useKini } from "@/lib/kini";
 import { useRiwayat, type TitikLabel } from "@/lib/simpanan";
 import { namaPendek } from "@/lib/skema-tata";
+import { KartuCuaca } from "./Cuaca";
 import { ujungJalur } from "../BarisJalur";
 import Ikon, { type NamaIkon } from "../Ikon";
 import MaskotNavo from "../MaskotNavo";
@@ -66,6 +67,7 @@ export default function Beranda(props: {
   onTerdekat: () => void;
   onTarif: () => void;
   onJadwal: () => void;
+  onCuaca: () => void;
   onSumber: () => void;
 }) {
   const kini = useKini();
@@ -95,6 +97,8 @@ export default function Beranda(props: {
       </button>
 
       <Banner kini={kini} onJadwal={props.onJadwal} />
+
+      <KartuCuaca onBuka={props.onCuaca} />
 
       <nav className="aksi-cepat" aria-label="Aksi cepat">
         {aksiCepat.map((a) => (

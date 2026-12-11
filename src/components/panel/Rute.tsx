@@ -10,6 +10,7 @@ import { KartuJam, KartuTarif, RingkasRute, TimelineRute } from "../KartuRute";
 import Ikon from "../Ikon";
 import Kepala from "../Kepala";
 import { PilihJam, useJadwal } from "../KartuJadwal";
+import { InfoCuacaRute } from "./Cuaca";
 
 export default function PanelRute(props: {
   asal: TitikLabel | null;
@@ -87,6 +88,7 @@ export default function PanelRute(props: {
             <>
               {jadwal.j && <PilihJam j={jadwal.j} sekarang={jadwal.sekarang} pilih={opsi} onPilih={(o) => aturPilihMenit(o.berangkat)} onSumber={props.onSumber} />}
               {pakaiKereta && <KartuJam r={r} onSumber={props.onSumber} />}
+              {pakaiKereta && <InfoCuacaRute r={r} opsi={opsi} sekarang={jadwal.sekarang} />}
               <TimelineRute r={r} jadwal={opsi} lewat={props.lewat} dekat={props.dekat} onStasiun={props.onStasiun} />
               <div className="aksi-rute">
                 {pakaiKereta && (

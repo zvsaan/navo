@@ -18,6 +18,7 @@ import Tanya from "./panel/Tanya";
 import Simpan from "./panel/Simpan";
 import Sumber from "./panel/Sumber";
 import Jadwal, { PapanJadwal } from "./panel/Jadwal";
+import Cuaca from "./panel/Cuaca";
 import { stasiunById, stasiunTerdekat, jarak, jalurById, jalurBus, halte, namaUnik, type Koordinat } from "@/lib/jaringan";
 import { pilihanRute, koordinatTitik } from "@/lib/rute";
 import { useRiwayat, usePrefRute, samaTitik, type TitikLabel } from "@/lib/simpanan";
@@ -289,6 +290,7 @@ export default function Aplikasi() {
       onTerdekat={terdekat}
       onTarif={() => buka({ j: "sumber", tab: "tarif" })}
       onJadwal={() => pilihNav({ j: "jadwal" })}
+      onCuaca={() => buka({ j: "cuaca" })}
       onSumber={() => buka({ j: "sumber" })}
     />;
   } else if (h.j === "semua") {
@@ -305,6 +307,7 @@ export default function Aplikasi() {
       onJalur={(id) => buka({ j: "jalur", id })}
       onPeta={() => { bukaPetaJalur(null); if (halte(stasiunById(h.id)!)) setMode("asli"); setStasiunPeta(h.id); }}
       onJadwal={() => buka({ j: "jadwal", id: h.id })}
+      onCuaca={() => buka({ j: "cuaca" })}
     />;
   } else if (h.j === "rute") {
     isi = <PanelRute
@@ -326,6 +329,8 @@ export default function Aplikasi() {
       : <Jadwal onStasiun={(id) => buka({ j: "jadwal", id })} onSumber={() => buka({ j: "sumber", tab: "jam" })} />;
   } else if (h.j === "sumber") {
     isi = <Sumber onKembali={kembali} tabAwal={h.tab} />;
+  } else if (h.j === "cuaca") {
+    isi = <Cuaca onKembali={kembali} />;
   } else {
     isi = <Simpan onRute={(a, t) => { aturRute(a, t); buka({ j: "rute" }); }} onStasiun={(id) => buka({ j: "stasiun", id })} onJalur={(id) => buka({ j: "jalur", id })}
       onSemuaJalur={() => buka({ j: "semua" })} onCari={() => buka({ j: "rute", fokusKe: true })} />;

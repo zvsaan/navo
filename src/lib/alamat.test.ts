@@ -21,6 +21,7 @@ test("setiap halaman punya alamat sendiri", () => {
     [{ j: "sumber", tab: "tarif" }, "/sumber/tarif"],
     [{ j: "jadwal" }, "/jadwal"],
     [{ j: "jadwal", id: "krl-manggarai" }, "/jadwal/krl-manggarai"],
+    [{ j: "cuaca" }, "/cuaca"],
   ];
   for (const [l, url] of kasus) assert.equal(keAlamat(l, kosong), url);
 });
@@ -54,6 +55,8 @@ test("link langsung menyertakan halaman induk supaya tombol kembali tidak keluar
   assert.deepEqual(j("/jadwal/krl-manggarai"), ["beranda", "jadwal", "jadwal:krl-manggarai"]);
   assert.deepEqual(j("/peta", "?dari=krl-manggarai&ke=krl-bogor"), ["beranda", "rute", "peta"]);
   assert.deepEqual(j("/tersimpan/"), ["beranda", "simpan"]);
+  assert.deepEqual(j("/cuaca"), ["beranda", "cuaca"]);
+  assert.equal(dariAlamat("/cuaca/x").kenal, false);
 });
 
 test("alamat ngawur jatuh ke Beranda / halaman induk dan ditandai tidak dikenal", () => {

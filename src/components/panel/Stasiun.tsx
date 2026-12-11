@@ -7,6 +7,7 @@ import { ChipJalur } from "../KartuRute";
 import Kepala from "../Kepala";
 import Ikon from "../Ikon";
 import { berjadwal } from "@/lib/berjadwal";
+import { CuacaStasiun } from "./Cuaca";
 
 function tetangga(jalurId: string, sid: string) {
   const j = jalurById(jalurId)!;
@@ -22,7 +23,7 @@ function tetangga(jalurId: string, sid: string) {
   return hasil;
 }
 
-export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, onJalur, onPeta, onJadwal }: {
+export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, onJalur, onPeta, onJadwal, onCuaca }: {
   id: string;
   onKembali: () => void;
   onDari: () => void;
@@ -31,6 +32,7 @@ export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, 
   onJalur: (id: string) => void;
   onPeta: () => void;
   onJadwal: () => void;
+  onCuaca: () => void;
 }) {
   const s = stasiunById(id)!;
   const [favorit, aturFavorit] = useFavorit();
@@ -60,6 +62,7 @@ export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, 
           <span><b>Jadwal keberangkatan</b><small>{s.jalur.some(berjadwal) ? "Kereta berikutnya dari sini" : "Tiap berapa menit & jam buka"}</small></span>
           <Ikon nama="maju" ukuran={16} className="jd-panah" />
         </button>
+        <CuacaStasiun titik={s} onBuka={onCuaca} />
 
         <section className="seksi">
           <h2 className="judul-seksi">Jalur yang berhenti</h2>
