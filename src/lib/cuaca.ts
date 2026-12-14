@@ -1,6 +1,7 @@
 // Cuaca & banjir: pengurai data BMKG (prakiraan & peringatan dini CAP) dan Posko Banjir DSDA DKI,
 // plus pembantu murni yang dipakai server dan klien. Semua waktu disimpan sebagai epoch ms.
-import { jarak } from "./jaringan";
+import { jarak, stasiunRel } from "./jaringan";
+import { namaPendek } from "./skema-tata";
 
 export type Titik = { lat: number; lon: number };
 /** Satu slot prakiraan BMKG (per 3 jam). hujan = curah hujan mm, lembap = %. */
@@ -171,4 +172,76 @@ export function cuacaDi(t: Titik, data: Pick<DataCuaca, "wilayah" | "peringatan"
   const peringatan = data.peringatan.find((p) => p.mulai - JAM <= kini && kini < p.sampai && p.poligon.some((g) => dalamPoligon(t, g))) ?? null;
   if (!wilayah && !peringatan) return null;
   return { wilayah, kini: wilayah && slotKini(wilayah, kini), hujan: wilayah && hujanBerikut(wilayah, kini, 6), peringatan };
+}
+
+// ---------- pembantu tampilan & teks (dipakai UI dan asisten) ----------
+
+const dua = (n: number) => String(n).padStart(2, "0");
+/** epoch ms → "16.00" (WIB) */
+export function jamWib(ms: number) {
+  const w = new Date(ms + 7 * JAM);
+  return `${dua(w.getUTCHours())}.${dua(w.getUTCMinutes())}`;
+}
+
+export const LABEL_SIAGA = ["Normal", "Siaga 1", "Siaga 2", "Siaga 3"] as const;
+
+/** Pintu air utama Ciliwung (hulu → hilir), yang paling sering dipantau warga. */
+const UTAMA = ["Katulampa", "Depok", "Manggarai"];
+export const pintuUtama = (d: PintuAir[]) => UTAMA.map((n) => d.find((p) => p.nama.includes(n))).filter((p): p is PintuAir => !!p);
+
+/** Id stasiun KRL/MRT/LRT di dalam poligon peringatan (disimpan per peringatan; poligonnya tidak berubah). */
+const terdampak = new Map<string, string[]>();
+export function stasiunIdTerdampak(p: Peringatan) {
+  let id = terdampak.get(p.id);
+  if (!id) {
+    id = stasiunRel.filter((s) => p.poligon.some((g) => dalamPoligon(s, g))).map((s) => s.id);
+    terdampak.set(p.id, id);
+  }
+  return id;
+}
+/** Nama pendek stasiun di area peringatan, tanpa kembar (stasiun KRL & MRT bernama sama dihitung satu). */
+export function stasiunTerdampak(p: Peringatan) {
+  return [...new Set(stasiunIdTerdampak(p).map((id) => namaPendek(stasiunRel.find((s) => s.id === id)!.nama)))];
+}
+/** "Hujan Lebat disertai Petir di Banten" → "Banten" */
+export const daerahPeringatan = (p: Peringatan) => p.judul.match(/ di (.+)$/)?.[1] ?? "";
+
+/** Fakta cuaca & banjir dalam teks biasa untuk asisten Tanya (juga cadangan kalau AI gagal). */
+export function teksCuaca(t: Titik, nama: string, data: DataCuaca, kini: number): string {
+  const c = cuacaDi(t, data, kini);
+  const baris: string[] = [];
+  if (c?.peringatan) baris.push(`PERINGATAN DINI BMKG di ${nama}: ${c.peringatan.kejadian}, sampai ${jamWib(c.peringatan.sampai)} WIB.`);
+  if (c?.wilayah) {
+    const slot = c.wilayah.slot.filter((s) => s.waktu > kini - 1.5 * JAM).slice(0, 6);
+    baris.push(`Prakiraan BMKG per 3 jam untuk wilayah ${c.wilayah.nama} (terdekat dari ${nama}): ${slot.map((s) => `${jamWib(s.waktu)} ${s.ket} ${s.suhu}°C`).join("; ")}.`);
+  } else {
+    baris.push(`Tidak ada wilayah prakiraan BMKG dalam 15 km dari ${nama}.`);
+  }
+  const lain = data.peringatan.filter((p) => p.sampai > kini && p !== c?.peringatan && stasiunTerdampak(p).length);
+  if (lain.length) baris.push(`Peringatan dini lain: ${lain.map((p) => `${p.kejadian} dekat stasiun ${stasiunTerdampak(p).slice(0, 6).join(", ")} sampai ${jamWib(p.sampai)} WIB`).join("; ")}.`);
+  const pintu = [...pintuUtama(data.pintuAir), ...data.pintuAir.filter((p) => p.status > 0 && !pintuUtama(data.pintuAir).includes(p))];
+  if (pintu.length) baris.push(`Tinggi muka air (Posko Banjir DSDA DKI): ${pintu.map((p) => `${p.nama} ${p.tinggi} cm (${LABEL_SIAGA[p.status]}, ${jamWib(p.waktu)})`).join("; ")}. Siaga 3 = waspada, Siaga 1 = tertinggi.`);
+  return baris.join("\n");
+}
+
+// ---------- peta ----------
+
+type Fitur<G, P> = { type: "Feature"; properties: P; geometry: G };
+const koleksi = <T,>(features: T[]) => ({ type: "FeatureCollection" as const, features });
+
+/** GeoJSON untuk lapisan cuaca di peta asli: area peringatan, titik pintu air, label cuaca per wilayah. */
+export function geojsonCuaca(data: DataCuaca, kini: number) {
+  const area = data.peringatan.filter((p) => p.sampai > kini).flatMap((p) => p.poligon.map((g): Fitur<{ type: "Polygon"; coordinates: [number, number][][] }, { id: string }> => {
+    const cincin = g.map(([lat, lon]) => [lon, lat] as [number, number]);
+    const [a, z] = [cincin[0], cincin[cincin.length - 1]];
+    if (a[0] !== z[0] || a[1] !== z[1]) cincin.push(a);
+    return { type: "Feature", properties: { id: p.id }, geometry: { type: "Polygon", coordinates: [cincin] } };
+  }));
+  const pintu = data.pintuAir.map((p): Fitur<{ type: "Point"; coordinates: [number, number] }, { nama: string; tinggi: number; status: number }> =>
+    ({ type: "Feature", properties: { nama: p.nama, tinggi: p.tinggi, status: p.status }, geometry: { type: "Point", coordinates: [p.lon, p.lat] } }));
+  const wilayah = data.wilayah.flatMap((w): Fitur<{ type: "Point"; coordinates: [number, number] }, { teks: string; hujan: number }>[] => {
+    const s = slotKini(w, kini);
+    return s ? [{ type: "Feature", properties: { teks: `${s.suhu}° ${s.ket}`, hujan: hujan(s) ? 1 : 0 }, geometry: { type: "Point", coordinates: [w.lon, w.lat] } }] : [];
+  });
+  return { area: koleksi(area), pintu: koleksi(pintu), wilayah: koleksi(wilayah) };
 }

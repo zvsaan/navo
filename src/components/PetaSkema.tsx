@@ -13,11 +13,13 @@ const d = (t: [number, number][]) => t.map((p, i) => `${i ? "L" : "M"}${p[0]} ${
 
 type Pandang = { x: number; y: number; w: number; h: number };
 
-export default function PetaSkema({ sorot, onSorot, onStasiun, sorotStasiun }: {
+export default function PetaSkema({ sorot, onSorot, onStasiun, sorotStasiun, waspada }: {
   sorot: string | null;
   onSorot: (id: string | null) => void;
   onStasiun: (id: string) => void;
   sorotStasiun?: string[];
+  /** stasiun di area peringatan BMKG (lapisan cuaca menyala) */
+  waspada?: Set<string>;
 }) {
   const svg = useRef<SVGSVGElement>(null);
   const [pandang, setPandang] = useState<Pandang>({ x: BX1, y: BY1, w: LEBAR, h: TINGGI });
@@ -134,6 +136,7 @@ export default function PetaSkema({ sorot, onSorot, onStasiun, sorotStasiun }: {
           const disorot = sorotSet.has(s.id);
           return (
             <g key={s.id} className="skema-stasiun" opacity={op} onClick={() => ketuk(s.id)}>
+              {waspada?.has(s.id) && s.posisi.map((p, i) => <circle key={`w${i}`} cx={p[0]} cy={p[1]} r={0.95} fill="#FF6B8B" opacity={0.3} />)}
               {disorot && s.posisi.map((p, i) => <circle key={`s${i}`} cx={p[0]} cy={p[1]} r={0.75} fill="#4A9FF5" opacity={0.25} />)}
               {s.transit || lewat > 1 ? (
                 <>

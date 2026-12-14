@@ -37,11 +37,19 @@ test("contoh umum berganti tiap kali dibuka", () => {
 test("pagi hari kerja ke kantor, akhir pekan ke tempat jalan-jalan", () => {
   const kantor = /Sudirman|SCBD|Kuningan|Thamrin|Gatot Subroto|Bundaran HI|Kemayoran/;
   for (let i = 0; i < 20; i++) {
-    for (const s of saranTanya([], [], kamis("07:00"), acak)) if (!s.teks.includes(" lewat ")) assert.match(s.teks, kantor);
-    for (const s of saranTanya([], [], jam("2026-12-12", "07:00"), acak)) if (!s.teks.includes(" lewat ")) assert.doesNotMatch(s.teks, kantor);
+    for (const s of saranTanya([], [], kamis("07:00"), acak)) if (!s.teks.includes(" lewat ") && !s.teks.startsWith("Hujan")) assert.match(s.teks, kantor);
+    for (const s of saranTanya([], [], jam("2026-12-12", "07:00"), acak)) if (!s.teks.includes(" lewat ") && !s.teks.startsWith("Hujan")) assert.doesNotMatch(s.teks, kantor);
   }
 });
 
 test("pertanyaan jalur TransJakarta memakai kata halte", () => {
   for (let i = 0; i < 200; i++) for (const x of saranTanya([], [], kamis("12:00"), acak)) if (x.teks.startsWith("TransJakarta")) assert.match(x.teks, /lewat halte/);
+});
+
+test("sesekali ada contoh pertanyaan cuaca yang sesuai jam", () => {
+  const sore = new Set<string>();
+  for (let i = 0; i < 200; i++) for (const x of saranTanya([], [], kamis("16:00"), acak)) if (x.teks.startsWith("Hujan")) sore.add(x.teks);
+  assert.ok(sore.size > 0);
+  for (const t of sore) assert.match(t, /^Hujan nggak di .+ sore ini\?$/);
+  for (let i = 0; i < 50; i++) assert.ok(saranTanya([], [], kamis("07:00"), acak).filter((x) => x.teks.startsWith("Hujan")).length <= 1);
 });

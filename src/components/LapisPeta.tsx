@@ -8,6 +8,7 @@ import PetaStasiun from "./PetaStasiun";
 import Ikon from "./Ikon";
 import type { Lapisan } from "./Peta";
 import { kelompok, DAFTAR_KELOMPOK, LABEL_KELOMPOK } from "@/lib/jadwal";
+import { KeteranganCuacaPeta } from "./panel/Cuaca";
 
 export type ModePeta = "skema" | "asli";
 
@@ -38,6 +39,10 @@ export default function LapisPeta(props: {
   bawah?: React.ReactNode;
   onLokasi?: () => void;
   lokasiAktif?: boolean;
+  /** lapisan cuaca menyala? */
+  cuaca?: boolean;
+  onCuaca?: () => void;
+  onBukaCuaca?: () => void;
 }) {
   const s = props.stasiun ? stasiunById(props.stasiun) : null;
   // peta skema hanya kereta; TransJakarta ada di peta asli (bisa dinyalakan)
@@ -57,7 +62,11 @@ export default function LapisPeta(props: {
       <header className="peta-atas">
         {props.onKembali ? <button type="button" className="tombol-ikon" onClick={props.onKembali} aria-label="Kembali"><Ikon nama="kembali" /></button> : <span className="kepala-kosong" />}
         <SakelarPeta mode={props.mode} onMode={props.onMode} />
-        <span className="kepala-kosong" />
+        {props.onCuaca ? (
+          <button type="button" className={`tombol-ikon${props.cuaca ? " aktif" : ""}`} onClick={props.onCuaca} aria-pressed={!!props.cuaca} aria-label="Lapisan cuaca">
+            <Ikon nama="hujan" />
+          </button>
+        ) : <span className="kepala-kosong" />}
       </header>
 
       <div className="peta-bawah">
@@ -87,6 +96,8 @@ export default function LapisPeta(props: {
             </div>
             <button type="button" className="tombol-bulat-biru" onClick={props.onDetailRute} aria-label="Detail rute"><Ikon nama="maju" ukuran={20} /></button>
           </div>
+        ) : props.cuaca ? (
+          <KeteranganCuacaPeta key="cuaca" asli={props.mode === "asli"} onBuka={() => props.onBukaCuaca?.()} />
         ) : (
           <div className="legenda-susun">
             {bolehTj && (

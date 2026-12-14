@@ -2,24 +2,24 @@
 // Cuaca & banjir: kartu kecil di Beranda, halaman /cuaca, dan satu baris info di halaman Rute.
 // Sumber: prakiraan & peringatan dini BMKG, tinggi muka air Posko Banjir DSDA DKI.
 import { useEffect, useState } from "react";
-import { jenisCuaca, peringatanDi, slotKini, hujanBerikut, wilayahTerdekat, cuacaRute, cuacaDi, urutTerdekat, type PintuAir, type Peringatan, type Wilayah, type Titik } from "@/lib/cuaca";
+import {
+  jenisCuaca, slotKini, hujanBerikut, wilayahTerdekat, cuacaRute, cuacaDi, urutTerdekat, jamWib, pintuUtama, stasiunTerdampak,
+  daerahPeringatan as daerah, LABEL_SIAGA, type PintuAir, type Wilayah, type Titik,
+} from "@/lib/cuaca";
 import { useRiwayat } from "@/lib/simpanan";
 import { koordinatTitik } from "@/lib/rute";
 import { useCuaca } from "@/lib/cuaca-klien";
 import { useKini } from "@/lib/kini";
-import { stasiunRel, stasiunById } from "@/lib/jaringan";
+import { stasiunById } from "@/lib/jaringan";
 import { namaPendek } from "@/lib/skema-tata";
 import type { PilihanRute } from "@/lib/rute";
 import type { Opsi } from "@/lib/keberangkatan";
 import Ikon, { type NamaIkon } from "../Ikon";
 import Kepala from "../Kepala";
 import { DaftarSumber } from "./Sumber";
+import { kirimTes, matikan, nyalakan, stasiunSaatIni, statusNotif, type StatusNotif } from "@/lib/notif-klien";
 
-const dua = (n: number) => String(n).padStart(2, "0");
-export function jam(ms: number) {
-  const w = new Date(ms + 7 * 3_600_000);
-  return `${dua(w.getUTCHours())}.${dua(w.getUTCMinutes())}`;
-}
+export const jam = jamWib;
 
 const malam = (ms: number) => { const h = new Date(ms + 7 * 3_600_000).getUTCHours(); return h >= 18 || h < 5; };
 
@@ -36,30 +36,12 @@ export function IkonCuaca({ ket, waktu, ukuran = 22 }: { ket: string; waktu?: nu
   return <span className={`cuaca-ikon cuaca-ikon--${kelas}`}><Ikon nama={namaIkon(ket, waktu)} ukuran={ukuran} /></span>;
 }
 
-const LABEL_STATUS = ["Normal", "Siaga 1", "Siaga 2", "Siaga 3"] as const;
 function Status({ s }: { s: PintuAir["status"] }) {
-  return <span className={`pa-status pa-status--${s}`}>{LABEL_STATUS[s]}</span>;
+  return <span className={`pa-status pa-status--${s}`}>{LABEL_SIAGA[s]}</span>;
 }
-
-/** Pintu air utama Ciliwung (hulu → hilir), yang paling sering dipantau warga. */
-const UTAMA = ["Katulampa", "Depok", "Manggarai"];
-const pintuUtama = (d: PintuAir[]) => UTAMA.map((n) => d.find((p) => p.nama.includes(n))).filter((p): p is PintuAir => !!p);
 const singkatPintu = (n: string) => n.replace(/^(Bendung|P\.A\.|P\.S\.|PS\.|Pompa|Rumah Pompa)\s+/, "");
 
-/** Stasiun KRL/MRT/LRT di dalam poligon peringatan (disimpan per peringatan; poligonnya tidak berubah). */
-const terdampak = new Map<string, string[]>();
-function stasiunTerdampak(p: Peringatan) {
-  let st = terdampak.get(p.id);
-  if (!st) {
-    st = [...new Set(stasiunRel.filter((s) => peringatanDi(s, [p], 0)).map((s) => namaPendek(s.nama)))];
-    terdampak.set(p.id, st);
-  }
-  return st;
-}
 const daftarNama = (n: string[], maks: number) => n.slice(0, maks).join(", ") + (n.length > maks ? `, +${n.length - maks} lainnya` : "");
-/** "Hujan Lebat disertai Petir di Banten" → "Banten" */
-const daerah = (p: Peringatan) => p.judul.match(/ di (.+)$/)?.[1] ?? "";
-const labelWilayah = (w: Wilayah) => (w.nama.includes(",") || w.nama.includes(w.kota) ? w.nama : `${w.nama} · ${w.kota}`);
 
 const JAKARTA_PUSAT: Titik = { lat: -6.1754, lon: 106.8272 };
 
@@ -87,44 +69,51 @@ export function useTitikCuaca(): { titik: Titik; asal: "gps" | "riwayat" | null;
 
 // ---------- Beranda ----------
 
-export function KartuCuaca({ onBuka }: { onBuka: () => void }) {
+/** Ringkasan cuaca untuk slide kedua banner Beranda. null bila data belum ada. */
+export function useRingkasCuaca() {
   const { data } = useCuaca();
   const kini = useKini()?.getTime() ?? null;
   const { titik } = useTitikCuaca();
   if (!data || kini === null || (!data.wilayah.length && !data.pintuAir.length)) return null;
   const w = wilayahTerdekat(titik, data.wilayah);
-  const s = w && slotKini(w, kini);
-  const h = w && hujanBerikut(w, kini, 6);
+  const s = w ? slotKini(w, kini) : null;
+  const h = w ? hujanBerikut(w, kini, 6) : null;
   // hanya peringatan yang mengenai stasiun; yang jauh (mis. Lebak selatan) cukup di halaman Cuaca
   const p = data.peringatan.find((x) => x.mulai - 3_600_000 <= kini && kini < x.sampai && stasiunTerdampak(x).length > 0);
   const utama = pintuUtama(data.pintuAir);
   const siaga = Math.min(...utama.map((u) => u.status || 9));
+  const pintu = utama.length
+    ? `Pintu air ${siaga === 9 ? "normal" : LABEL_SIAGA[siaga as PintuAir["status"]]} · ${singkatPintu(utama[0].nama)} ${utama[0].tinggi} cm`
+    : "";
+  const tempat = w ? w.nama.split(",")[0] : "Jabodetabek";
+  if (p) return {
+    s, tempat, waspada: true, atas: "Peringatan dini BMKG", judul: p.kejadian,
+    info: `Sampai ${jam(p.sampai)} · dekat ${daftarNama(stasiunTerdampak(p), 2)}`,
+  };
+  return {
+    s, tempat, waspada: false, atas: `Cuaca · ${tempat}`, judul: s ? `${s.suhu}° · ${s.ket}` : "Cuaca & banjir",
+    info: h && h !== s ? `${h.ket.charAt(0)}${h.ket.slice(1).toLowerCase()} sekitar ${jam(h.waktu)}`
+      : pintu || "Tidak ada peringatan BMKG",
+  };
+}
+export type RingkasCuaca = NonNullable<ReturnType<typeof useRingkasCuaca>>;
 
+/** Slide cuaca di banner Beranda: suhu & kondisi sekarang, satu baris info, ikon cuaca besar. */
+export function SlideCuaca({ r, onBuka }: { r: RingkasCuaca; onBuka: () => void }) {
+  const { s } = r;
   return (
-    <button type="button" className="cuaca-kartu" onClick={onBuka} aria-label="Cuaca dan banjir">
-      {s && w && (
-        <span className="cuaca-kartu-atas">
-          <IkonCuaca ket={s.ket} waktu={s.waktu} ukuran={26} />
-          <span className="jd-teks">
-            <b>{s.suhu}° · {s.ket}</b>
-            <small>{labelWilayah(w)}{h && h !== s ? ` · ${h.ket.toLowerCase()} ±${jam(h.waktu)}` : ""}</small>
-          </span>
-          <Ikon nama="maju" ukuran={16} className="jd-panah" />
-        </span>
-      )}
-      {p && (
-        <span className="cuaca-kartu-waspada">
-          <Ikon nama="waspada" ukuran={16} />
-          <span>Peringatan BMKG: {p.kejadian.toLowerCase()} dekat {daftarNama(stasiunTerdampak(p), 3)} sampai {jam(p.sampai)}</span>
-        </span>
-      )}
-      {utama.length > 0 && (
-        <span className="cuaca-kartu-pintu">
-          <Ikon nama="air" ukuran={16} />
-          <span className="cuaca-kartu-pintu-isi">{utama.map((u) => `${singkatPintu(u.nama)} ${u.tinggi}`).join(" · ")} cm</span>
-          <Status s={(siaga === 9 ? 0 : siaga) as PintuAir["status"]} />
-        </span>
-      )}
+    <button type="button" className={`b-cuaca ${r.waspada ? "b-cuaca--waspada" : ""}`} onClick={onBuka}
+      aria-label={`${r.atas}: ${r.judul}. ${r.info}. Lihat cuaca`}>
+      <span className="b-banner-teks">
+        <small>{r.atas}</small>
+        <b>{r.judul}</b>
+        <small className="b-cuaca-info">{r.info}</small>
+        <span className="b-banner-tombol">Lihat cuaca</span>
+      </span>
+      <span className="b-cuaca-ikon">
+        {r.waspada ? <span className="cuaca-ikon cuaca-ikon--petir"><Ikon nama="petir" ukuran={46} /></span>
+          : s ? <IkonCuaca ket={s.ket} waktu={s.waktu} ukuran={46} /> : <Ikon nama="awan" ukuran={46} />}
+      </span>
     </button>
   );
 }
@@ -176,6 +165,58 @@ export function InfoCuacaRute({ r, opsi, sekarang }: { r: PilihanRute; opsi: Ops
         ? <><Ikon nama="waspada" ukuran={16} /><span>Peringatan BMKG: {c.kejadian.toLowerCase()} di sekitar {c.tempat} sampai {jam(c.sampai)}</span></>
         : <><IkonCuaca ket={c.ket} ukuran={16} /><span>Prakiraan {c.ket.toLowerCase()} di sekitar {c.tempat} {c.saatItu ? `saat kamu ${c.saat}` : `±${jam(c.waktu)}`} (BMKG)</span></>}
     </p>
+  );
+}
+
+// ---------- Notifikasi ----------
+
+function KartuNotif() {
+  const [status, aturStatus] = useState<StatusNotif>("memuat");
+  const [jumlah, aturJumlah] = useState(0);
+  const [sibuk, aturSibuk] = useState(false);
+  const [galat, aturGalat] = useState("");
+  const [tes, aturTes] = useState<"" | "kirim" | "terkirim">("");
+  useEffect(() => {
+    statusNotif().then((s) => { aturStatus(s); aturJumlah(stasiunSaatIni().length); }).catch(() => aturStatus("tidak-didukung"));
+  }, []);
+  const ganti = (f: () => Promise<StatusNotif>) => {
+    aturSibuk(true); aturGalat("");
+    f().then(aturStatus).catch((e: Error) => aturGalat(e.message || "Gagal. Coba lagi.")).finally(() => aturSibuk(false));
+  };
+  if (status === "memuat") return null;
+  const pesan: Partial<Record<StatusNotif, string>> = {
+    "tidak-didukung": "Browser ini belum mendukung notifikasi.",
+    "pasang-dulu": "Di iPhone, notifikasi bisa dipakai setelah Navo dipasang: ketuk Bagikan → Tambah ke Layar Utama, lalu buka Navo dari sana.",
+    ditolak: "Izin notifikasi ditolak. Izinkan lagi dari pengaturan situs di browser.",
+  };
+  const aktif = status === "aktif";
+  return (
+    <div className="cw-notif">
+      <span className={`cw-notif-ikon ${aktif ? "cw-notif-ikon--aktif" : ""}`}><Ikon nama="lonceng" ukuran={20} /></span>
+      <span className="jd-teks cw-notif-teks">
+        <b>{aktif ? "Notifikasi aktif" : "Notifikasi peringatan"}</b>
+        <small>
+          {pesan[status] ?? (jumlah
+            ? `BMKG untuk ${jumlah} stasiun di rute & tersimpanmu · tidak dikirim 22.00–05.00`
+            : "Simpan rute atau stasiun dulu, supaya Navo tahu stasiun mana yang dipantau.")}
+        </small>
+        {galat && <small className="cw-notif-galat">{galat}</small>}
+        {aktif && (
+          <button type="button" className="cw-notif-tes" disabled={tes === "kirim"} onClick={() => {
+            aturTes("kirim"); aturGalat("");
+            kirimTes().then(() => aturTes("terkirim")).catch((e: Error) => { aturTes(""); aturGalat(e.message); });
+          }}>
+            {tes === "kirim" ? "Mengirim…" : tes === "terkirim" ? "Terkirim, cek notifikasimu" : "Kirim notif tes"}
+          </button>
+        )}
+      </span>
+      {(status === "mati" || aktif) && (
+        <button type="button" className={`cw-notif-tombol ${aktif ? "cw-notif-tombol--garis" : ""}`} disabled={sibuk || (!aktif && !jumlah)}
+          onClick={() => ganti(aktif ? matikan : nyalakan)}>
+          {sibuk ? (aktif ? "…" : "Menyiapkan…") : aktif ? "Matikan" : "Nyalakan"}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -269,6 +310,8 @@ export default function Cuaca({ onKembali }: { onKembali: () => void }) {
         </section>
       )}
 
+      <KartuNotif />
+
       {data.wilayah.length > 0 && (
         <section className="seksi">
           <div className="cw-kepala">
@@ -305,5 +348,30 @@ export default function Cuaca({ onKembali }: { onKembali: () => void }) {
       </p>
       <DaftarSumber id="cuaca" judul="Sumber" />
     </div>
+  );
+}
+
+// ---------- Peta ----------
+
+/** Kartu di bawah peta saat lapisan cuaca menyala; ketuk untuk membuka halaman Cuaca. */
+export function KeteranganCuacaPeta({ asli, onBuka }: { asli: boolean; onBuka: () => void }) {
+  const { data, galat } = useCuaca();
+  const kini = useKini()?.getTime() ?? null;
+  if (!data || kini === null) return <div className="kartu-peta kartu-cuaca-peta"><small>{galat ? "Data cuaca tidak bisa diambil." : "Memuat cuaca…"}</small></div>;
+  const aktif = data.peringatan.filter((p) => p.sampai > kini && stasiunTerdampak(p).length > 0);
+  const siaga = data.pintuAir.filter((p) => p.status > 0).length;
+  const sampai = Math.max(...aktif.map((p) => p.sampai));
+  return (
+    <button type="button" className="kartu-peta kartu-cuaca-peta" onClick={onBuka}>
+      <span className={`kartu-cuaca-peta-ikon ${aktif.length ? "kartu-cuaca-peta-ikon--waspada" : ""}`}><Ikon nama={aktif.length ? "waspada" : "awan"} ukuran={20} /></span>
+      <span className="kartu-peta-teks">
+        <b>{aktif.length ? `Peringatan BMKG sampai ${jam(sampai)}` : "Tidak ada peringatan BMKG"}</b>
+        <small>
+          {aktif.length ? (asli ? "Area merah muda" : "Stasiun bertanda merah muda") : asli ? "Cuaca per wilayah dari BMKG" : "Pintu air & cuaca ada di Peta asli"}
+          {asli ? ` · ${siaga ? `${siaga} pintu air siaga` : "pintu air normal"}` : ""}
+        </small>
+      </span>
+      <span className="tombol-bulat-biru" aria-hidden><Ikon nama="maju" ukuran={20} /></span>
+    </button>
   );
 }

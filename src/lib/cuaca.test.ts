@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   bacaBmkg, bacaRssCap, bacaCap, bacaPintuAir, dalamPoligon, peringatanDi, jenisCuaca,
-  hujanBerikut, wilayahTerdekat, slotKini, cuacaRute, urutTerdekat, cuacaDi, type Wilayah,
+  hujanBerikut, wilayahTerdekat, slotKini, cuacaRute, urutTerdekat, cuacaDi, teksCuaca, geojsonCuaca, stasiunIdTerdampak, type Wilayah,
 } from "./cuaca";
 
 const contoh = (f: string) => readFileSync(join(import.meta.dirname, "contoh-cuaca", f), "utf8");
@@ -148,4 +148,43 @@ test("cuacaDi: slot kini, hujan berikut, peringatan yang mencakup titik", () => 
   assert.equal(bg.peringatan?.id, p.id);
   // jauh dari semuanya → null
   assert.equal(cuacaDi({ lat: -7.5, lon: 106.8 }, data, wib("2026-12-11T16:00:00")), null);
+});
+
+test("teksCuaca: fakta untuk asisten (peringatan, prakiraan, pintu air)", () => {
+  const p = bacaCap(contoh("cap-jakarta.xml"), "x")!;
+  const pintuAir = bacaPintuAir(contoh("posko.html"));
+  const w: Wilayah = { ...contohW, nama: "Kemang, Bogor", lat: -6.5, lon: 106.79 };
+  const t = teksCuaca({ lat: -6.49402, lon: 106.79496 }, "Bojonggede", { wilayah: [w], peringatan: [p], pintuAir, diambil: 0 }, wib("2026-12-11T15:00:00"));
+  assert.match(t, /PERINGATAN DINI BMKG di Bojonggede: Hujan Lebat dan Petir, sampai 17\.00 WIB/);
+  assert.match(t, /wilayah Kemang, Bogor/);
+  assert.match(t, /16\.00 Berawan 28°C/);
+  assert.match(t, /Bendung Katulampa 29 cm \(Normal/);
+  assert.match(t, /Pompa Pasar Ikan 176 cm \(Siaga 3/);
+  // jauh dari peringatan → disebut sebagai peringatan lain, bukan di titik itu
+  const t2 = teksCuaca({ lat: -6.2111, lon: 106.85025 }, "Manggarai", { wilayah: [contohW], peringatan: [p], pintuAir: [], diambil: 0 }, wib("2026-12-11T15:00:00"));
+  assert.doesNotMatch(t2, /PERINGATAN DINI BMKG di Manggarai/);
+  assert.match(t2, /Peringatan dini lain/);
+  assert.match(t2, /Bojonggede/);
+});
+
+test("geojsonCuaca: poligon dibalik ke [lon,lat], pintu air & label wilayah", () => {
+  const p = bacaCap(contoh("cap-jakarta.xml"), "x")!;
+  const pintuAir = bacaPintuAir(contoh("posko.html"));
+  const g = geojsonCuaca({ wilayah: [contohW], peringatan: [p], pintuAir, diambil: 0 }, wib("2026-12-11T16:00:00"));
+  assert.equal(g.area.features.length, p.poligon.length);
+  const cincin = g.area.features[0].geometry.coordinates[0];
+  assert.deepEqual(cincin[0], [106.853, -6.436]);
+  assert.deepEqual(cincin.at(-1), cincin[0]); // cincin poligon tertutup
+  assert.equal(g.pintu.features.length, 3);
+  assert.deepEqual(g.pintu.features[0].properties, { nama: "Bendung Katulampa", tinggi: 29, status: 0 });
+  assert.deepEqual(g.wilayah.features[0].properties, { teks: "28° Berawan", hujan: 0 });
+  // peringatan kedaluwarsa tidak digambar
+  assert.equal(geojsonCuaca({ wilayah: [], peringatan: [p], pintuAir: [], diambil: 0 }, wib("2026-12-11T18:00:00")).area.features.length, 0);
+});
+
+test("stasiunIdTerdampak: id stasiun rel di area peringatan", () => {
+  const p = bacaCap(contoh("cap-jakarta.xml"), "x")!;
+  const id = stasiunIdTerdampak(p);
+  assert.ok(id.includes("krl-bojonggede"));
+  assert.ok(!id.includes("krl-manggarai"));
 });

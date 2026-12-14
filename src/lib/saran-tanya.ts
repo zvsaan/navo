@@ -34,9 +34,11 @@ export function saranTanya(riwayat: RuteTersimpan[], tanyaLalu: string[], waktu:
 
   // umum: tujuan menurut waktu, sesekali pertanyaan jalur
   const tujuan = !libur && w.jam >= 5 && w.jam < 10 ? KANTOR : libur ? JALAN : [...KANTOR, ...JALAN];
-  let tanyaJalur = false;
+  let tanyaJalur = false, tanyaCuaca = false;
+  const bagianHari = w.jam < 11 ? "pagi ini" : w.jam < 15 ? "siang ini" : w.jam < 18 ? "sore ini" : "malam ini";
   for (let coba = 0; hasil.length < jumlah && coba < 50; coba++) {
     if (!tanyaJalur && acak() < 0.25) { tanyaJalur = true; { const j = pilih(JALUR, acak); tambah(`${j} lewat ${j.startsWith("TransJakarta") ? "halte" : "stasiun"} mana saja?`, false); } continue; }
+    if (!tanyaCuaca && acak() < 0.2) { tanyaCuaca = true; tambah(`Hujan nggak di ${pilih(ASAL, acak)} ${bagianHari}?`, false); continue; }
     const a = pilih(ASAL, acak), b = pilih(tujuan, acak);
     if (a !== b) tambah(pilih(POLA, acak)(a, b), false);
   }

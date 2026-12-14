@@ -6,6 +6,7 @@ import type { Map as PetaML, GeoJSONSource, LngLatBoundsLike, MapLayerMouseEvent
 import { jaringan, jalurById, stasiunById, halte, jalurBus, stasiunRel, type Koordinat } from "@/lib/jaringan";
 import type { Rute } from "@/lib/rute";
 import { kelompok, type Kelompok } from "@/lib/jadwal";
+import { geojsonCuaca, type DataCuaca } from "@/lib/cuaca";
 
 export type PropsPeta = {
   fokusJalur: string | null;
@@ -21,6 +22,8 @@ export type PropsPeta = {
   padding: { top: number; bottom: number; left: number; right: number };
   onStasiun: (id: string) => void;
   onSiap?: (peta: PetaML) => void;
+  /** Lapisan cuaca (peringatan BMKG, pintu air, cuaca per wilayah); null = tidak tampil. */
+  cuaca?: DataCuaca | null;
 };
 
 const GAYA = "https://tiles.openfreemap.org/styles/positron";
@@ -119,6 +122,14 @@ export default function Peta(props: PropsPeta) {
         p.addSource("rute", { type: "geojson", data: kosong });
         p.addSource("rute-titik", { type: "geojson", data: kosong });
         p.addSource("titik", { type: "geojson", data: kosong });
+        for (const id of ["cuaca-area", "cuaca-pintu", "cuaca-wilayah"]) p.addSource(id, { type: "geojson", data: kosong });
+
+        // area peringatan BMKG di bawah garis jalur
+        p.addLayer({ id: "cuaca-area-isi", type: "fill", source: "cuaca-area", paint: { "fill-color": "#FF6B8B", "fill-opacity": 0.14 } });
+        p.addLayer({ id: "cuaca-area-garis", type: "line", source: "cuaca-area", paint: { "line-color": "#FF6B8B", "line-opacity": 0.6, "line-width": 1.2 } });
+        p.addLayer({ id: "cuaca-wilayah-label", type: "symbol", source: "cuaca-wilayah", minzoom: 9,
+          layout: { "text-field": ["get", "teks"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 9, 10, 13, 12], "text-optional": true, "text-allow-overlap": false },
+          paint: { "text-color": ["case", ["==", ["get", "hujan"], 1], "#1d6fc9", "#5d6b85"], "text-halo-color": "#fff", "text-halo-width": 1.8 } });
 
         p.addLayer({ id: "jalur-tepi", type: "line", source: "jalur", layout: { "line-cap": "round", "line-join": "round" },
           paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "bus"], 1], 2, 3.5], 14, ["case", ["==", ["get", "bus"], 1], 6, 9]] } });
@@ -150,6 +161,17 @@ export default function Peta(props: PropsPeta) {
             "circle-stroke-color": ["case", ["==", ["get", "ujung"], 1], "#fff", ["get", "warna"]],
             "circle-stroke-width": 3,
           } });
+        // pintu air: hijau normal, pink siaga (makin pekat makin tinggi)
+        p.addLayer({ id: "cuaca-pintu", type: "circle", source: "cuaca-pintu",
+          paint: {
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 3.5, 14, 7],
+            "circle-color": ["match", ["get", "status"], 0, "#2fb37f", 3, "#ff9fb4", "#ff4d75"],
+            "circle-stroke-color": "#fff", "circle-stroke-width": 2,
+          } });
+        p.addLayer({ id: "cuaca-pintu-label", type: "symbol", source: "cuaca-pintu", minzoom: 11.5,
+          layout: { "text-field": ["concat", ["get", "nama"], "\n", ["to-string", ["get", "tinggi"]], " cm"], "text-font": ["Noto Sans Bold"], "text-size": 11,
+            "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true, "text-max-width": 10 },
+          paint: { "text-color": "#5d6b85", "text-halo-color": "#fff", "text-halo-width": 1.6 } });
         p.addLayer({ id: "stasiun-pilih", type: "circle", source: "stasiun", filter: ["==", ["get", "id"], ""],
           paint: { "circle-radius": 12, "circle-color": "rgba(255,107,139,.18)", "circle-stroke-color": "#FF6B8B", "circle-stroke-width": 3 } });
 
@@ -196,6 +218,7 @@ export default function Peta(props: PropsPeta) {
   }, []);
 
   const sebelumnya = useRef<{ fokus: string | null; rute: Rute | null; stasiun: string | null; pusat: number }>({ fokus: null, rute: null, stasiun: null, pusat: 0 });
+  const cuacaLalu = useRef<DataCuaca | null | undefined>(undefined);
 
   function terapkan(awal = false) {
     const p = peta.current;
@@ -227,6 +250,16 @@ export default function Peta(props: PropsPeta) {
     p.setLayoutProperty("stasiun-label", "visibility", rute ? "none" : "visible");
     p.setPaintProperty("stasiun-label", "text-opacity", fokusJalur && !rute ? ["case", ["in", `|${fokusJalur}|`, ["get", "jalurStr"]], 1, 0] : 1);
     p.setFilter("stasiun-pilih", ["==", ["get", "id"], stasiunPilih ?? ""]);
+
+    // lapisan cuaca: ganti data hanya kalau datanya berubah (setData memicu pemrosesan ulang ubin)
+    const cuaca = terbaru.current.cuaca ?? null;
+    if (cuaca !== cuacaLalu.current) {
+      const gc = cuaca ? geojsonCuaca(cuaca, Date.now()) : null;
+      (p.getSource("cuaca-area") as GeoJSONSource).setData(gc?.area ?? kosong);
+      (p.getSource("cuaca-pintu") as GeoJSONSource).setData(gc?.pintu ?? kosong);
+      (p.getSource("cuaca-wilayah") as GeoJSONSource).setData(gc?.wilayah ?? kosong);
+      cuacaLalu.current = cuaca;
+    }
 
     const g = geojsonRute(rute);
     (p.getSource("rute") as GeoJSONSource).setData(g.garis);

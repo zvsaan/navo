@@ -19,6 +19,9 @@ import Simpan from "./panel/Simpan";
 import Sumber from "./panel/Sumber";
 import Jadwal, { PapanJadwal } from "./panel/Jadwal";
 import Cuaca from "./panel/Cuaca";
+import { useCuaca } from "@/lib/cuaca-klien";
+import { useKini } from "@/lib/kini";
+import { stasiunIdTerdampak } from "@/lib/cuaca";
 import { stasiunById, stasiunTerdekat, jarak, jalurById, jalurBus, halte, namaUnik, type Koordinat } from "@/lib/jaringan";
 import { pilihanRute, koordinatTitik } from "@/lib/rute";
 import { useRiwayat, usePrefRute, samaTitik, type TitikLabel } from "@/lib/simpanan";
@@ -57,6 +60,13 @@ export default function Aplikasi() {
   const [stasiunPeta, setStasiunPeta] = useState<string | null>(null);
   const [fokusLegenda, setFokusLegenda] = useState<string | null>(null);
   const [mode, setMode] = useState<ModePeta>("skema");
+  const [cuacaPeta, setCuacaPeta] = useState(false);
+  const { data: dataCuaca } = useCuaca();
+  const kiniCuaca = useKini()?.getTime() ?? 0;
+  const stasiunWaspada = useMemo(() => {
+    if (!cuacaPeta || !dataCuaca) return undefined;
+    return new Set(dataCuaca.peringatan.filter((p) => p.sampai > kiniCuaca).flatMap(stasiunIdTerdampak));
+  }, [cuacaPeta, dataCuaca, kiniCuaca]);
   const [lapisan, setLapisan] = useState<Lapisan>("semua");
   const [pesan, setPesan] = useState("");
   const [, aturRiwayat] = useRiwayat();
@@ -356,10 +366,11 @@ export default function Aplikasi() {
           pusatkanKe={pusat}
           padding={padding}
           onStasiun={ketukStasiun}
+          cuaca={cuacaPeta ? dataCuaca : null}
         />}
         {mode === "skema" && (desktop || diPeta) && (
           <PetaSkema sorot={petaJalur} onSorot={sorotJalur} onStasiun={ketukStasiun}
-            sorotStasiun={petaStasiun ? [petaStasiun] : stasiunRute} />
+            sorotStasiun={petaStasiun ? [petaStasiun] : stasiunRute} waspada={stasiunWaspada} />
         )}
       </div>
 
@@ -405,6 +416,9 @@ export default function Aplikasi() {
           onLapisan={setLapisan}
           onLokasi={lokasiSaya}
           lokasiAktif={!!lokasiku}
+          cuaca={cuacaPeta}
+          onCuaca={() => setCuacaPeta((v) => !v)}
+          onBukaCuaca={() => buka({ j: "cuaca" })}
         />
       )}
 

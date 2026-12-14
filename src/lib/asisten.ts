@@ -8,9 +8,12 @@ import { LABEL_KELOMPOK, FREKUENSI } from "./jadwal";
 import { cariTempat } from "./tempat";
 import { hitungTarif, rupiah, ATURAN_TARIF } from "./tarif";
 import { cekJamOperasi, JAM, rentangJam, waktuWib } from "./operasional";
+import { dataCuaca } from "./cuaca-server";
+import { cuacaRute, jamWib, teksCuaca } from "./cuaca";
+import { namaPendek } from "./skema-tata";
 
 const SkemaMaksud = z.object({
-  maksud: z.enum(["rute", "info", "lain"]),
+  maksud: z.enum(["rute", "info", "cuaca", "lain"]),
   asal: z.string().nullable(),
   tujuan: z.string().nullable(),
   naik: z.enum(["krl", "mrt", "lrt", "tj"]).nullable().optional(),
@@ -81,6 +84,54 @@ export function teksRute(r: Rute): string {
   return `${jam ? `PERINGATAN JAM OPERASI: ${jam}\n` : ""}${baris.join("\n")}\nTotal ±${r.menit} menit termasuk menunggu kereta, ${r.transit}x ganti kereta.\nPerkiraan tarif ${rupiah(t.total)}: ${tarif} (perkiraan, tiap moda bayar terpisah).`;
 }
 
+/** Satu baris CUACA untuk fakta rute: peringatan/hujan di stasiun naik (sekarang) & turun (saat tiba). */
+async function cuacaUntukRute(r: Rute): Promise<string> {
+  const naik = r.langkah.filter((l) => l.jenis === "naik");
+  if (!naik.length) return "";
+  try {
+    const data = await dataCuaca();
+    const kini = Date.now();
+    const a = stasiunById(naik[0].stasiun[0]), b = stasiunById(naik[naik.length - 1].stasiun[naik[naik.length - 1].stasiun.length - 1]);
+    if (!a || !b) return "";
+    const c = cuacaRute([{ ...a, nama: namaPendek(a.nama), waktu: kini, saat: "berangkat" }, { ...b, nama: namaPendek(b.nama), waktu: kini + r.menit * 60_000, saat: "tiba" }], data);
+    if (!c) return "";
+    return c.jenis === "peringatan"
+      ? `\n\nCUACA: peringatan dini BMKG ${c.kejadian.toLowerCase()} di sekitar ${c.tempat} sampai ${jamWib(c.sampai)} WIB.`
+      : `\n\nCUACA: prakiraan BMKG ${c.ket.toLowerCase()} di sekitar ${c.tempat} ${c.saatItu ? `saat ${c.saat}` : `sekitar ${jamWib(c.waktu)} WIB`}.`;
+  } catch {
+    return "";
+  }
+}
+
+const JAKARTA_PUSAT = { lat: -6.1754, lon: 106.8272 };
+
+async function jawabCuaca(tempat: string | null, lokasi: { lon: number; lat: number } | undefined, terakhir: PesanAI[]): Promise<JawabanAsisten> {
+  let data;
+  try { data = await dataCuaca(); } catch { data = null; }
+  if (!data || (!data.wilayah.length && !data.pintuAir.length)) return { teks: "Data cuaca BMKG sedang tidak bisa diambil. Coba lagi sebentar, atau buka halaman Cuaca di Beranda." };
+  const t = tempat ? await selesaikan(tempat) : null;
+  const titik = t ? (t.jenis === "stasiun" ? stasiunById(t.id)! : t) : lokasi ?? JAKARTA_PUSAT;
+  const nama = t?.label ?? (lokasi ? "lokasimu" : "Jakarta Pusat");
+  const fakta = teksCuaca({ lat: titik.lat, lon: titik.lon }, nama, data, Date.now());
+  try {
+    const teks = await panggil(
+      [
+        "Kamu asisten transportasi Jabodetabek yang ramah. Pertanyaan ini tentang cuaca/banjir. Jawab dalam bahasa Indonesia santai, singkat (maks 4 kalimat).",
+        `Sekarang ${sekarang()}.`,
+        "Jawab HANYA dari FAKTA (sumber: BMKG dan Posko Banjir DSDA DKI) dan sebut sumbernya. Sebut jamnya. Kalau ada PERINGATAN DINI di tempat itu, sebut paling awal.",
+        "Prakiraan hanya sampai jam terakhir di FAKTA; jangan mengarang di luar itu. Pintu air cukup disebut kalau ditanya banjir/pintu air atau ada yang Siaga.",
+        !t && !lokasi ? "Tempat tidak disebut: jawab untuk Jakarta Pusat dan tawarkan tanya untuk stasiun/daerah lain." : "",
+        `FAKTA:\n${fakta}`,
+      ].filter(Boolean).join("\n"),
+      terakhir,
+      false,
+    );
+    return { teks: teks.trim() };
+  } catch {
+    return { teks: fakta };
+  }
+}
+
 export async function tanyaAsisten(riwayat: PesanAI[], lokasi?: { lon: number; lat: number }): Promise<JawabanAsisten> {
   const terakhir = riwayat.slice(-8);
   const maksud = await tanyaJson(
@@ -88,11 +139,12 @@ export async function tanyaAsisten(riwayat: PesanAI[], lokasi?: { lon: number; l
       "Kamu membaca pertanyaan orang tentang KRL, MRT, LRT, KA Bandara, dan bus TransJakarta di Jabodetabek.",
       'maksud: "rute" kalau ia ingin pergi dari satu tempat ke tempat lain; "info" kalau bertanya tentang jalur/stasiun/transportasi; "lain" kalau di luar itu.',
       'Pertanyaan tarif/ongkos/lama perjalanan ke suatu tempat ("tarif ke Rangkasbitung", "berapa lama ke Bogor") juga "rute" (asal null kalau tidak disebut). Pertanyaan jam operasi, jadwal, kereta pertama/terakhir, atau seberapa sering kereta datang = "info".',
+      'maksud: "cuaca" kalau bertanya cuaca, hujan, panas, banjir, genangan, atau pintu air/tinggi air (mis. "hujan nggak di Bogor?", "Katulampa siaga?", "perlu bawa payung ke Depok?"). Untuk "cuaca", tulis tempat yang ditanya di "tujuan" (null kalau tidak disebut) dan asal null.',
       'Kalau pesan terakhir mengulang, mengoreksi, atau memprotes permintaan rute sebelumnya (mis. "masa ga ada Jurangmangu?", "maksudnya yang di Bekasi"), maksud tetap "rute"; ambil asal/tujuan dari percakapan dan pakai koreksinya.',
       "asal & tujuan: tulis nama stasiun/tempat/daerah seperti yang dimaksud (boleh lengkapi dari percakapan sebelumnya). Tambahkan nama kota/daerah kalau disebut. Jabarkan singkatan tempat yang umum (UT = Universitas Terbuka, UI = Universitas Indonesia, Tangsel = Tangerang Selatan, Jaksel = Jakarta Selatan, MKG = Mall Kelapa Gading). Untuk stasiun cukup namanya, tanpa kata \"Stasiun\"/\"KRL\".",
       'naik: "krl"|"mrt"|"lrt"|"tj" kalau ia minta naik moda tertentu (TransJakarta/busway = "tj"), selain itu null.',
       'asal = null kalau ia bilang "dari sini", "lokasi saya", atau tidak menyebut asal.',
-      'Jawab HANYA JSON: {"maksud": "rute"|"info"|"lain", "asal": string|null, "tujuan": string|null, "naik": string|null}',
+      'Jawab HANYA JSON: {"maksud": "rute"|"info"|"cuaca"|"lain", "asal": string|null, "tujuan": string|null, "naik": string|null}',
     ].join("\n"),
     terakhir,
     SkemaMaksud,
@@ -120,7 +172,7 @@ export async function tanyaAsisten(riwayat: PesanAI[], lokasi?: { lon: number; l
     }
     if (!rute.length) return { teks: "Maaf, aku tidak menemukan rute kereta untuk perjalanan itu.", asal, tujuan };
 
-    const fakta = rute.slice(0, 2).map((r) => `[${r.label}]\n${teksRute(r)}`).join("\n\n");
+    const fakta = rute.slice(0, 2).map((r) => `[${r.label}]\n${teksRute(r)}`).join("\n\n") + await cuacaUntukRute(rute[0]);
     let teks: string;
     try {
       teks = await panggil(
@@ -128,6 +180,7 @@ export async function tanyaAsisten(riwayat: PesanAI[], lokasi?: { lon: number; l
           "Kamu asisten rute kereta & TransJakarta Jabodetabek yang ramah. Jawab dalam bahasa Indonesia santai, singkat (maks 5 kalimat, boleh pakai daftar bernomor pendek).",
           "Gunakan HANYA rute di FAKTA. Jangan menambah stasiun, jalur, tarif, atau jadwal yang tidak ada di fakta.",
           "Sebut naik apa, turun di mana, pindah di mana, dan perkiraan tarif total dari FAKTA (bilang itu perkiraan). Kalau ada PERINGATAN JAM OPERASI, sebut paling awal. Beri satu tips praktis singkat kalau relevan (mis. ikuti petunjuk transit).",
+          "Kalau FAKTA memuat CUACA, tutup jawaban dengan satu kalimat pendek tentang itu (menurut BMKG, mis. bawa payung). Jangan buka jawaban dengan cuaca.",
           `Asal: ${asal.label}${asal.jenis === "tempat" ? " (tempat)" : ""}. Tujuan: ${tujuan.label}${tujuan.jenis === "tempat" ? " (tempat)" : ""}.`,
           catatanMinta,
           `FAKTA:\n${fakta}`,
@@ -140,6 +193,8 @@ export async function tanyaAsisten(riwayat: PesanAI[], lokasi?: { lon: number; l
     }
     return { teks: teks.trim(), asal, tujuan, rute };
   }
+
+  if (maksud.maksud === "cuaca") return jawabCuaca(maksud.tujuan, lokasi, terakhir);
 
   if (maksud.maksud === "rute") return { teks: "Mau ke mana? Sebutkan tujuanmu, misalnya “dari Lebak Bulus ke Summarecon Mall Kelapa Gading”." };
 

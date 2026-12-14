@@ -1,13 +1,14 @@
 "use client";
 // Beranda: sapaan, cari, banner status kereta, aksi cepat, rute terakhir, jalur per moda, stasiun transit.
 import Image from "next/image";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { jaringan, jalurById, jalurBus, stasiunById } from "@/lib/jaringan";
 import { ringkasan, kelompok, DAFTAR_KELOMPOK, LABEL_KELOMPOK, type Kelompok } from "@/lib/jadwal";
 import { waktuWib } from "@/lib/operasional";
 import { useKini } from "@/lib/kini";
 import { useRiwayat, type TitikLabel } from "@/lib/simpanan";
 import { namaPendek } from "@/lib/skema-tata";
-import { KartuCuaca } from "./Cuaca";
+import { SlideCuaca, useRingkasCuaca } from "./Cuaca";
 import { ujungJalur } from "../BarisJalur";
 import Ikon, { type NamaIkon } from "../Ikon";
 import MaskotNavo from "../MaskotNavo";
@@ -56,6 +57,54 @@ function Banner({ kini, onJadwal }: { kini: Date | null; onJadwal: () => void })
   );
 }
 
+/** Banner yang bisa digeser: snap per slide, titik penanda di bawah.
+ *  Bergulir sendiri tiap 6 detik sampai pengguna menyentuhnya (dan tidak sama sekali bila reduced motion). */
+function Korsel({ slide }: { slide: { kunci: string; label: string; isi: ReactNode }[] }) {
+  const rel = useRef<HTMLDivElement>(null);
+  const disentuh = useRef(false);
+  const [aktif, aturAktif] = useState(0);
+  const n = slide.length;
+  const langkah = (el: HTMLElement) => (el.children.length > 1 ? (el.children[1] as HTMLElement).offsetLeft - (el.children[0] as HTMLElement).offsetLeft : el.clientWidth);
+  const ke = (i: number) => { const el = rel.current; if (el) el.scrollTo({ left: i * langkah(el), behavior: "smooth" }); };
+
+  useEffect(() => {
+    const el = rel.current;
+    if (!el) return;
+    const f = () => aturAktif(Math.min(n - 1, Math.round(el.scrollLeft / langkah(el))));
+    el.addEventListener("scroll", f, { passive: true });
+    return () => el.removeEventListener("scroll", f);
+  }, [n]);
+
+  useEffect(() => {
+    if (n < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => {
+      const el = rel.current;
+      if (!el || disentuh.current || document.hidden) return;
+      ke((Math.round(el.scrollLeft / langkah(el)) + 1) % n);
+    }, 6000);
+    return () => clearInterval(t);
+  }, [n]);
+
+  const sentuh = () => { disentuh.current = true; };
+  return (
+    <section className="b-korsel" aria-roledescription="carousel" aria-label="Info hari ini">
+      <div className="b-korsel-rel" ref={rel} onPointerDown={sentuh} onWheel={sentuh} onFocus={sentuh}>
+        {slide.map((s, i) => (
+          <div key={s.kunci} className="b-korsel-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} dari ${n}: ${s.label}`}>{s.isi}</div>
+        ))}
+      </div>
+      {n > 1 && (
+        <div className="b-korsel-titik">
+          {slide.map((s, i) => (
+            <button key={s.kunci} type="button" className={i === aktif ? "aktif" : ""} aria-label={s.label} aria-current={i === aktif}
+              onClick={() => { sentuh(); ke(i); }}><span /></button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function Beranda(props: {
   onCari: () => void;
   onRute: (asal: TitikLabel | null, tujuan: TitikLabel) => void;
@@ -72,6 +121,11 @@ export default function Beranda(props: {
 }) {
   const kini = useKini();
   const [riwayat] = useRiwayat();
+  const cuaca = useRingkasCuaca();
+  const slideKereta = { kunci: "kereta", label: "Status kereta", isi: <Banner kini={kini} onJadwal={props.onJadwal} /> };
+  const slideCuaca = cuaca && { kunci: "cuaca", label: "Cuaca", isi: <SlideCuaca r={cuaca} onBuka={props.onCuaca} /> };
+  // ada peringatan BMKG dekat stasiun → cuaca tampil duluan
+  const slideBanner = !slideCuaca ? [slideKereta] : cuaca.waspada ? [slideCuaca, slideKereta] : [slideKereta, slideCuaca];
 
   const aksiCepat: { label: string; ikon: NamaIkon; aksi: () => void }[] = [
     { label: "Tanya AI", ikon: "tanya", aksi: props.onTanya },
@@ -96,9 +150,7 @@ export default function Beranda(props: {
         <span className="b-cari-aksi"><Ikon nama="rute" ukuran={18} /></span>
       </button>
 
-      <Banner kini={kini} onJadwal={props.onJadwal} />
-
-      <KartuCuaca onBuka={props.onCuaca} />
+      <Korsel slide={slideBanner} />
 
       <nav className="aksi-cepat" aria-label="Aksi cepat">
         {aksiCepat.map((a) => (
