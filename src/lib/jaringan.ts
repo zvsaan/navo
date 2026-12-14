@@ -92,12 +92,15 @@ export function cariStasiun(teks: string, batas = 8): Stasiun[] {
 
 /**
  * Stasiun yang yakin dimaksud (cocok persis/awalan/semua kata), atau null kalau ragu.
- * Ragu juga kalau ada stasiun kereta lain bernama sama dengan skor setara (mis. "Cawang": KRL atau LRT?).
+ * Ragu juga kalau ada stasiun kereta lain bernama sama dengan skor setara (mis. "Cawang": KRL atau LRT?),
+ * kecuali keduanya satu simpul transit (mis. "Manggarai").
  */
 export function stasiunYakin(teks: string): Stasiun | null {
   const [h, h2] = nilaiStasiun(teks, 2);
   if (!h || h.skor < 50) return null;
-  if (h2 && !halte(h2.s) && kunciNama(h2.s.nama) === kunciNama(h.s.nama) && h.skor - h2.skor <= 2) return null;
+  // nama sama tapi satu simpul transit (Manggarai KRL ↔ LRT Jakarta): tidak ambigu, ambil yang teratas
+  const sesimpul = (x: string, y: string) => jaringan.transit.some((tr) => (tr.a === x && tr.b === y) || (tr.a === y && tr.b === x));
+  if (h2 && !halte(h2.s) && kunciNama(h2.s.nama) === kunciNama(h.s.nama) && h.skor - h2.skor <= 2 && !sesimpul(h.s.id, h2.s.id)) return null;
   return h.s;
 }
 

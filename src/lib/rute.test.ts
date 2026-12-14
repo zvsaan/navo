@@ -212,6 +212,9 @@ test("nama kembar diberi penanda; halte yang sama nama dengan stasiun ditulis 'H
   assert.equal(namaUnik(stasiunById("krl-bogor")!), "Bogor");
   assert.equal(stasiunYakin("cawang"), null, "Cawang ambigu: KRL atau LRT");
   assert.ok(stasiunYakin("bogor"));
+  // KRL & LRT Jakarta Manggarai satu simpul transit: bukan ambigu, jangan sampai dicari sebagai tempat umum
+  assert.equal(stasiunYakin("Manggarai")?.id, "krl-manggarai");
+  assert.equal(stasiunYakin("stasiun manggarai")?.id, "krl-manggarai");
 });
 
 test("nama stasiun ditulis bebas: spasi, awalan 'Stasiun KRL', akhiran 'KRL'", () => {
