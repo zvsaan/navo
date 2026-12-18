@@ -1,0 +1,41 @@
+{
+  "krl-manggarai": {
+    "kemenhub": ["Manggarai-102", "Manggarai-302", "Manggarai-402", "Manggarai-802"],
+    "jalan": [{ "nama": "Jl. Manggarai Utara", "url": "https://dki-jkt.balitower.co.id:7028/501594_JKS_DISGULKARMAT_JL.-MANGGARAI-UTARA-2-C01_CCTV-01" }]
+  },
+  "lrtj-manggarai": {
+    "jalan": [{ "nama": "Jl. Manggarai Utara", "url": "https://dki-jkt.balitower.co.id:7028/501594_JKS_DISGULKARMAT_JL.-MANGGARAI-UTARA-2-C01_CCTV-01" }]
+  },
+  "krl-jakarta-kota": {
+    "kemenhub": ["Jakarta-Kota-402", "Jakarta-Kota-502", "Jakarta-Kota-602", "Jakarta-Kota-802"]
+  },
+  "krl-tanah-abang": {
+    "kemenhub": ["Tanah-Abang-102", "Tanah-Abang-202"],
+    "jalan": [
+      { "nama": "Pasar Tanah Abang", "url": "https://dki-jkt.balitower.co.id:7028/501493_JKP_SATPOLPP_PASAR-TANAH-ABANG-C02_CCTV-02" },
+      { "nama": "Jl. Jatibaru Raya", "url": "https://dki-jkt.balitower.co.id:7028/503675_JKP_BAKESBANGPOL_JL.-JATI-BARU-RAYA-C02_CCTV-01" }
+    ]
+  },
+  "krl-pasar-senen": {
+    "kemenhub": ["Senen-302", "Senen-402", "Senen-602", "Senen-802"]
+  },
+  "krl-jatinegara": {
+    "kemenhub": ["Jatinegara-302", "Jatinegara-602", "Jatinegara-702"]
+  },
+  "krl-bekasi": {
+    "kemenhub": ["Bekasi-302", "Bekasi-402"]
+  },
+  "mrt-bundaran-hi-bank-jakarta": {
+    "jalan": [
+      { "nama": "Bundaran HI", "url": "https://dki-jkt.balitower.co.id:7028/501941_JKP_SATPOLPP_JL.-MH.-THAMRIN-C02_CCTV-02" },
+      { "nama": "Jl. MH Thamrin", "url": "https://dki-jkt.balitower.co.id:7028/501941_JKP_SATPOLPP_JL.-MH.-THAMRIN-C02_CCTV-01" }
+    ]
+  },
+  "mrt-istora-mandiri": {
+    "jalan": [
+      { "nama": "Jl. Gerbang Pemuda 1", "url": "https://dki-jkt.balitower.co.id:7028/502155_JKP_POLDA_JL.-GERBANG-PEMUDA-C02_CCTV-01" },
+      { "nama": "Jl. Gerbang Pemuda 2", "url": "https://dki-jkt.balitower.co.id:7028/502160_JKP_POLDA_JL.-GERBANG-PEMUDA-C03_CCTV-01" },
+      { "nama": "Jl. Gerbang Pemuda 3", "url": "https://dki-jkt.balitower.co.id:7028/502506_JKP_SATPOL-PP_JL.-GERBANG-PEMUDA-C04_CCTV-01" }
+    ]
+  }
+}

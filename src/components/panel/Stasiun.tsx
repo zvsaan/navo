@@ -8,6 +8,7 @@ import Kepala from "../Kepala";
 import Ikon from "../Ikon";
 import { berjadwal } from "@/lib/berjadwal";
 import { CuacaStasiun } from "./Cuaca";
+import { CekKeramaian } from "./CekKeramaian";
 
 function tetangga(jalurId: string, sid: string) {
   const j = jalurById(jalurId)!;
@@ -63,6 +64,7 @@ export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, 
           <Ikon nama="maju" ukuran={16} className="jd-panah" />
         </button>
         <CuacaStasiun titik={s} onBuka={onCuaca} />
+        <CekKeramaian key={id} id={id} />
 
         <section className="seksi">
           <h2 className="judul-seksi">Jalur yang berhenti</h2>
@@ -86,6 +88,7 @@ export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, 
             })}
           </ul>
         </section>
+
 
         {transit.length > 0 && (
           <section className="seksi">
