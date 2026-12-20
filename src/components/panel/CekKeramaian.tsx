@@ -38,7 +38,9 @@ function KartuKamera({ k, t, onPutar }: { k: KameraJalan; t: number; onPutar: ()
   }, [masuk, mati]);
 
   return (
-    <button type="button" className="kamera" onClick={onPutar} disabled={mati} aria-label={mati ? `${k.nama}: kamera sedang tidak aktif` : `Putar kamera ${k.nama}`}>
+    // kartu = div; Safari iOS mengabaikan display:flex pada <button>, jadi tombol putar
+    // yang menutupi seluruh kartu lewat ::after
+    <div className="kamera">
       <span className="kamera-layar">
         {mati ? (
           <span className="kamera-mati"><Ikon nama="kamera" ukuran={22} />Kamera sedang tidak aktif</span>
@@ -50,14 +52,18 @@ function KartuKamera({ k, t, onPutar }: { k: KameraJalan; t: number; onPutar: ()
           </>
         )}
       </span>
-      <span className="kamera-kaki">
+      <div className="kamera-kaki">
         <span>
           <b>{k.nama}</b>
           <small>Kamera jalan Pemprov DKI</small>
         </span>
-        {!mati && <span className="kamera-putar"><Ikon nama="putar" ukuran={16} isi /></span>}
-      </span>
-    </button>
+        {!mati && (
+          <button type="button" className="kamera-putar" onClick={onPutar} aria-label={`Putar kamera ${k.nama}`}>
+            <Ikon nama="putar" ukuran={16} isi />
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 
