@@ -286,9 +286,11 @@ export default function Cuaca({ onKembali }: { onKembali: () => void }) {
   const lain = data.pintuAir.filter((p) => !utama.includes(p)).sort((a, b) => (a.status || 9) - (b.status || 9));
   const tampilLain = semua ? lain : lain.filter((p) => p.status > 0);
 
+  const judulHalaman = data.pintuAir.length > 0 ? "Cuaca & banjir" : "Cuaca";
+
   return (
     <div className="isi">
-      <Kepala judul="Cuaca & banjir" onKembali={onKembali} />
+      <Kepala judul={judulHalaman} onKembali={onKembali} />
 
       {aktif.length > 0 && (
         <section className="seksi">
@@ -343,8 +345,8 @@ export default function Cuaca({ onKembali }: { onKembali: () => void }) {
       )}
 
       <p className="catatan-kecil">
-        Prakiraan per 3 jam dari BMKG; tiap stasiun memakai wilayah prakiraan terdekat. Siaga 3 = waspada, Siaga 1 = paling tinggi.
-        Diperbarui {jam(data.diambil)} WIB.
+        Sumber: BMKG — prakiraan per 3 jam; tiap stasiun memakai wilayah prakiraan terdekat.{data.pintuAir.length > 0 ? " Siaga 3 = waspada, Siaga 1 = paling tinggi." : ""}
+        {" "}Diperbarui {jam(data.diambil)} WIB.
       </p>
       <DaftarSumber id="cuaca" judul="Sumber" />
     </div>
@@ -367,8 +369,8 @@ export function KeteranganCuacaPeta({ asli, onBuka }: { asli: boolean; onBuka: (
       <span className="kartu-peta-teks">
         <b>{aktif.length ? `Peringatan BMKG sampai ${jam(sampai)}` : "Tidak ada peringatan BMKG"}</b>
         <small>
-          {aktif.length ? (asli ? "Area merah muda" : "Stasiun bertanda merah muda") : asli ? "Cuaca per wilayah dari BMKG" : "Pintu air & cuaca ada di Peta asli"}
-          {asli ? ` · ${siaga ? `${siaga} pintu air siaga` : "pintu air normal"}` : ""}
+          {aktif.length ? (asli ? "Area merah muda" : "Stasiun bertanda merah muda") : asli ? "Prakiraan cuaca · Sumber: BMKG" : "Detail cuaca BMKG ada di Peta asli"}
+          {asli && data.pintuAir.length > 0 ? ` · ${siaga ? `${siaga} pintu air siaga` : "pintu air normal"}` : ""}
         </small>
       </span>
       <span className="tombol-bulat-biru" aria-hidden><Ikon nama="maju" ukuran={20} /></span>

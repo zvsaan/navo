@@ -14,7 +14,7 @@ export type Layar =
 export type Konteks = { asal: TitikLabel | null; tujuan: TitikLabel | null; jalurPeta: string | null };
 
 export const BERANDA: Layar = { j: "beranda" };
-const TAB_SUMBER = new Set(["tarif", "jam", "peta", "resmi"]);
+const TAB_SUMBER = new Set(["tarif", "jam", "peta", "resmi", "legal"]);
 
 // ----- titik rute di alamat: id stasiun, atau "@lat,lon,nama" untuk tempat -----
 function kode(s: string) {

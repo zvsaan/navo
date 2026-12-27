@@ -75,6 +75,7 @@ const TAB: { id: string; label: string; ikon: NamaIkon }[] = [
   { id: "jam", label: "Jam", ikon: "jam" },
   { id: "peta", label: "Peta", ikon: "peta" },
   { id: "resmi", label: "Resmi", ikon: "bintang" },
+  { id: "legal", label: "Privasi", ikon: "buku" },
 ];
 
 const RESMI: { id: IdSumber; nama: string }[] = [
@@ -196,6 +197,50 @@ export default function Sumber({ onKembali, tabAwal = "tarif" }: { onKembali: ()
               ))}
             </div>
           </>
+        )}
+
+        {tab === "legal" && (
+          <div className="legal-susun">
+            <section className="legal-kartu">
+              <h3>Disclaimer Independen</h3>
+              <p>
+                <b>Navo</b> adalah aplikasi independen dan <b>bukan aplikasi resmi</b> dari PT KAI Commuter (KRL), PT MRT Jakarta,
+                PT LRT Jakarta, LRT Jabodebek (PT KAI), PT Transportasi Jakarta (TransJakarta), maupun instansi pemerintah mana pun.
+                Seluruh tarif, waktu tempuh, jadwal, dan panduan peron bersifat perkiraan untuk membantu perencanaan perjalanan —
+                selalu periksa informasi terbaru di kanal resmi operator sebelum berangkat.
+              </p>
+            </section>
+
+            <section className="legal-kartu">
+              <h3>Kebijakan Privasi (UU PDP No. 27/2022)</h3>
+              <ul>
+                <li><b>Lokasi GPS:</b> hanya diproses langsung di perangkatmu (client-side) untuk mencari stasiun terdekat dan mode <i>Ikuti rute</i>. Koordinat lokasimu tidak disimpan di server Navo.</li>
+                <li><b>Riwayat, Favorit & Preferensi:</b> seluruh rute tersimpan, riwayat pencarian, tema gelap/terang, dan preferensi moda disimpan lokal di browser (<code>localStorage</code>) dan dapat kamu hapus kapan saja.</li>
+                <li><b>Notifikasi Peringatan Cuaca (opsional):</b> bila kamu mengaktifkan notifikasi, server hanya menyimpan alamat <i>Web Push subscription</i> dan daftar ID stasiun yang kamu pantau. Data tersebut langsung dihapus saat notifikasi dimatikan.</li>
+                <li><b>Asisten AI (Tanya):</b> pertanyaan yang kamu kirim diteruskan ke penyedia model AI (Google Gemini) untuk menghasilkan jawaban rute dan informasi transportasi. Hindari menuliskan data pribadi sensitif di kolom percakapan.</li>
+              </ul>
+            </section>
+
+            <section className="legal-kartu">
+              <h3>Syarat & Ketentuan Penggunaan</h3>
+              <ul>
+                <li>Layanan disediakan sebagaimana adanya (<i>as-is</i>) untuk membantu mobilitas pengguna transportasi publik Jabodetabek.</li>
+                <li>Pengguna dilarang melakukan pengambilan data otomatis massal (<i>scraping</i>), spam, atau penyalahgunaan endpoint API Navo.</li>
+                <li>Navo tidak bertanggung jawab atas kerugian langsung maupun tidak langsung akibat perubahan jadwal, gangguan operasional, keterlambatan, atau penyesuaian tarif oleh operator transportasi.</li>
+              </ul>
+            </section>
+
+            <section className="legal-kartu">
+              <h3>Atribusi & Lisensi Data Terbuka</h3>
+              <ul>
+                <li><b>Peta jaringan, halte & batas wilayah:</b> © OpenStreetMap contributors (lisensi terbuka ODbL 1.0).</li>
+                <li><b>Peta dasar:</b> OpenFreeMap © OpenMapTiles, data dari OpenStreetMap.</li>
+                <li><b>Pencarian tempat:</b> Photon (berbasis data OpenStreetMap).</li>
+                <li><b>Prakiraan & peringatan dini cuaca:</b> Sumber: BMKG (Badan Meteorologi, Klimatologi, dan Geofisika).</li>
+                <li><b>Tautan CCTV publik:</b> mengarahkan langsung ke situs penyedia resmi (Kemenhub & Pemprov DKI) tanpa menyalin atau menyematkan ulang siaran.</li>
+              </ul>
+            </section>
+          </div>
         )}
       </div>
     </div>

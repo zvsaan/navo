@@ -120,6 +120,7 @@ export default function Beranda(props: {
   onJadwal: () => void;
   onCuaca: () => void;
   onSumber: () => void;
+  onLegal?: () => void;
   tema?: "terang" | "gelap";
   onGantiTema?: () => void;
 }) {
@@ -232,6 +233,15 @@ export default function Beranda(props: {
             <Ikon nama="maju" ukuran={16} className="jd-panah" />
           </button>
         </li>
+        {props.onLegal && (
+          <li>
+            <button type="button" className="jd-baris" onClick={props.onLegal}>
+              <Ikon nama="info" ukuran={18} className="jd-ikon" />
+              <span className="jd-teks"><b>Privasi & Ketentuan</b><small>Disclaimer independen, privasi & lisensi</small></span>
+              <Ikon nama="maju" ukuran={16} className="jd-panah" />
+            </button>
+          </li>
+        )}
       </ul>
     </div>
   );

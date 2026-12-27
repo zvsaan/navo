@@ -1,4 +1,5 @@
-// Cari tempat (mall, kantor, kampus, alamat) lewat Photon — geocoder OpenStreetMap gratis tanpa API key.
+// Cari tempat (mall, kantor, kampus, alamat) lewat Photon (OpenStreetMap geocoder).
+// Untuk trafik komersial besar, arahkan PHOTON_URL di .env ke server Photon mandiri (self-host) atau geocoder berbayar.
 // Dipanggil hanya dari server supaya bisa di-cache dan tidak membebani layanan.
 import "server-only";
 
@@ -19,8 +20,9 @@ export async function cariTempat(q: string, batas = 6): Promise<Tempat[]> {
   const ada = cache.get(kunci);
   if (ada && Date.now() - ada.kapan < 24 * 3600_000) return ada.hasil;
 
-  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${batas + 4}&bbox=${BBOX}`;
-  const res = await fetch(url, { headers: { "User-Agent": "rute-jabodetabek/1.0 (aplikasi pribadi)" }, signal: AbortSignal.timeout(8000) });
+  const base = (process.env.PHOTON_URL || "https://photon.komoot.io/api/").replace(/\?.*$/, "");
+  const url = `${base}?q=${encodeURIComponent(q)}&limit=${batas + 4}&bbox=${BBOX}`;
+  const res = await fetch(url, { headers: { "User-Agent": "Navo/1.0 (+https://navo.fauzyy.my.id)" }, signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error(`Pencarian tempat gagal (${res.status})`);
   const data = (await res.json()) as { features?: FiturPhoton[] };
   const lihat = new Set<string>();

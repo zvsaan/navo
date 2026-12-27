@@ -1,5 +1,5 @@
-// Kamera publik dekat stasiun: kamera stasiun Kemenhub (hanya bisa dibuka di situs mereka)
-// dan kamera jalan Pemprov DKI (Bali Tower, boleh di-embed). Daftar disusun manual.
+// Tautan kamera publik dekat stasiun: kamera stasiun Kemenhub dan kamera jalan Pemprov DKI.
+// Semua dibuka sebagai tautan keluar ke situs penyedia resmi (tidak di-embed/hotlink di Navo).
 import data from "@/data/cctv.json";
 
 export type KameraJalan = { nama: string; url: string };

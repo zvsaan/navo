@@ -1227,3 +1227,17 @@ button:active:not(:disabled) { transform: scale(.97); }
 :root[data-tema="gelap"] .maplibregl-ctrl-attrib { background: rgba(24, 34, 53, .88); color: #cbd5e1; }
 :root[data-tema="gelap"] .maplibregl-ctrl-attrib a { color: #85c5ff; }
 :root[data-tema="gelap"] .maplibregl-ctrl-attrib-button { filter: invert(1); }
+
+/* ---------- Privasi, Ketentuan & Disclaimer ---------- */
+.legal-susun { display: flex; flex-direction: column; gap: 12px; }
+.legal-kartu {
+  padding: 16px 18px; border-radius: 20px; background: var(--kartu);
+  box-shadow: var(--bayang-kecil); border: 1px solid var(--garis);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.legal-kartu h3 { margin: 0; font-size: 14.5px; font-weight: 800; color: var(--teks); }
+.legal-kartu p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--redup-2); }
+.legal-kartu ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; color: var(--redup-2); }
+.legal-kartu code { font-size: 12px; padding: 1px 5px; border-radius: 6px; background: var(--latar); border: 1px solid var(--garis); }
+.sisi-tautan { color: var(--biru-teks); font-weight: 700; text-align: left; padding: 2px 0; }
+.sisi-tautan:hover { text-decoration: underline; }

@@ -6,13 +6,32 @@ import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--nf-jakarta", display: "swap" });
 
+const URL_SITUS = process.env.NEXT_PUBLIC_SITE_URL || "https://navo.fauzyy.my.id";
+
 export const metadata: Metadata = {
-  title: { default: "Navo: Rute KRL, MRT, LRT & TransJakarta", template: "%s · Navo" },
-  description: "Cari rute, jadwal, dan peta KRL, MRT, LRT, dan TransJakarta Jabodetabek.",
+  metadataBase: new URL(URL_SITUS),
+  title: { default: "Navo — Rute KRL, MRT, LRT, TransJakarta & Bus Bodetabek", template: "%s · Navo" },
+  description: "Cari rute tercepat & termurah, jadwal KRL, panduan peron transit, peta wilayah, tarif JakLingko, dan cuaca Jabodetabek (KRL, MRT, LRT, TransJakarta, Mikrotrans, Bus Tayo, BisKita).",
+  keywords: ["rute KRL", "rute MRT Jakarta", "LRT Jabodebek", "LRT Jakarta", "TransJakarta", "Mikrotrans", "JakLingko", "Bus Tayo", "BisKita Depok", "peta transportasi Jabodetabek", "Navo"],
   applicationName: "Navo",
   appleWebApp: { capable: true, title: "Navo", statusBarStyle: "default" },
   icons: { icon: [{ url: "/favicon-32.png", sizes: "32x32" }, { url: "/icon-192.png", sizes: "192x192" }], apple: "/apple-touch-icon.png" },
-  robots: { index: false, follow: false },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: URL_SITUS,
+    siteName: "Navo",
+    title: "Navo — Rute KRL, MRT, LRT, TransJakarta & Bus Bodetabek",
+    description: "Perencana rute multi-moda Jabodetabek: KRL, MRT, LRT, TransJakarta, Mikrotrans, Bus Kota Bodetabek, panduan peron transit & info cuaca.",
+    images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Navo Jabodetabek" }],
+  },
+  twitter: {
+    card: "summary",
+    title: "Navo — Rute KRL, MRT, LRT & TransJakarta Jabodetabek",
+    description: "Cari rute tercepat & termurah, jadwal KRL, panduan peron transit & peta transportasi Jabodetabek.",
+    images: ["/icon-512.png"],
+  },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {

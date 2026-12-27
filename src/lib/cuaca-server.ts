@@ -72,16 +72,20 @@ async function muatPeringatan() {
 }
 
 async function muatPintu() {
+  // HTML scraping Posko Banjir DSDA DKI dimatikan secara default demi kesiapan komersial;
+  // aktifkan hanya bila sudah ada izin/API resmi lewat AKTIFKAN_POSKO_BANJIR=1 di .env.
+  if (process.env.AKTIFKAN_POSKO_BANJIR !== "1") return [];
   const d = bacaPintuAir(await (await ambil("https://poskobanjir.dsdadki.web.id/")).text());
   if (!d.length) throw new Error("Posko Banjir: tabel kosong");
   return d;
 }
 
 export async function dataCuaca(): Promise<DataCuaca> {
+  const pakaiPintu = process.env.AKTIFKAN_POSKO_BANJIR === "1";
   const [wilayah, peringatan, pintuAir] = await Promise.all([
     segar(sWilayah, 60 * MENIT, muatWilayah),
     segar(sPeringatan, 10 * MENIT, muatPeringatan),
-    segar(sPintu, 10 * MENIT, muatPintu),
+    pakaiPintu ? segar(sPintu, 10 * MENIT, muatPintu) : Promise.resolve([]),
   ]);
   const kini = Date.now();
   return {

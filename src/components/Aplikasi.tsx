@@ -387,6 +387,7 @@ export default function Aplikasi() {
       onJadwal={() => pilihNav({ j: "jadwal" })}
       onCuaca={() => buka({ j: "cuaca" })}
       onSumber={() => buka({ j: "sumber" })}
+      onLegal={() => buka({ j: "sumber", tab: "legal" })}
       tema={tema}
       onGantiTema={gantiTema}
     />;
@@ -487,7 +488,10 @@ export default function Aplikasi() {
             <button type="button" className={navAktif === "sumber" ? "aktif" : ""} onClick={() => pilihNav({ j: "sumber" })}><Ikon nama="buku" ukuran={20} /> Sumber data</button>
             <button type="button" onClick={gantiTema}><Ikon nama={tema === "gelap" ? "cerah" : "bulan"} ukuran={20} /> {tema === "gelap" ? "Mode terang" : "Mode gelap"}</button>
           </nav>
-          <p className="sisi-catatan">Data © OpenStreetMap.<br />Waktu tempuh perkiraan.</p>
+          <p className="sisi-catatan">
+            Data © OpenStreetMap · Sumber cuaca: BMKG.<br />
+            <button type="button" className="sisi-tautan" onClick={() => pilihNav({ j: "sumber", tab: "legal" })}>Privasi, Ketentuan & Disclaimer</button>
+          </p>
         </aside>
       )}
 
