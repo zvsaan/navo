@@ -271,3 +271,15 @@ test("ruteLewat mendukung moda Bus Kota Bodetabek", () => {
   const r = ruteLewat({ jenis: "stasiun", id: "tj-terminal-depok-baru" }, { jenis: "stasiun", id: "tj-stasiun-lrt-harjamukti-1" }, "bodetabek");
   assert.ok(r && r.jalur.includes("depok-k1"), r?.jalur.join(","));
 });
+
+test("geometri segmen bus & Mikrotrans mengikuti lekukan jalan OSM (tidak jatuh ke garis lurus)", () => {
+  const j07 = jaringan.jalur.find((j) => j.id === "jak-07")!;
+  for (const l of j07.layanan) {
+    const totalTitik = l.segmen.reduce((a, s) => a + s.length, 0);
+    assert.ok(totalTitik >= 100, `jak-07 ${l.id} terlalu sedikit titik (${totalTitik})`);
+  }
+  const j14 = jaringan.jalur.find((j) => j.id === "jak-14")!;
+  assert.ok(j14.layanan[0].segmen.reduce((a, s) => a + s.length, 0) >= 250);
+  const j28 = jaringan.jalur.find((j) => j.id === "jak-28")!;
+  assert.ok(j28.layanan[0].segmen.reduce((a, s) => a + s.length, 0) >= 200);
+});

@@ -1,6 +1,6 @@
 // Service worker: aplikasi tetap terbuka saat sinyal jelek (di stasiun/terowongan).
 // Halaman & aset dari jaringan dulu, cadangan dari cache. Ubin peta disimpan secukupnya.
-const VERSI = "navo-v3";
+const VERSI = "navo-v4";
 const UBIN = "navo-ubin-v1";
 const MAKS_UBIN = 1500;
 
