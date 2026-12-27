@@ -627,10 +627,16 @@ button:active:not(:disabled) { transform: scale(.97); }
 .sumber-hero-angka b { font-size: 26px; font-weight: 800; line-height: 1; }
 .sumber-hero-angka small { font-size: 11px; font-weight: 700; color: var(--redup-2); margin-top: 3px; }
 
-.tab-pil { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 4px; border-radius: 999px; background: var(--kartu); box-shadow: var(--bayang-kecil); }
+.tab-pil {
+  display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px;
+  background: var(--kartu); box-shadow: var(--bayang-kecil);
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.tab-pil::-webkit-scrollbar { display: none; }
 .tab-pil button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 42px; padding: 0 6px; border-radius: 999px;
-  font-size: 13px; font-weight: 700; color: var(--redup-2); white-space: nowrap;
+  flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  height: 40px; padding: 0 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; color: var(--redup-2); white-space: nowrap;
 }
 .tab-pil button.aktif { background: var(--biru); color: #fff; }
 .sumber-isi { display: flex; flex-direction: column; gap: 26px; animation: masuk .35s var(--lentur) both; }

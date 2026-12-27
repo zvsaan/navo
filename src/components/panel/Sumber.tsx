@@ -113,7 +113,7 @@ export default function Sumber({ onKembali, tabAwal = "tarif" }: { onKembali: ()
       <div className="tab-pil" role="tablist" aria-label="Jenis sumber">
         {TAB.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={tab === t.id ? "aktif" : ""} onClick={() => setTab(t.id)}>
-            <Ikon nama={t.ikon} ukuran={16} /> {t.label}
+            <Ikon nama={t.ikon} ukuran={14} /> {t.label}
           </button>
         ))}
       </div>
