@@ -93,8 +93,36 @@ const PANDUAN_MODA: { judul: string; tag: string; isi: string }[] = [
   { judul: "JakLingko (Sistem Integrasi)", tag: "Maks Rp10.000", isi: "Bukan nama kendaraan, melainkan kartu/aplikasi integrasi. Gabungan TJ/Mikrotrans + MRT + LRT Jakarta dalam 3 jam dibatasi maks Rp10.000." },
 ];
 
+const PRIVASI_RINGKAS: { ikon: NamaIkon; judul: string; sub: string; aksen?: "hijau" | "biru" }[] = [
+  { ikon: "lokasi", judul: "GPS di HP", sub: "Tidak disimpan", aksen: "hijau" },
+  { ikon: "simpan", judul: "Data lokal", sub: "Di browsermu", aksen: "biru" },
+  { ikon: "info", judul: "Independen", sub: "Bukan resmi", aksen: "biru" },
+];
+
+const DATA_PRIVASI: { ikon: NamaIkon; judul: string; lencana: string; jenis?: "lokal" | "opsional" | "luar"; isi: string }[] = [
+  { ikon: "arahku", judul: "Lokasi GPS", lencana: "Di perangkat", jenis: "lokal", isi: "Diproses lokal untuk stasiun terdekat & Ikuti rute. Tidak pernah dikirim atau disimpan ke server Navo." },
+  { ikon: "simpan", judul: "Riwayat, Favorit & Tema", lencana: "Lokal", jenis: "lokal", isi: "Rute tersimpan, riwayat cari, preferensi moda & mode gelap disimpan di browser (localStorage) dan bisa dihapus kapan saja." },
+  { ikon: "lonceng", judul: "Notifikasi Cuaca", lencana: "Opsional", jenis: "opsional", isi: "Hanya menyimpan alamat Web Push & ID stasiun pantau selama aktif, lalu dihapus permanen begitu dimatikan." },
+  { ikon: "tanya", judul: "Asisten Tanya AI", lencana: "Google Gemini", jenis: "luar", isi: "Pesan yang kamu kirim diteruskan ke Google Gemini untuk menjawab rute. Hindari menulis data pribadi sensitif di chat." },
+];
+
+const ATURAN_PAKAI: { angka: string; judul: string; isi: string }[] = [
+  { angka: "01", judul: "Layanan sebagaimana adanya", isi: "Navo dirancang membantu perencanaan rute; selalu cek jadwal & tarif terbaru di kanal resmi operator." },
+  { angka: "02", judul: "Penggunaan wajar", isi: "Dilarang melakukan scraping otomatis massal, spam, atau penyalahgunaan endpoint API Navo." },
+  { angka: "03", judul: "Batas tanggung jawab", isi: "Navo tidak bertanggung jawab atas keterlambatan, gangguan operasional, atau perubahan jadwal/tarif operator." },
+];
+
+const LISENSI_DATA: { ikon: NamaIkon; nama: string; lisensi: string; ket: string }[] = [
+  { ikon: "peta", nama: "OpenStreetMap", lisensi: "ODbL 1.0", ket: "Jalur rel, bus, halte & batas wilayah" },
+  { ikon: "lapis", nama: "OpenFreeMap", lisensi: "OpenMapTiles", ket: "Ubin peta dasar terang & gelap" },
+  { ikon: "awan", nama: "BMKG", lisensi: "Sumber: BMKG", ket: "Prakiraan & peringatan dini cuaca" },
+  { ikon: "cari", nama: "Photon", lisensi: "OSM Geocoder", ket: "Pencarian nama tempat & alamat" },
+  { ikon: "kamera", nama: "CCTV Publik", lisensi: "Tautan resmi", ket: "Mengarah langsung ke situs Kemenhub & Pemprov DKI" },
+];
+
 export default function Sumber({ onKembali, tabAwal = "tarif" }: { onKembali: () => void; tabAwal?: string }) {
   const [tab, setTab] = useState(tabAwal);
+  const [bukaKetentuan, setBukaKetentuan] = useState(false);
   const jumlah = Object.keys(SUMBER).length + jaringan.jalur.reduce((t, j) => t + j.relasi.length, 0);
 
   return (
@@ -201,44 +229,84 @@ export default function Sumber({ onKembali, tabAwal = "tarif" }: { onKembali: ()
 
         {tab === "legal" && (
           <div className="legal-susun">
-            <section className="legal-kartu">
-              <h3>Disclaimer Independen</h3>
-              <p>
-                <b>Navo</b> adalah aplikasi independen dan <b>bukan aplikasi resmi</b> dari PT KAI Commuter (KRL), PT MRT Jakarta,
-                PT LRT Jakarta, LRT Jabodebek (PT KAI), PT Transportasi Jakarta (TransJakarta), maupun instansi pemerintah mana pun.
-                Seluruh tarif, waktu tempuh, jadwal, dan panduan peron bersifat perkiraan untuk membantu perencanaan perjalanan —
-                selalu periksa informasi terbaru di kanal resmi operator sebelum berangkat.
-              </p>
-            </section>
+            <div className="legal-ringkas-grid" aria-label="Ringkasan privasi">
+              {PRIVASI_RINGKAS.map((p) => (
+                <div key={p.judul} className="legal-ringkas-kartu">
+                  <span className={`legal-ringkas-ikon${p.aksen === "hijau" ? " legal-ringkas-ikon--hijau" : ""}`}>
+                    <Ikon nama={p.ikon} ukuran={18} />
+                  </span>
+                  <b>{p.judul}</b>
+                  <small>{p.sub}</small>
+                </div>
+              ))}
+            </div>
 
-            <section className="legal-kartu">
-              <h3>Kebijakan Privasi (UU PDP No. 27/2022)</h3>
-              <ul>
-                <li><b>Lokasi GPS:</b> hanya diproses langsung di perangkatmu (client-side) untuk mencari stasiun terdekat dan mode <i>Ikuti rute</i>. Koordinat lokasimu tidak disimpan di server Navo.</li>
-                <li><b>Riwayat, Favorit & Preferensi:</b> seluruh rute tersimpan, riwayat pencarian, tema gelap/terang, dan preferensi moda disimpan lokal di browser (<code>localStorage</code>) dan dapat kamu hapus kapan saja.</li>
-                <li><b>Notifikasi Peringatan Cuaca (opsional):</b> bila kamu mengaktifkan notifikasi, server hanya menyimpan alamat <i>Web Push subscription</i> dan daftar ID stasiun yang kamu pantau. Data tersebut langsung dihapus saat notifikasi dimatikan.</li>
-                <li><b>Asisten AI (Tanya):</b> pertanyaan yang kamu kirim diteruskan ke penyedia model AI (Google Gemini) untuk menghasilkan jawaban rute dan informasi transportasi. Hindari menuliskan data pribadi sensitif di kolom percakapan.</li>
-              </ul>
-            </section>
+            <div className="legal-banner">
+              <span className="legal-banner-ikon"><Ikon nama="waspada" ukuran={18} /></span>
+              <div>
+                <b>Aplikasi independen · bukan resmi operator</b>
+                <p>Navo tidak berafiliasi dengan KAI Commuter, MRT Jakarta, LRT Jakarta/Jabodebek, TransJakarta, maupun pemerintah. Tarif, jadwal, dan waktu tempuh adalah perkiraan.</p>
+              </div>
+            </div>
 
-            <section className="legal-kartu">
-              <h3>Syarat & Ketentuan Penggunaan</h3>
-              <ul>
-                <li>Layanan disediakan sebagaimana adanya (<i>as-is</i>) untuk membantu mobilitas pengguna transportasi publik Jabodetabek.</li>
-                <li>Pengguna dilarang melakukan pengambilan data otomatis massal (<i>scraping</i>), spam, atau penyalahgunaan endpoint API Navo.</li>
-                <li>Navo tidak bertanggung jawab atas kerugian langsung maupun tidak langsung akibat perubahan jadwal, gangguan operasional, keterlambatan, atau penyesuaian tarif oleh operator transportasi.</li>
+            <div className="sumber-daftar">
+              <h3 className="sumber-subjudul">Privasi data · UU PDP No. 27/2022</h3>
+              <ul className="legal-daftar">
+                {DATA_PRIVASI.map((d) => (
+                  <li key={d.judul} className="legal-item">
+                    <span className="legal-item-ikon"><Ikon nama={d.ikon} ukuran={18} /></span>
+                    <div className="legal-item-isi">
+                      <div className="legal-item-atas">
+                        <b>{d.judul}</b>
+                        <span className={`legal-pil legal-pil--${d.jenis ?? "lokal"}`}>{d.lencana}</span>
+                      </div>
+                      <p>{d.isi}</p>
+                    </div>
+                  </li>
+                ))}
               </ul>
-            </section>
+            </div>
 
-            <section className="legal-kartu">
-              <h3>Atribusi & Lisensi Data Terbuka</h3>
-              <ul>
-                <li><b>Peta jaringan, halte & batas wilayah:</b> © OpenStreetMap contributors (lisensi terbuka ODbL 1.0).</li>
-                <li><b>Peta dasar:</b> OpenFreeMap © OpenMapTiles, data dari OpenStreetMap.</li>
-                <li><b>Pencarian tempat:</b> Photon (berbasis data OpenStreetMap).</li>
-                <li><b>Prakiraan & peringatan dini cuaca:</b> Sumber: BMKG (Badan Meteorologi, Klimatologi, dan Geofisika).</li>
-                <li><b>Tautan CCTV publik:</b> mengarahkan langsung ke situs penyedia resmi (Kemenhub & Pemprov DKI) tanpa menyalin atau menyematkan ulang siaran.</li>
+            <div className="sumber-daftar">
+              <h3 className="sumber-subjudul">Lisensi & atribusi sumber</h3>
+              <ul className="legal-daftar">
+                {LISENSI_DATA.map((l) => (
+                  <li key={l.nama} className="legal-item legal-item--padat">
+                    <span className="legal-item-ikon"><Ikon nama={l.ikon} ukuran={17} /></span>
+                    <div className="legal-item-isi">
+                      <div className="legal-item-atas">
+                        <b>{l.nama}</b>
+                        <span className="legal-pil legal-pil--opsional">{l.lisensi}</span>
+                      </div>
+                      <small>{l.ket}</small>
+                    </div>
+                  </li>
+                ))}
               </ul>
+            </div>
+
+            <section className={`legal-lipat${bukaKetentuan ? " buka" : ""}`}>
+              <button type="button" className="legal-lipat-kepala" aria-expanded={bukaKetentuan} onClick={() => setBukaKetentuan((v) => !v)}>
+                <span className="legal-item-ikon"><Ikon nama="buku" ukuran={17} /></span>
+                <span className="legal-lipat-judul">
+                  <b>Syarat & Ketentuan</b>
+                  <small>Aturan pemakaian wajar & batas tanggung jawab</small>
+                </span>
+                <Ikon nama={bukaKetentuan ? "atas" : "bawah"} ukuran={17} />
+              </button>
+              {bukaKetentuan && (
+                <ol className="legal-aturan">
+                  {ATURAN_PAKAI.map((a) => (
+                    <li key={a.angka}>
+                      <span className="legal-angka">{a.angka}</span>
+                      <div>
+                        <b>{a.judul}</b>
+                        <p>{a.isi}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
             </section>
           </div>
         )}
