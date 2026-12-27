@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cariRute } from "./rute";
-import { cekJamOperasi, rentangJam, JAM } from "./operasional";
+import { cekJamOperasi, rentangJam, tanggalRencana, waktuWib, JAM } from "./operasional";
 import { SUMBER, GRUP_SUMBER, relasiOsm } from "./sumber";
 import { jaringan } from "./jaringan";
 
@@ -48,4 +48,20 @@ test("KA Bandara dari Bogor: terakhir 20.00", () => {
   assert.equal(r.langkah.find((l) => l.jenis === "naik")!.jalur, "ka-bandara");
   assert.equal(cekJamOperasi(r, jam(19, 30)).length, 0);
   assert.equal(cekJamOperasi(r, jam(20, 30))[0]?.jenis, "lewat");
+});
+
+test("tanggalRencana menghasilkan jam WIB dan jenis hari (kerja/libur) yang tepat", () => {
+  // Senin 2026-12-28 10:00 WIB
+  const acuan = new Date(Date.UTC(2026, 11, 28, 3, 0));
+  const pagiKerja = tanggalRencana({ mode: "jadwal", hari: "kerja", jam: 6, menit: 15 }, acuan);
+  const w1 = waktuWib(pagiKerja);
+  assert.equal(w1.jam, 6);
+  assert.equal(w1.menit, 15);
+  assert.ok(w1.hari >= 1 && w1.hari <= 5, `harus hari kerja, dapat ${w1.hari}`);
+
+  const akhirPekan = tanggalRencana({ mode: "jadwal", hari: "libur", jam: 9, menit: 30 }, acuan);
+  const w2 = waktuWib(akhirPekan);
+  assert.equal(w2.jam, 9);
+  assert.equal(w2.menit, 30);
+  assert.ok(w2.hari === 0 || w2.hari === 6, `harus akhir pekan, dapat ${w2.hari}`);
 });

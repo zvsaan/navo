@@ -22,9 +22,14 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+const SKRIP_TEMA = `(function(){try{var t=localStorage.getItem("navo-tema");if(t!=="gelap"&&t!=="terang"){t=matchMedia("(prefers-color-scheme:dark)").matches?"gelap":"terang";}document.documentElement.dataset.tema=t;document.documentElement.style.colorScheme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="gelap"?"#0F172A":"#F5F8FC";}catch(e){}})();`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="id" className={jakarta.variable}>
+    <html lang="id" className={jakarta.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SKRIP_TEMA }} />
+      </head>
       <body>
         {children}
         <DaftarSW />

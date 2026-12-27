@@ -31,9 +31,12 @@ export type PropsPeta = {
   wilayahPilih?: string | null;
   /** Dipanggil saat pengguna mengetuk poligon daerah di peta. */
   onWilayah?: (id: string | null) => void;
+  /** Mode gelap untuk peta dasar dan warna label/halo. */
+  gelap?: boolean;
 };
 
-const GAYA = "https://tiles.openfreemap.org/styles/positron";
+const GAYA_TERANG = "https://tiles.openfreemap.org/styles/positron";
+const GAYA_GELAP = "https://tiles.openfreemap.org/styles/dark";
 const PUSAT: Koordinat = [106.83, -6.25];
 const kosong = { type: "FeatureCollection" as const, features: [] };
 
@@ -104,8 +107,131 @@ export default function Peta(props: PropsPeta) {
   const wadah = useRef<HTMLDivElement>(null);
   const peta = useRef<PetaML | null>(null);
   const siap = useRef(false);
+  const gayaGelap = useRef(!!props.gelap);
   const terbaru = useRef(props);
   terbaru.current = props;
+
+  function pasangLapisan(p: PetaML, gelap: boolean) {
+    const halo = gelap ? "#0F172A" : "#fff";
+    const teks = gelap ? "#E8F0FC" : "#1E2B45";
+    const teksSekunder = gelap ? "#CBD5E1" : "#2c3d59";
+    const redup = gelap ? "#94A3B8" : "#5d6b85";
+    const tepi = gelap ? "#0F172A" : "#fff";
+    const inti = gelap ? "#182235" : "#fff";
+    const garisPilih = gelap ? "#E8F0FC" : "#1E2B45";
+
+    // redupkan rel bawaan peta dasar supaya jalur transportasi Navo menonjol
+    for (const id of ["railway_transit", "railway_transit_dashline", "railway", "railway_dashline"]) if (p.getLayer(id)) p.setLayoutProperty(id, "visibility", "none");
+
+    p.addSource("jalur", { type: "geojson", data: geojsonJalur() });
+    p.addSource("stasiun", { type: "geojson", data: geojsonStasiun() });
+    p.addSource("rute", { type: "geojson", data: kosong });
+    p.addSource("rute-titik", { type: "geojson", data: kosong });
+    p.addSource("titik", { type: "geojson", data: kosong });
+    for (const id of ["wilayah-kota", "wilayah-kota-label", "wilayah-kec", "wilayah-kec-label", "cuaca-area", "cuaca-pintu", "cuaca-wilayah"]) {
+      p.addSource(id, { type: "geojson", data: kosong });
+    }
+
+    // lapisan batas wilayah GeoJSON di paling bawah (di bawah cuaca & jalur transportasi)
+    p.addLayer({ id: "wilayah-kota-isi", type: "fill", source: "wilayah-kota",
+      paint: { "fill-color": ["get", "warna"], "fill-opacity": ["interpolate", ["linear"], ["zoom"], 9, gelap ? 0.2 : 0.14, 11.7, gelap ? 0.18 : 0.14, 12.4, gelap ? 0.11 : 0.08] } });
+    p.addLayer({ id: "wilayah-kec-isi", type: "fill", source: "wilayah-kec", minzoom: 11.5,
+      paint: { "fill-color": ["get", "warna"], "fill-opacity": ["interpolate", ["linear"], ["zoom"], 11.5, 0, 12.1, gelap ? 0.14 : 0.10] } });
+    p.addLayer({ id: "wilayah-kota-pilih-isi", type: "fill", source: "wilayah-kota", filter: ["==", ["get", "id"], ""],
+      paint: { "fill-color": ["get", "warna"], "fill-opacity": gelap ? 0.3 : 0.24 } });
+    p.addLayer({ id: "wilayah-kec-pilih-isi", type: "fill", source: "wilayah-kec", minzoom: 11.5, filter: ["==", ["get", "id"], ""],
+      paint: { "fill-color": ["get", "warna"], "fill-opacity": gelap ? 0.32 : 0.26 } });
+    p.addLayer({ id: "wilayah-kec-garis", type: "line", source: "wilayah-kec", minzoom: 11.5,
+      paint: { "line-color": ["get", "warna"], "line-width": 1.15, "line-dasharray": [3, 2], "line-opacity": ["interpolate", ["linear"], ["zoom"], 11.5, 0, 12.0, 0.72] } });
+    p.addLayer({ id: "wilayah-kota-garis", type: "line", source: "wilayah-kota",
+      paint: { "line-color": ["get", "warna"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1.6, 13, 2.4], "line-opacity": 0.82 } });
+    p.addLayer({ id: "wilayah-kota-pilih-garis", type: "line", source: "wilayah-kota", filter: ["==", ["get", "id"], ""],
+      paint: { "line-color": garisPilih, "line-width": 2.8, "line-opacity": 0.9 } });
+    p.addLayer({ id: "wilayah-kec-pilih-garis", type: "line", source: "wilayah-kec", filter: ["==", ["get", "id"], ""],
+      paint: { "line-color": garisPilih, "line-width": 2.4, "line-opacity": 0.9 } });
+
+    // area peringatan BMKG di bawah garis jalur
+    p.addLayer({ id: "cuaca-area-isi", type: "fill", source: "cuaca-area", paint: { "fill-color": "#FF6B8B", "fill-opacity": gelap ? 0.2 : 0.14 } });
+    p.addLayer({ id: "cuaca-area-garis", type: "line", source: "cuaca-area", paint: { "line-color": "#FF6B8B", "line-opacity": 0.65, "line-width": 1.2 } });
+    p.addLayer({ id: "wilayah-kota-label", type: "symbol", source: "wilayah-kota-label", maxzoom: 12.4,
+      layout: { "text-field": ["get", "singkat"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 9, 11, 11.5, 13], "text-transform": "uppercase", "text-letter-spacing": 0.05, "text-allow-overlap": false, "text-optional": true },
+      paint: { "text-color": teks, "text-halo-color": halo, "text-halo-width": 2.2, "text-opacity": ["interpolate", ["linear"], ["zoom"], 11.4, 0.92, 12.3, 0.15] } });
+    p.addLayer({ id: "wilayah-kec-label", type: "symbol", source: "wilayah-kec-label", minzoom: 11.7,
+      layout: { "text-field": ["get", "nama"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 11.7, 10.5, 14, 12.5], "text-allow-overlap": false, "text-optional": true, "text-max-width": 9 },
+      paint: { "text-color": teksSekunder, "text-halo-color": halo, "text-halo-width": 2, "text-opacity": ["interpolate", ["linear"], ["zoom"], 11.7, 0, 12.1, 0.9] } });
+    p.addLayer({ id: "cuaca-wilayah-label", type: "symbol", source: "cuaca-wilayah", minzoom: 9,
+      layout: { "text-field": ["get", "teks"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 9, 10, 13, 12], "text-optional": true, "text-allow-overlap": false },
+      paint: { "text-color": ["case", ["==", ["get", "hujan"], 1], gelap ? "#7cc0ff" : "#1d6fc9", redup], "text-halo-color": halo, "text-halo-width": 1.8 } });
+
+    p.addLayer({ id: "jalur-tepi", type: "line", source: "jalur", layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": tepi, "line-width": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "bus"], 1], 2, 3.5], 14, ["case", ["==", ["get", "bus"], 1], 6, 9]] } });
+    // bus lebih tipis dari rel, supaya kereta tetap jadi tulang punggung peta
+    p.addLayer({ id: "jalur-garis", type: "line", source: "jalur", layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": ["get", "warna"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "bus"], 1], 1, 2], 14, ["case", ["==", ["get", "bus"], 1], 3.5, 5.5]] } });
+
+    p.addLayer({ id: "rute-tepi", type: "line", source: "rute", filter: ["==", ["get", "jenis"], "naik"], layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": tepi, "line-width": ["interpolate", ["linear"], ["zoom"], 9, 7, 14, 14] } });
+    p.addLayer({ id: "rute-garis", type: "line", source: "rute", filter: ["==", ["get", "jenis"], "naik"], layout: { "line-cap": "round", "line-join": "round" },
+      paint: { "line-color": ["get", "warna"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 4.5, 14, 9] } });
+    p.addLayer({ id: "rute-jalan", type: "line", source: "rute", filter: ["==", ["get", "jenis"], "jalan"], layout: { "line-cap": "round" },
+      paint: { "line-color": garisPilih, "line-width": 3, "line-dasharray": [0.6, 1.8] } });
+    // ojek/angkot: garis putus panjang & tipis (perkiraan, bukan lintasan jalan sebenarnya)
+    p.addLayer({ id: "rute-ojek", type: "line", source: "rute", filter: ["==", ["get", "jenis"], "ojek"], layout: { "line-cap": "round" },
+      paint: { "line-color": garisPilih, "line-opacity": 0.65, "line-width": 2.5, "line-dasharray": [2.5, 2] } });
+
+    p.addLayer({ id: "stasiun-titik", type: "circle", source: "stasiun",
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "bus"], 1], 1.2, ["==", ["get", "transit"], 1], 3.5, 2], 14, ["case", ["==", ["get", "bus"], 1], 4.5, ["==", ["get", "transit"], 1], 8, 6]],
+        "circle-color": inti,
+        "circle-stroke-color": ["case", ["==", ["get", "bus"], 1], ["get", "warna"], ["==", ["get", "transit"], 1], garisPilih, ["get", "warna"]],
+        "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 9, 1.2, 14, 2.5],
+      } });
+    p.addLayer({ id: "rute-stasiun", type: "circle", source: "rute-titik",
+      paint: {
+        "circle-radius": ["case", ["==", ["get", "ujung"], 1], 8, 5],
+        "circle-color": ["case", ["==", ["get", "ujung"], 1], ["get", "warna"], inti],
+        "circle-stroke-color": ["case", ["==", ["get", "ujung"], 1], tepi, ["get", "warna"]],
+        "circle-stroke-width": 3,
+      } });
+    // pintu air: hijau normal, pink siaga (makin pekat makin tinggi)
+    p.addLayer({ id: "cuaca-pintu", type: "circle", source: "cuaca-pintu",
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 3.5, 14, 7],
+        "circle-color": ["match", ["get", "status"], 0, "#2fb37f", 3, "#ff9fb4", "#ff4d75"],
+        "circle-stroke-color": tepi, "circle-stroke-width": 2,
+      } });
+    p.addLayer({ id: "cuaca-pintu-label", type: "symbol", source: "cuaca-pintu", minzoom: 11.5,
+      layout: { "text-field": ["concat", ["get", "nama"], "\n", ["to-string", ["get", "tinggi"]], " cm"], "text-font": ["Noto Sans Bold"], "text-size": 11,
+        "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true, "text-max-width": 10 },
+      paint: { "text-color": redup, "text-halo-color": halo, "text-halo-width": 1.6 } });
+    p.addLayer({ id: "stasiun-pilih", type: "circle", source: "stasiun", filter: ["==", ["get", "id"], ""],
+      paint: { "circle-radius": 12, "circle-color": "rgba(255,107,139,.22)", "circle-stroke-color": "#FF6B8B", "circle-stroke-width": 3 } });
+
+    p.addLayer({ id: "stasiun-label", type: "symbol", source: "stasiun",
+      minzoom: 11,
+      layout: {
+        // nama halte baru muncul saat zoom dekat, supaya tidak menutupi nama stasiun
+        "text-field": ["step", ["zoom"], ["case", ["==", ["get", "bus"], 1], "", ["get", "nama"]], 14, ["get", "nama"]], "text-font": ["Noto Sans Bold"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 11, 10, 15, 13],
+        "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true, "text-max-width": 9,
+        "symbol-sort-key": ["+", ["-", 1, ["get", "transit"]], ["*", 2, ["get", "bus"]]],
+      },
+      paint: { "text-color": teks, "text-halo-color": halo, "text-halo-width": 1.8 } });
+    p.addLayer({ id: "rute-label", type: "symbol", source: "rute-titik",
+      layout: {
+        "text-field": ["get", "nama"], "text-font": ["Noto Sans Bold"], "text-size": 12,
+        "text-offset": [0, 1.2], "text-anchor": "top", "text-optional": true, "text-max-width": 9,
+        "symbol-sort-key": ["-", 1, ["get", "ujung"]],
+      },
+      paint: { "text-color": teks, "text-halo-color": halo, "text-halo-width": 2 } });
+
+    p.addLayer({ id: "titik", type: "circle", source: "titik",
+      paint: {
+        "circle-radius": ["case", ["==", ["get", "jenis"], "saya"], 8, 9],
+        "circle-color": ["match", ["get", "jenis"], "asal", "#4A9FF5", "tujuan", "#FF6B8B", "#4A9FF5"],
+        "circle-stroke-color": tepi, "circle-stroke-width": 3,
+      } });
+  }
 
   // buat peta sekali
   useEffect(() => {
@@ -113,153 +239,45 @@ export default function Peta(props: PropsPeta) {
     (async () => {
       const ml = await import("maplibre-gl");
       if (batal || !wadah.current) return;
+      const gelapAwal = !!terbaru.current.gelap;
+      gayaGelap.current = gelapAwal;
       const p = new ml.Map({
-        container: wadah.current, style: GAYA, center: PUSAT, zoom: 10.3, minZoom: 8, maxZoom: 18,
+        container: wadah.current, style: gelapAwal ? GAYA_GELAP : GAYA_TERANG, center: PUSAT, zoom: 10.3, minZoom: 8, maxZoom: 18,
         attributionControl: { compact: true }, pitchWithRotate: false, dragRotate: false,
       });
       p.touchZoomRotate.disableRotation();
       peta.current = p;
+
+      const klik = (e: MapLayerMouseEvent) => {
+        const id = e.features?.[0]?.properties?.id as string | undefined;
+        if (id) terbaru.current.onStasiun(id);
+      };
+      for (const lapis of ["stasiun-titik", "rute-stasiun", "stasiun-label"]) {
+        p.on("click", lapis, klik);
+        p.on("mouseenter", lapis, () => { p.getCanvas().style.cursor = "pointer"; });
+        p.on("mouseleave", lapis, () => { p.getCanvas().style.cursor = ""; });
+      }
+      // klik poligon daerah (kota / kecamatan saat zoom) — tidak menimpa ketukan pada stasiun
+      p.on("click", (e) => {
+        if (!terbaru.current.wilayah || !terbaru.current.onWilayah || !siap.current) return;
+        const kenaStasiun = p.queryRenderedFeatures(e.point, { layers: ["stasiun-titik", "rute-stasiun", "stasiun-label"] });
+        if (kenaStasiun.length) return;
+        const zoom = p.getZoom();
+        const kec = zoom >= 11.7 ? p.queryRenderedFeatures(e.point, { layers: ["wilayah-kec-isi"] }) : [];
+        const kota = p.queryRenderedFeatures(e.point, { layers: ["wilayah-kota-isi"] });
+        const target = kec[0] ?? kota[0];
+        const id = target?.properties?.id as string | undefined;
+        if (id) terbaru.current.onWilayah(terbaru.current.wilayahPilih === id ? null : id);
+        else if (terbaru.current.wilayahPilih) terbaru.current.onWilayah(null);
+      });
+      for (const lapis of ["wilayah-kota-isi", "wilayah-kec-isi"]) {
+        p.on("mouseenter", lapis, () => { if (terbaru.current.wilayah) p.getCanvas().style.cursor = "pointer"; });
+        p.on("mouseleave", lapis, () => { p.getCanvas().style.cursor = ""; });
+      }
+
       p.on("load", () => {
         if (batal) return;
-        // redupkan peta dasar sedikit supaya jalur menonjol
-        for (const id of ["railway_transit", "railway_transit_dashline", "railway", "railway_dashline"]) if (p.getLayer(id)) p.setLayoutProperty(id, "visibility", "none");
-
-        p.addSource("jalur", { type: "geojson", data: geojsonJalur() });
-        p.addSource("stasiun", { type: "geojson", data: geojsonStasiun() });
-        p.addSource("rute", { type: "geojson", data: kosong });
-        p.addSource("rute-titik", { type: "geojson", data: kosong });
-        p.addSource("titik", { type: "geojson", data: kosong });
-        for (const id of ["wilayah-kota", "wilayah-kota-label", "wilayah-kec", "wilayah-kec-label", "cuaca-area", "cuaca-pintu", "cuaca-wilayah"]) {
-          p.addSource(id, { type: "geojson", data: kosong });
-        }
-
-        // lapisan batas wilayah GeoJSON di paling bawah (di bawah cuaca & jalur transportasi)
-        p.addLayer({ id: "wilayah-kota-isi", type: "fill", source: "wilayah-kota",
-          paint: { "fill-color": ["get", "warna"], "fill-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0.14, 11.7, 0.14, 12.4, 0.08] } });
-        p.addLayer({ id: "wilayah-kec-isi", type: "fill", source: "wilayah-kec", minzoom: 11.5,
-          paint: { "fill-color": ["get", "warna"], "fill-opacity": ["interpolate", ["linear"], ["zoom"], 11.5, 0, 12.1, 0.10] } });
-        p.addLayer({ id: "wilayah-kota-pilih-isi", type: "fill", source: "wilayah-kota", filter: ["==", ["get", "id"], ""],
-          paint: { "fill-color": ["get", "warna"], "fill-opacity": 0.24 } });
-        p.addLayer({ id: "wilayah-kec-pilih-isi", type: "fill", source: "wilayah-kec", minzoom: 11.5, filter: ["==", ["get", "id"], ""],
-          paint: { "fill-color": ["get", "warna"], "fill-opacity": 0.26 } });
-        p.addLayer({ id: "wilayah-kec-garis", type: "line", source: "wilayah-kec", minzoom: 11.5,
-          paint: { "line-color": ["get", "warna"], "line-width": 1.15, "line-dasharray": [3, 2], "line-opacity": ["interpolate", ["linear"], ["zoom"], 11.5, 0, 12.0, 0.72] } });
-        p.addLayer({ id: "wilayah-kota-garis", type: "line", source: "wilayah-kota",
-          paint: { "line-color": ["get", "warna"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1.6, 13, 2.4], "line-opacity": 0.78 } });
-        p.addLayer({ id: "wilayah-kota-pilih-garis", type: "line", source: "wilayah-kota", filter: ["==", ["get", "id"], ""],
-          paint: { "line-color": "#1E2B45", "line-width": 2.8, "line-opacity": 0.9 } });
-        p.addLayer({ id: "wilayah-kec-pilih-garis", type: "line", source: "wilayah-kec", filter: ["==", ["get", "id"], ""],
-          paint: { "line-color": "#1E2B45", "line-width": 2.4, "line-opacity": 0.9 } });
-
-        // area peringatan BMKG di bawah garis jalur
-        p.addLayer({ id: "cuaca-area-isi", type: "fill", source: "cuaca-area", paint: { "fill-color": "#FF6B8B", "fill-opacity": 0.14 } });
-        p.addLayer({ id: "cuaca-area-garis", type: "line", source: "cuaca-area", paint: { "line-color": "#FF6B8B", "line-opacity": 0.6, "line-width": 1.2 } });
-        p.addLayer({ id: "wilayah-kota-label", type: "symbol", source: "wilayah-kota-label", maxzoom: 12.4,
-          layout: { "text-field": ["get", "singkat"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 9, 11, 11.5, 13], "text-transform": "uppercase", "text-letter-spacing": 0.05, "text-allow-overlap": false, "text-optional": true },
-          paint: { "text-color": "#1E2B45", "text-halo-color": "#fff", "text-halo-width": 2.2, "text-opacity": ["interpolate", ["linear"], ["zoom"], 11.4, 0.92, 12.3, 0.15] } });
-        p.addLayer({ id: "wilayah-kec-label", type: "symbol", source: "wilayah-kec-label", minzoom: 11.7,
-          layout: { "text-field": ["get", "nama"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 11.7, 10.5, 14, 12.5], "text-allow-overlap": false, "text-optional": true, "text-max-width": 9 },
-          paint: { "text-color": "#2c3d59", "text-halo-color": "#fff", "text-halo-width": 2, "text-opacity": ["interpolate", ["linear"], ["zoom"], 11.7, 0, 12.1, 0.9] } });
-        p.addLayer({ id: "cuaca-wilayah-label", type: "symbol", source: "cuaca-wilayah", minzoom: 9,
-          layout: { "text-field": ["get", "teks"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 9, 10, 13, 12], "text-optional": true, "text-allow-overlap": false },
-          paint: { "text-color": ["case", ["==", ["get", "hujan"], 1], "#1d6fc9", "#5d6b85"], "text-halo-color": "#fff", "text-halo-width": 1.8 } });
-
-        p.addLayer({ id: "jalur-tepi", type: "line", source: "jalur", layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "bus"], 1], 2, 3.5], 14, ["case", ["==", ["get", "bus"], 1], 6, 9]] } });
-        // bus lebih tipis dari rel, supaya kereta tetap jadi tulang punggung peta
-        p.addLayer({ id: "jalur-garis", type: "line", source: "jalur", layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": ["get", "warna"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "bus"], 1], 1, 2], 14, ["case", ["==", ["get", "bus"], 1], 3.5, 5.5]] } });
-
-        p.addLayer({ id: "rute-tepi", type: "line", source: "rute", filter: ["==", ["get", "jenis"], "naik"], layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 7, 14, 14] } });
-        p.addLayer({ id: "rute-garis", type: "line", source: "rute", filter: ["==", ["get", "jenis"], "naik"], layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": ["get", "warna"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 4.5, 14, 9] } });
-        p.addLayer({ id: "rute-jalan", type: "line", source: "rute", filter: ["==", ["get", "jenis"], "jalan"], layout: { "line-cap": "round" },
-          paint: { "line-color": "#1E2B45", "line-width": 3, "line-dasharray": [0.6, 1.8] } });
-        // ojek/angkot: garis putus panjang & tipis (perkiraan, bukan lintasan jalan sebenarnya)
-        p.addLayer({ id: "rute-ojek", type: "line", source: "rute", filter: ["==", ["get", "jenis"], "ojek"], layout: { "line-cap": "round" },
-          paint: { "line-color": "#1E2B45", "line-opacity": 0.55, "line-width": 2.5, "line-dasharray": [2.5, 2] } });
-
-        p.addLayer({ id: "stasiun-titik", type: "circle", source: "stasiun",
-          paint: {
-            "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, ["case", ["==", ["get", "bus"], 1], 1.2, ["==", ["get", "transit"], 1], 3.5, 2], 14, ["case", ["==", ["get", "bus"], 1], 4.5, ["==", ["get", "transit"], 1], 8, 6]],
-            "circle-color": "#fff",
-            "circle-stroke-color": ["case", ["==", ["get", "bus"], 1], ["get", "warna"], ["==", ["get", "transit"], 1], "#1E2B45", ["get", "warna"]],
-            "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 9, 1.2, 14, 2.5],
-          } });
-        p.addLayer({ id: "rute-stasiun", type: "circle", source: "rute-titik",
-          paint: {
-            "circle-radius": ["case", ["==", ["get", "ujung"], 1], 8, 5],
-            "circle-color": ["case", ["==", ["get", "ujung"], 1], ["get", "warna"], "#fff"],
-            "circle-stroke-color": ["case", ["==", ["get", "ujung"], 1], "#fff", ["get", "warna"]],
-            "circle-stroke-width": 3,
-          } });
-        // pintu air: hijau normal, pink siaga (makin pekat makin tinggi)
-        p.addLayer({ id: "cuaca-pintu", type: "circle", source: "cuaca-pintu",
-          paint: {
-            "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 3.5, 14, 7],
-            "circle-color": ["match", ["get", "status"], 0, "#2fb37f", 3, "#ff9fb4", "#ff4d75"],
-            "circle-stroke-color": "#fff", "circle-stroke-width": 2,
-          } });
-        p.addLayer({ id: "cuaca-pintu-label", type: "symbol", source: "cuaca-pintu", minzoom: 11.5,
-          layout: { "text-field": ["concat", ["get", "nama"], "\n", ["to-string", ["get", "tinggi"]], " cm"], "text-font": ["Noto Sans Bold"], "text-size": 11,
-            "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true, "text-max-width": 10 },
-          paint: { "text-color": "#5d6b85", "text-halo-color": "#fff", "text-halo-width": 1.6 } });
-        p.addLayer({ id: "stasiun-pilih", type: "circle", source: "stasiun", filter: ["==", ["get", "id"], ""],
-          paint: { "circle-radius": 12, "circle-color": "rgba(255,107,139,.18)", "circle-stroke-color": "#FF6B8B", "circle-stroke-width": 3 } });
-
-        p.addLayer({ id: "stasiun-label", type: "symbol", source: "stasiun",
-          minzoom: 11,
-          layout: {
-            // nama halte baru muncul saat zoom dekat, supaya tidak menutupi nama stasiun
-            "text-field": ["step", ["zoom"], ["case", ["==", ["get", "bus"], 1], "", ["get", "nama"]], 14, ["get", "nama"]], "text-font": ["Noto Sans Bold"],
-            "text-size": ["interpolate", ["linear"], ["zoom"], 11, 10, 15, 13],
-            "text-offset": [0, 1.1], "text-anchor": "top", "text-optional": true, "text-max-width": 9,
-            "symbol-sort-key": ["+", ["-", 1, ["get", "transit"]], ["*", 2, ["get", "bus"]]],
-          },
-          paint: { "text-color": "#1E2B45", "text-halo-color": "#fff", "text-halo-width": 1.6 } });
-        p.addLayer({ id: "rute-label", type: "symbol", source: "rute-titik",
-          layout: {
-            "text-field": ["get", "nama"], "text-font": ["Noto Sans Bold"], "text-size": 12,
-            "text-offset": [0, 1.2], "text-anchor": "top", "text-optional": true, "text-max-width": 9,
-            "symbol-sort-key": ["-", 1, ["get", "ujung"]],
-          },
-          paint: { "text-color": "#1E2B45", "text-halo-color": "#fff", "text-halo-width": 2 } });
-
-        p.addLayer({ id: "titik", type: "circle", source: "titik",
-          paint: {
-            "circle-radius": ["case", ["==", ["get", "jenis"], "saya"], 8, 9],
-            "circle-color": ["match", ["get", "jenis"], "asal", "#4A9FF5", "tujuan", "#FF6B8B", "#4A9FF5"],
-            "circle-stroke-color": "#fff", "circle-stroke-width": 3,
-          } });
-
-        const klik = (e: MapLayerMouseEvent) => {
-          const id = e.features?.[0]?.properties?.id as string | undefined;
-          if (id) terbaru.current.onStasiun(id);
-        };
-        for (const lapis of ["stasiun-titik", "rute-stasiun", "stasiun-label"]) {
-          p.on("click", lapis, klik);
-          p.on("mouseenter", lapis, () => { p.getCanvas().style.cursor = "pointer"; });
-          p.on("mouseleave", lapis, () => { p.getCanvas().style.cursor = ""; });
-        }
-
-        // klik poligon daerah (kota / kecamatan saat zoom) — tidak menimpa ketukan pada stasiun
-        p.on("click", (e) => {
-          if (!terbaru.current.wilayah || !terbaru.current.onWilayah) return;
-          const kenaStasiun = p.queryRenderedFeatures(e.point, { layers: ["stasiun-titik", "rute-stasiun", "stasiun-label"] });
-          if (kenaStasiun.length) return;
-          const zoom = p.getZoom();
-          const kec = zoom >= 11.7 ? p.queryRenderedFeatures(e.point, { layers: ["wilayah-kec-isi"] }) : [];
-          const kota = p.queryRenderedFeatures(e.point, { layers: ["wilayah-kota-isi"] });
-          const target = kec[0] ?? kota[0];
-          const id = target?.properties?.id as string | undefined;
-          if (id) terbaru.current.onWilayah(terbaru.current.wilayahPilih === id ? null : id);
-          else if (terbaru.current.wilayahPilih) terbaru.current.onWilayah(null);
-        });
-        for (const lapis of ["wilayah-kota-isi", "wilayah-kec-isi"]) {
-          p.on("mouseenter", lapis, () => { if (terbaru.current.wilayah) p.getCanvas().style.cursor = "pointer"; });
-          p.on("mouseleave", lapis, () => { p.getCanvas().style.cursor = ""; });
-        }
+        pasangLapisan(p, gayaGelap.current);
         siap.current = true;
         terapkan(true);
         terbaru.current.onSiap?.(p);
@@ -267,6 +285,24 @@ export default function Peta(props: PropsPeta) {
     })();
     return () => { batal = true; peta.current?.remove(); peta.current = null; siap.current = false; };
   }, []);
+
+  // ganti peta terang ↔ gelap tanpa mengubah posisi kamera
+  useEffect(() => {
+    const p = peta.current;
+    const gelapBaru = !!props.gelap;
+    if (!p || gayaGelap.current === gelapBaru) return;
+    gayaGelap.current = gelapBaru;
+    siap.current = false;
+    cuacaLalu.current = undefined;
+    wilayahLalu.current = undefined;
+    p.once("style.load", () => {
+      if (peta.current !== p) return;
+      pasangLapisan(p, gelapBaru);
+      siap.current = true;
+      terapkan(false);
+    });
+    p.setStyle(gelapBaru ? GAYA_GELAP : GAYA_TERANG);
+  }, [props.gelap]);
 
   const sebelumnya = useRef<{ fokus: string | null; rute: Rute | null; stasiun: string | null; wilayah: string | null; pusat: number }>({
     fokus: null, rute: null, stasiun: null, wilayah: null, pusat: 0,

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cariRute, pilihanRute, menitOjek, pengingatTurun, BATAS_JALAN, type Titik, type Langkah } from "./rute";
+import { cariRute, pilihanRute, ruteLewat, menitOjek, pengingatTurun, BATAS_JALAN, type Titik, type Langkah } from "./rute";
+import { hitungTarif } from "./tarif";
 import { cariStasiun, jaringan, stasiunById, namaUnik, stasiunYakin } from "./jaringan";
 
 const id = (q: string) => {
@@ -248,4 +249,25 @@ test("pengingatTurun memperingatkan 1 pemberhentian sebelum transit/turun dan sa
   const tibaAkhir = pengingatTurun(r, terakhir.stasiun.at(-1)!);
   assert.equal(tibaAkhir?.tahap, "tiba");
   assert.equal(tibaAkhir?.transit, false);
+});
+
+test("mode 'murah' mencari rute lebih hemat & pilihanRute menandai opsi termurah", () => {
+  const dari: Titik = { jenis: "tempat", nama: "Blok M", lon: 106.8011, lat: -6.2443 };
+  const ke: Titik = { jenis: "tempat", nama: "Bundaran HI", lon: 106.823, lat: -6.195 };
+  const siang = new Date("2026-12-28T04:00:00Z"); // 11.00 WIB
+  const cepat = cariRute(dari, ke, "cepat")!;
+  const murah = cariRute(dari, ke, "murah")!;
+  const rpCepat = hitungTarif(cepat, siang);
+  const rpMurah = hitungTarif(murah, siang);
+  assert.ok((rpMurah.jaklingko?.total ?? rpMurah.total) <= (rpCepat.jaklingko?.total ?? rpCepat.total), "mode murah tidak boleh lebih mahal dari cepat");
+
+  const opsi = pilihanRute(dari, ke, { akses: "otomatis", hindari: [] }, siang);
+  assert.ok(opsi.length >= 2);
+  assert.ok(opsi.some((o) => o.termurah), "harus menandai opsi termurah saat tarif antar-pilihan berbeda");
+  for (let i = 1; i < opsi.length; i++) assert.ok(opsi[i].menit >= opsi[i - 1].menit, "tetap urut dari tercepat");
+});
+
+test("ruteLewat mendukung moda Bus Kota Bodetabek", () => {
+  const r = ruteLewat({ jenis: "stasiun", id: "tj-terminal-depok-baru" }, { jenis: "stasiun", id: "tj-stasiun-lrt-harjamukti-1" }, "bodetabek");
+  assert.ok(r && r.jalur.includes("depok-k1"), r?.jalur.join(","));
 });

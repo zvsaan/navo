@@ -17,6 +17,30 @@ export function waktuWib(d: Date) {
   return { hari: w.getUTCDay(), jam: w.getUTCHours(), menit: w.getUTCMinutes() };
 }
 
+export type RencanaWaktu =
+  | { mode: "sekarang" }
+  | { mode: "jadwal"; hari: "kerja" | "libur"; jam: number; menit: number };
+
+export const WAKTU_SEKARANG: RencanaWaktu = { mode: "sekarang" };
+
+/** Ubah rencana berangkat (sekarang / jam & jenis hari pilihan) menjadi Date dengan jam WIB yang tepat. */
+export function tanggalRencana(r: RencanaWaktu, kini: Date = new Date()): Date {
+  if (r.mode === "sekarang") return kini;
+  const w = new Date(kini.getTime() + 7 * 3600_000);
+  const tahun = w.getUTCFullYear(), bulan = w.getUTCMonth(), tanggal = w.getUTCDate();
+  const cocokHari = (d: number) => (r.hari === "libur" ? d === 0 || d === 6 : d >= 1 && d <= 5);
+  let geser = 0;
+  while (geser < 7) {
+    const hariCek = (w.getUTCDay() + geser) % 7;
+    if (cocokHari(hariCek)) {
+      const kandidat = new Date(Date.UTC(tahun, bulan, tanggal + geser, r.jam - 7, r.menit, 0, 0));
+      if (geser > 0 || kandidat.getTime() >= kini.getTime() - 60_000) return kandidat;
+    }
+    geser++;
+  }
+  return new Date(Date.UTC(tahun, bulan, tanggal, r.jam - 7, r.menit, 0, 0));
+}
+
 export const tampilJam = (hhmm: string) => (hhmm === "24:00" ? "24.00" : hhmm.replace(":", "."));
 export const rentangJam = (id: string) => { const j = JAM[id]; return j ? `${tampilJam(j.mulai)}–${tampilJam(j.selesai)}` : null; };
 

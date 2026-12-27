@@ -1,6 +1,8 @@
 "use client";
 // Detail stasiun (sederhana): jalur & tetangga, transit jalan kaki, aksi rute.
+import { useState } from "react";
 import { jaringan, jalurById, stasiunById, halte, LABEL_JARINGAN } from "@/lib/jaringan";
+import { panduanStasiun } from "@/lib/panduan-transit";
 import { useFavorit } from "@/lib/simpanan";
 import { namaPendek } from "@/lib/skema-tata";
 import { ChipJalur } from "../KartuRute";
@@ -36,6 +38,8 @@ export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, 
   onCuaca: () => void;
 }) {
   const s = stasiunById(id)!;
+  const hub = panduanStasiun(id);
+  const [bukaPanduan, setBukaPanduan] = useState(true);
   const [favorit, aturFavorit] = useFavorit();
   const fav = favorit.includes(id);
   // stasiun kereta dulu, lalu halte TransJakarta terdekat
@@ -65,6 +69,35 @@ export default function DetailStasiun({ id, onKembali, onDari, onKe, onStasiun, 
         </button>
         <CuacaStasiun titik={s} onBuka={onCuaca} />
         <CekKeramaian key={id} id={id} />
+
+        {hub && (
+          <section className={`kartu-panduan${bukaPanduan ? " buka" : ""}`} aria-label={hub.judul}>
+            <button type="button" className="kartu-panduan-kepala" aria-expanded={bukaPanduan} onClick={() => setBukaPanduan((v) => !v)}>
+              <span className="kartu-panduan-ikon"><Ikon nama="pindah" ukuran={17} /></span>
+              <span className="kartu-panduan-judul">
+                <b>{hub.judul}</b>
+                <small>{hub.ringkas}</small>
+              </span>
+              <Ikon nama={bukaPanduan ? "atas" : "bawah"} ukuran={17} />
+            </button>
+            {bukaPanduan && (
+              <div className="kartu-panduan-isi">
+                <ul>
+                  {hub.peron.map((p, i) => (
+                    <li key={i}>
+                      <div className="panduan-baris-atas">
+                        <b>{p.label}</b>
+                        <span className="panduan-lokasi">{p.lokasi}</span>
+                      </div>
+                      {p.catatan && <small>{p.catatan}</small>}
+                    </li>
+                  ))}
+                </ul>
+                <p className="panduan-tips"><Ikon nama="info" ukuran={14} /> {hub.tips}</p>
+              </div>
+            )}
+          </section>
+        )}
 
         <section className="seksi">
           <h2 className="judul-seksi">Jalur yang berhenti</h2>

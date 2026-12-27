@@ -117,17 +117,17 @@ export default function PetaSkema({ sorot, onSorot, onStasiun, sorotStasiun, was
       <svg ref={svg} className="skema-svg" viewBox={`${pandang.x} ${pandang.y} ${pandang.w} ${pandang.h}`}
         onPointerDown={turun} onPointerMove={geser} onPointerUp={naik} onPointerCancel={naik} role="img" aria-label="Peta rute skematik KRL, MRT, dan LRT Jabodetabek">
         <defs>
-          <pattern id="kisi" width="2" height="2" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".05" fill="#C9D6E6" /></pattern>
+          <pattern id="kisi" width="2" height="2" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".05" fill="var(--skema-kisi)" /></pattern>
         </defs>
         <rect x={BX1 - 50} y={BY1 - 50} width={LEBAR + 100} height={TINGGI + 100} fill="url(#kisi)" />
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
           {skema.garis.map((g) => (
             <g key={g.id} opacity={redup(g.jalur)}>
-              <path d={d(g.titik)} stroke="#fff" strokeWidth={0.62} />
+              <path d={d(g.titik)} stroke="var(--skema-tepi)" strokeWidth={0.62} />
               <path d={d(g.titik)} stroke={g.warna} strokeWidth={0.36} strokeDasharray={g.jalur === "ka-bandara" ? "0.9 0.35" : undefined} />
             </g>
           ))}
-          {skema.jalan.map(([a, b], i) => <path key={i} d={d([a, b])} stroke="#7C8BA3" strokeWidth={0.12} strokeDasharray="0.18 0.16" opacity={sorot ? 0.2 : 1} />)}
+          {skema.jalan.map(([a, b], i) => <path key={i} d={d([a, b])} stroke="var(--redup)" strokeWidth={0.12} strokeDasharray="0.18 0.16" opacity={sorot ? 0.2 : 1} />)}
         </g>
         {skema.stasiun.map((s) => {
           const lewat = s.posisi.length;
@@ -140,12 +140,12 @@ export default function PetaSkema({ sorot, onSorot, onStasiun, sorotStasiun, was
               {disorot && s.posisi.map((p, i) => <circle key={`s${i}`} cx={p[0]} cy={p[1]} r={0.75} fill="#4A9FF5" opacity={0.25} />)}
               {s.transit || lewat > 1 ? (
                 <>
-                  {lewat > 1 && <path d={d(s.posisi as [number, number][])} stroke="#1E2B45" strokeWidth={0.62} strokeLinecap="round" />}
-                  {lewat > 1 && <path d={d(s.posisi as [number, number][])} stroke="#fff" strokeWidth={0.36} strokeLinecap="round" />}
-                  {s.posisi.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={0.27} fill="#fff" stroke="#1E2B45" strokeWidth={0.13} />)}
+                  {lewat > 1 && <path d={d(s.posisi as [number, number][])} stroke="var(--teks)" strokeWidth={0.62} strokeLinecap="round" />}
+                  {lewat > 1 && <path d={d(s.posisi as [number, number][])} stroke="var(--kartu)" strokeWidth={0.36} strokeLinecap="round" />}
+                  {s.posisi.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={0.27} fill="var(--kartu)" stroke="var(--teks)" strokeWidth={0.13} />)}
                 </>
               ) : (
-                <circle cx={s.posisi[0][0]} cy={s.posisi[0][1]} r={0.19} fill="#fff" stroke={jaringan.jalur.find((j) => j.id === jalurSt[0])!.warna} strokeWidth={0.12} />
+                <circle cx={s.posisi[0][0]} cy={s.posisi[0][1]} r={0.19} fill="var(--kartu)" stroke={jaringan.jalur.find((j) => j.id === jalurSt[0])!.warna} strokeWidth={0.12} />
               )}
               <circle cx={s.posisi[0][0]} cy={s.posisi[0][1]} r={0.7} fill="transparent" />
               <text x={s.label.x} y={s.label.y} textAnchor={s.label.anchor} dominantBaseline="central"

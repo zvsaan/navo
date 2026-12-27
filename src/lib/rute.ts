@@ -1,7 +1,8 @@
 // Pencari rute: Dijkstra pada graf (stasiun × jalur). Hasilnya dihitung program, bukan ditebak AI,
 // jadi stasiun & urutannya selalu sesuai data.
-import { jaringan, jalurById, stasiunById, jarak, menitJalan, sebutan, halte, type Koordinat, type Jalur } from "./jaringan";
+import { jaringan, jalurById, stasiunById, jarak, menitJalan, sebutan, halte, jenisBus, type Koordinat, type Jalur } from "./jaringan";
 import { kelompok, LABEL_KELOMPOK, type Kelompok } from "./jadwal";
+import { hitungTarif } from "./tarif";
 
 export type Titik =
   | { jenis: "stasiun"; id: string }
@@ -12,13 +13,13 @@ export type Langkah =
   | { jenis: "jalan"; dari: string; ke: string; menit: number; meter?: number; catatan: string; garis: Koordinat[]; ojek?: boolean; motor?: boolean };
 
 export type Rute = { langkah: Langkah[]; menit: number; transit: number; stasiun: number; jalur: string[] };
-export type PilihanRute = Rute & { label: string; /** moda yang dihindari terpaksa dipakai: tanpa itu tidak ada rute */ abaikanHindari?: boolean };
+export type PilihanRute = Rute & { label: string; /** moda yang dihindari terpaksa dipakai: tanpa itu tidak ada rute */ abaikanHindari?: boolean; /** tarif paling murah di antara opsi kereta/bus */ termurah?: boolean };
 /** Cara ke/dari stasiun: otomatis (jalan kalau dekat, ojek kalau jauh), jalan kaki saja, atau motor sendiri (berangkat saja). */
 export type Akses = "otomatis" | "jalan" | "motor";
 /** Preferensi pengguna di halaman rute. */
 export type PrefRute = { akses: Akses; hindari: Kelompok[] };
 export const PREF_AWAL: PrefRute = { akses: "otomatis", hindari: [] };
-export type ModeRute = "cepat" | "sedikit";
+export type ModeRute = "cepat" | "sedikit" | "murah";
 
 export type PengingatTurun = {
   /** "sebentar" = 1 stasiun/halte sebelum turun; "tiba" = sudah di stasiun/halte turun. */
@@ -187,15 +188,42 @@ function koordinatTitik(t: Titik): Koordinat {
   return [t.lon, t.lat];
 }
 
+/** Bobot tarif untuk mode "murah": mendorong Mikrotrans (Rp0), TJ/KRL/Bus Kota murah, menahan MRT/LRTJBD/Royaltrans. */
+function biayaNaikMurah(jalurId: string): number {
+  const j = jalurById(jalurId)!;
+  if (j.id === "ka-bandara") return 90;
+  if (j.jaringan === "KRL") return 8;
+  if (j.jaringan === "MRT") return 22;
+  if (j.jaringan === "LRTJ") return 11;
+  if (j.jaringan === "LRTJBD") return 32;
+  const jb = jenisBus(j);
+  if (jb === "mikrotrans") return 0;
+  if (jb === "royaltrans") return 55;
+  if (jb === "bodetabek") return j.id.startsWith("tayo-") ? 4 : 9;
+  return 6; // TransJakarta BRT & Non-BRT Rp3.500
+}
+
+function faktorRuasMurah(jalurId: string): number {
+  const j = jalurById(jalurId)!;
+  if (j.jaringan === "MRT") return 1.8;
+  if (j.jaringan === "LRTJBD") return 2.2;
+  const jb = jenisBus(j);
+  if (jb === "royaltrans") return 2.6;
+  if (jb === "mikrotrans") return 0.65;
+  if (jb === "bodetabek") return 0.85;
+  return 0.8;
+}
+
 /**
- * Cari satu rute terbaik. mode "sedikit" memberi penalti besar untuk tiap ganti kereta.
+ * Cari satu rute terbaik. mode "sedikit" memberi penalti besar untuk tiap ganti kereta;
+ * mode "murah" menekan tarif (memprioritaskan Mikrotrans/TJ/KRL/Bus Kota dibanding MRT/LRT Jabodebek/Royaltrans).
  * `utamakan` membuat kereta kelompok itu terasa lebih singkat, supaya muncul rute "lewat MRT" dsb.
  * (Diskon, bukan penalti untuk yang lain, supaya pilihan stasiun & ojek di ujung tidak ikut bergeser.)
  */
 export function cariRute(asal: Titik, tujuan: Titik, mode: ModeRute = "cepat", hindari: Set<string> = new Set(), utamakan?: Kelompok, akses: Akses = "otomatis"): Rute | null {
   const g = graf();
   const penaltiPindah = mode === "sedikit" ? 25 : 0;
-  const bobot = (jalur: string) => (utamakan && kelompok(jalur) === utamakan ? 0.4 : 1);
+  const bobot = (jalur: string) => (mode === "murah" ? faktorRuasMurah(jalur) : utamakan && kelompok(jalur) === utamakan ? 0.4 : 1);
   const awal = kandidat(asal, akses, "awal"), akhir = kandidat(tujuan, akses, "akhir");
   // KA Bandara (tarif khusus, jarang) hanya kalau perjalanan memang ke/dari bandara
   if (![...awal, ...akhir].some((x) => x.stasiun === STASIUN_BANDARA)) hindari = new Set([...hindari, "ka-bandara"]);
@@ -204,12 +232,13 @@ export function cariRute(asal: Titik, tujuan: Titik, mode: ModeRute = "cepat", h
   const dist = new Map<string, number>();
   const asalnya = new Map<string, { sebelum?: string; sisi?: Sisi; awal?: Awal }>();
   const q = new Antrian();
+  const aksesBiaya = (x: Awal) => (mode === "murah" && x.cara === "ojek" ? x.menitJalan * 2.5 : x.menitJalan);
   for (const a of awal) {
     const s = stasiunById(a.stasiun)!;
     for (const jid of s.jalur) {
       if (hindari.has(jid)) continue;
       const n = simpul(s.id, jid);
-      const biaya = a.menitJalan + tungguNaik(jalurById(jid)!);
+      const biaya = aksesBiaya(a) + tungguNaik(jalurById(jid)!) + (mode === "murah" ? biayaNaikMurah(jid) : 0);
       if (biaya < (dist.get(n) ?? Infinity)) { dist.set(n, biaya); asalnya.set(n, { awal: a }); q.push(biaya, n); }
     }
   }
@@ -219,12 +248,16 @@ export function cariRute(asal: Titik, tujuan: Titik, mode: ModeRute = "cepat", h
     const [d, n] = q.pop();
     if (d > (dist.get(n) ?? Infinity)) continue;
     if (terbaik && d >= terbaik.biaya) break;
-    const [sid] = pisah(n);
+    const [sid, jDari] = pisah(n);
     const ak = akhirMap.get(sid);
-    if (ak && (!terbaik || d + ak.menitJalan < terbaik.biaya)) terbaik = { simpul: n, biaya: d + ak.menitJalan, akhir: ak };
+    if (ak && (!terbaik || d + aksesBiaya(ak) < terbaik.biaya)) terbaik = { simpul: n, biaya: d + aksesBiaya(ak), akhir: ak };
     for (const sisi of g.get(n) ?? []) {
-      if (hindari.has(pisah(sisi.ke)[1])) continue;
-      const nd = d + (sisi.naik ? sisi.biaya * bobot(sisi.naik.jalur) : sisi.biaya) + (sisi.pindah ? penaltiPindah : 0);
+      const jKe = pisah(sisi.ke)[1];
+      if (hindari.has(jKe)) continue;
+      // pindah antar-jalur beda jaringan di mode murah: tambahkan bobot biaya naik moda baru
+      const bedaBayar = mode === "murah" && sisi.pindah && !(jalurById(jDari)!.jaringan === "TJ" && jalurById(jKe)!.jaringan === "TJ" && jenisBus(jalurById(jDari)!) === jenisBus(jalurById(jKe)!));
+      const tambahMurah = bedaBayar ? biayaNaikMurah(jKe) : 0;
+      const nd = d + (sisi.naik ? sisi.biaya * bobot(sisi.naik.jalur) : sisi.biaya) + (sisi.pindah ? penaltiPindah + tambahMurah : 0);
       if (nd < (dist.get(sisi.ke) ?? Infinity)) { dist.set(sisi.ke, nd); asalnya.set(sisi.ke, { sebelum: n, sisi }); q.push(nd, sisi.ke); }
     }
   }
@@ -326,15 +359,23 @@ export function modaRute(r: Rute): Kelompok[] {
 const labelModa = (m: Kelompok[]) => (m.length === 1 ? `Lewat ${LABEL_KELOMPOK[m[0]]}` : m.map((k) => LABEL_KELOMPOK[k]).join(" + "));
 const MAKS_PILIHAN = 3;
 
+const MODA_PILIHAN: Kelompok[] = ["krl", "mrt", "lrt", "tj", "mikrotrans", "bodetabek"];
+
 /** Rute yang sengaja lewat moda tertentu (orang minta "naik TJ"), atau null kalau moda itu memang tidak terpakai. */
 export function ruteLewat(asal: Titik, tujuan: Titik, k: Kelompok): PilihanRute | null {
   if ([asal, tujuan].some((t) => t.jenis === "stasiun" && !stasiunById(t.id))) return null;
   const r = cariRute(asal, tujuan, "cepat", new Set(), k);
   if (r && modaRute(r).includes(k)) return { ...r, label: labelModa(modaRute(r)) };
   // kalah cepat dari moda lain: cari yang hanya memakai moda itu (+ jalan/ojek di ujung)
-  const lain = (["krl", "mrt", "lrt", "tj"] as const).filter((x) => x !== k);
+  const lain = MODA_PILIHAN.filter((x) => x !== k);
   return pilihanRute(asal, tujuan, { akses: "otomatis", hindari: [...lain] }).find((p) => !p.abaikanHindari && modaRute(p).includes(k)) ?? null;
 }
+
+/** Tarif efektif perjalanan (memakai batas integrasi JakLingko bila lebih hemat). */
+const tarifEfektif = (r: Rute, waktu: Date) => {
+  const t = hitungTarif(r, waktu);
+  return t.jaklingko?.total ?? t.total;
+};
 
 /** Rute tanpa kereta: jalan kaki, ojek/angkot, atau motor sendiri langsung dari asal ke tujuan. */
 export function ruteLangsung(asal: Titik, tujuan: Titik, cara: Akses = "otomatis"): Rute {
@@ -350,9 +391,10 @@ const naikKereta = (r: Rute) => r.langkah.some((l) => l.jenis === "naik");
 
 /**
  * Pilihan rute yang benar-benar berbeda: satu per kombinasi moda ("Lewat KRL", "MRT + KRL", ...), urut dari yang tercepat.
+ * Kalau ada jalur yang jelas lebih murah, ikut ditawarkan sebagai "Paling murah".
  * Kalau langsung jalan kaki / ojek tidak lebih lama dari kereta tercepat, itu ditaruh paling atas.
  */
-export function pilihanRute(asalAwal: Titik, tujuanAwal: Titik, pref: PrefRute = PREF_AWAL): PilihanRute[] {
+export function pilihanRute(asalAwal: Titik, tujuanAwal: Titik, pref: PrefRute = PREF_AWAL, waktu: Date = new Date()): PilihanRute[] {
   // id stasiun lama (riwayat dari data versi sebelumnya) tidak bikin crash
   if ([asalAwal, tujuanAwal].some((t) => t.jenis === "stasiun" && !stasiunById(t.id))) return [];
   const calon: Rute[] = [];
@@ -366,7 +408,7 @@ export function pilihanRute(asalAwal: Titik, tujuanAwal: Titik, pref: PrefRute =
   };
   const asal = lepas(asalAwal), tujuan = lepas(tujuanAwal);
   tambah(cariRute(asal, tujuan, "cepat", hindari, undefined, pref.akses));
-  for (const k of ["krl", "mrt", "lrt", "tj"] as const) if (!pref.hindari.includes(k)) tambah(cariRute(asal, tujuan, "cepat", hindari, k, pref.akses));
+  for (const k of MODA_PILIHAN) if (!pref.hindari.includes(k)) tambah(cariRute(asal, tujuan, "cepat", hindari, k, pref.akses));
 
   // satu rute per kombinasi moda: yang tercepat
   const perModa = new Map<string, Rute>();
@@ -385,10 +427,34 @@ export function pilihanRute(asalAwal: Titik, tujuanAwal: Titik, pref: PrefRute =
     hasil.push({ ...r, label: labelModa(modaRute(r)) });
   }
 
+  // cari rute paling murah; tambahkan bila lebih hemat dari semua opsi tercepat dan waktunya masih masuk akal
+  if (hasil.length > 0) {
+    const murah = cariRute(asal, tujuan, "murah", hindari, undefined, pref.akses);
+    if (murah && naikKereta(murah) && !lihat.has(kunciRute(murah)) && murah.menit <= tercepat * 2.2 + 25) {
+      const rpMurah = tarifEfektif(murah, waktu);
+      const minAda = Math.min(...hasil.map((x) => tarifEfektif(x, waktu)));
+      if (rpMurah < minAda) {
+        lihat.add(kunciRute(murah));
+        hasil.push({ ...murah, label: "Paling murah" });
+        hasil.sort((a, b) => a.menit - b.menit || a.transit - b.transit);
+      }
+    }
+  }
+
   // cuma satu moda: tawarkan versi paling sedikit transit kalau memang berbeda
   if (hasil.length === 1) {
     const sedikit = cariRute(asal, tujuan, "sedikit", hindari, undefined, pref.akses);
     if (sedikit && naikKereta(sedikit) && sedikit.transit < hasil[0].transit && !lihat.has(kunciRute(sedikit))) hasil.push({ ...sedikit, label: "Sedikit transit" });
+  }
+
+  // tandai opsi dengan tarif terendah bila harga antar-opsi memang berbeda
+  if (hasil.length > 1) {
+    const harga = hasil.map((x) => tarifEfektif(x, waktu));
+    const min = Math.min(...harga), maks = Math.max(...harga);
+    if (min < maks) {
+      const idx = harga.indexOf(min);
+      if (idx >= 0) hasil[idx].termurah = true;
+    }
   }
 
   // tanpa kereta, kalau tidak kalah cepat (atau memang tidak ada rute kereta)
@@ -403,7 +469,7 @@ export function pilihanRute(asalAwal: Titik, tujuanAwal: Titik, pref: PrefRute =
     }
   }
   // moda yang dimatikan ternyata satu-satunya jalan: pakai semua moda, beri tahu
-  if (!hasil.length && pref.hindari.length) return pilihanRute(asalAwal, tujuanAwal, { ...pref, hindari: [] }).map((r) => ({ ...r, abaikanHindari: true }));
+  if (!hasil.length && pref.hindari.length) return pilihanRute(asalAwal, tujuanAwal, { ...pref, hindari: [] }, waktu).map((r) => ({ ...r, abaikanHindari: true }));
   return hasil;
 }
 

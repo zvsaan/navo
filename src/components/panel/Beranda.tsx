@@ -35,7 +35,7 @@ const MODA = DAFTAR_KELOMPOK.map((k) => {
   const ket = jalur.length === 1 ? ujungJalur(jalur[0].id)
     : k === "tj" ? `${jalur.length} koridor BRT & Non-BRT`
     : k === "mikrotrans" ? `${jalur.length} trayek · Rp0 (tap kartu)`
-    : k === "bodetabek" ? `${jalur.length} rute · Tangerang, Depok, Bogor`
+    : k === "bodetabek" ? `${jalur.length} rute · Tangerang, Depok, Bekasi, Bogor`
     : `${jalur.length} jalur · ${nama.slice(0, 3).join(", ")}${nama.length > 3 ? ", …" : ""}`;
   return { k, jalur, ket };
 });
@@ -120,6 +120,8 @@ export default function Beranda(props: {
   onJadwal: () => void;
   onCuaca: () => void;
   onSumber: () => void;
+  tema?: "terang" | "gelap";
+  onGantiTema?: () => void;
 }) {
   const kini = useKini();
   const [riwayat] = useRiwayat();
@@ -144,6 +146,17 @@ export default function Beranda(props: {
           <small>{sapaan(kini)}</small>
           <b>Mau ke mana hari ini?</b>
         </div>
+        {props.onGantiTema && (
+          <button
+            type="button"
+            className="tombol-bulat tombol-tema"
+            onClick={props.onGantiTema}
+            aria-label={props.tema === "gelap" ? "Ganti ke mode terang" : "Ganti ke mode gelap"}
+            title={props.tema === "gelap" ? "Mode terang" : "Mode gelap"}
+          >
+            <Ikon nama={props.tema === "gelap" ? "cerah" : "bulan"} ukuran={20} />
+          </button>
+        )}
       </header>
 
       <button type="button" className="b-cari" onClick={props.onCari}>

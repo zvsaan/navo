@@ -21,6 +21,8 @@ import Jadwal, { PapanJadwal } from "./panel/Jadwal";
 import Cuaca from "./panel/Cuaca";
 import { useCuaca } from "@/lib/cuaca-klien";
 import { useKini } from "@/lib/kini";
+import { useTema } from "@/lib/tema";
+import { tanggalRencana, WAKTU_SEKARANG, type RencanaWaktu } from "@/lib/operasional";
 import { cuacaDi, stasiunIdTerdampak } from "@/lib/cuaca";
 import { cariFiturWilayah, muatWilayah, ringkasWilayah, wilayahSudahSiap, type DataWilayah } from "@/lib/wilayah";
 import { stasiunById, stasiunTerdekat, jarak, jalurById, jalurBus, halte, namaUnik, type Koordinat } from "@/lib/jaringan";
@@ -67,8 +69,15 @@ export default function Aplikasi() {
   const [wilayahMemuat, setWilayahMemuat] = useState(false);
   const [wilayahGalat, setWilayahGalat] = useState(false);
   const [wilayahPilih, setWilayahPilih] = useState<string | null>(null);
+  const [tema, gantiTema] = useTema();
+  const [rencanaWaktu, setRencanaWaktu] = useState<RencanaWaktu>(WAKTU_SEKARANG);
   const { data: dataCuaca } = useCuaca();
-  const kiniCuaca = useKini()?.getTime() ?? 0;
+  const kini = useKini();
+  const kiniCuaca = kini?.getTime() ?? 0;
+  const waktuBerangkat = useMemo(
+    () => (rencanaWaktu.mode === "jadwal" ? tanggalRencana(rencanaWaktu, kini ?? new Date()) : undefined),
+    [rencanaWaktu, kini],
+  );
   const stasiunWaspada = useMemo(() => {
     if (!cuacaPeta || !dataCuaca) return undefined;
     return new Set(dataCuaca.peringatan.filter((p) => p.sampai > kiniCuaca).flatMap(stasiunIdTerdampak));
@@ -209,7 +218,7 @@ export default function Aplikasi() {
   // ----- rute -----
   const [prefMentah, aturPref] = usePrefRute();
   const pref = useMemo(() => rapikanPref(prefMentah), [prefMentah]);
-  const pilihan = useMemo(() => (asal && tujuan ? pilihanRute(asal, tujuan, pref) : []), [asal, tujuan, pref]);
+  const pilihan = useMemo(() => (asal && tujuan ? pilihanRute(asal, tujuan, pref, waktuBerangkat) : []), [asal, tujuan, pref, waktuBerangkat]);
   const rute = pilihan[Math.min(aktif, pilihan.length - 1)] ?? null;
 
   const [ikuti, setIkuti] = useState(false);
@@ -378,6 +387,8 @@ export default function Aplikasi() {
       onJadwal={() => pilihNav({ j: "jadwal" })}
       onCuaca={() => buka({ j: "cuaca" })}
       onSumber={() => buka({ j: "sumber" })}
+      tema={tema}
+      onGantiTema={gantiTema}
     />;
   } else if (h.j === "semua") {
     isi = <DaftarJalur key={h.moda ?? "semua"} moda={h.moda} onJalur={(id) => buka({ j: "jalur", id })} onKembali={kembali} />;
@@ -401,6 +412,9 @@ export default function Aplikasi() {
       onAsal={(t) => aturRute(t, tujuan)} onTujuan={(t) => aturRute(asal, t)} onTukar={() => aturRute(tujuan, asal)}
       pilihan={pilihan} aktif={Math.min(aktif, Math.max(0, pilihan.length - 1))}
       pref={pref} onPref={(p) => { if (ikuti) berhentiIkuti(); setAktif(0); aturPref(() => p); }}
+      rencanaWaktu={rencanaWaktu}
+      onRencanaWaktu={(w) => { setAktif(0); setRencanaWaktu(w); }}
+      waktuBerangkat={waktuBerangkat}
       onAktif={(i) => { if (ikuti) berhentiIkuti(); setAktif(i); }}
       fokusKe={h.fokusKe}
       ikuti={ikuti} onIkuti={() => (ikuti ? berhentiIkuti() : mulaiIkuti())} galatIkuti={galatIkuti}
@@ -446,6 +460,7 @@ export default function Aplikasi() {
           wilayah={wilayahPeta && mode === "asli" ? dataWilayah : null}
           wilayahPilih={wilayahPilih}
           onWilayah={pilihWilayah}
+          gelap={tema === "gelap"}
         />}
         {mode === "skema" && (desktop || diPeta) && (
           <PetaSkema sorot={petaJalur} onSorot={sorotJalur} onStasiun={ketukStasiun}
@@ -470,6 +485,7 @@ export default function Aplikasi() {
             <button type="button" className={navAktif === "semua" ? "aktif" : ""} onClick={() => pilihNav({ j: "semua" })}><Ikon nama="kereta" ukuran={20} /> Semua jalur</button>
             <button type="button" className={navAktif === "tanya" ? "aktif" : ""} onClick={() => pilihNav({ j: "tanya" })}><Ikon nama="tanya" ukuran={20} /> Tanya AI</button>
             <button type="button" className={navAktif === "sumber" ? "aktif" : ""} onClick={() => pilihNav({ j: "sumber" })}><Ikon nama="buku" ukuran={20} /> Sumber data</button>
+            <button type="button" onClick={gantiTema}><Ikon nama={tema === "gelap" ? "cerah" : "bulan"} ukuran={20} /> {tema === "gelap" ? "Mode terang" : "Mode gelap"}</button>
           </nav>
           <p className="sisi-catatan">Data © OpenStreetMap.<br />Waktu tempuh perkiraan.</p>
         </aside>
