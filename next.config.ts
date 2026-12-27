@@ -20,6 +20,13 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'; connect-src 'self' https://tiles.openfreemap.org" },
         ],
       },
+      {
+        // GeoJSON batas wilayah statis: simpan di cache browser/CDN agar muat ulang instan
+        source: "/data/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
+        ],
+      },
     ];
   },
 };

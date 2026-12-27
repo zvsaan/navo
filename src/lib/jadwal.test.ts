@@ -30,6 +30,11 @@ test("kelompok jalur untuk filter", () => {
   assert.equal(kelompok("mrt-ns"), "mrt");
   assert.equal(kelompok("lrt-jakarta"), "lrt");
   assert.equal(kelompok("lrt-bekasi"), "lrt");
+  assert.equal(kelompok("tj-14"), "tj");
+  assert.equal(kelompok("jak-02"), "mikrotrans");
+  assert.equal(kelompok("tayo-k1"), "bodetabek");
+  assert.equal(kelompok("depok-k1"), "bodetabek");
+  assert.equal(kelompok("bogor-k1"), "bodetabek");
 });
 
 test("MRT: jam sibuk hari kerja tiap 5 menit, siang tiap 10, akhir pekan tiap 10", () => {
@@ -68,7 +73,7 @@ test("suasana & ringkasan status", () => {
 });
 
 test("filter kelompok mengikuti data", () => {
-  assert.deepEqual(DAFTAR_KELOMPOK, ["krl", "mrt", "lrt", "tj", "bandara"]);
+  assert.deepEqual(DAFTAR_KELOMPOK, ["krl", "mrt", "lrt", "tj", "mikrotrans", "bodetabek", "bandara"]);
   for (const k of DAFTAR_KELOMPOK) assert.ok(LABEL_KELOMPOK[k]);
 });
 

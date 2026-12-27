@@ -1,16 +1,26 @@
 // Perkiraan tarif per rute, dari aturan tarif yang diumumkan operator.
 // Angka aturannya ada di src/data/layanan.json (bagian "tarif").
 // Bukan angka resmi per perjalanan: tetap cek aplikasi resmi (Access by KAI / MyMRTJ / LRT Jakarta).
-import { jalurById } from "./jaringan";
+import { jalurById, jenisBus } from "./jaringan";
 import { jamSibuk } from "./jadwal";
 import { waktuWib } from "./operasional";
 import { keMenit } from "./layanan";
 import { LAYANAN } from "./layanan";
 import type { Langkah, Rute } from "./rute";
 
-export type Moda = "KRL" | "MRT" | "LRT Jakarta" | "LRT Jabodebek" | "KA Bandara" | "TransJakarta" | "Royaltrans";
+export type Moda = "KRL" | "MRT" | "LRT Jakarta" | "LRT Jabodebek" | "KA Bandara" | "TransJakarta" | "Mikrotrans" | "Royaltrans" | "Bus Kota";
 export type BarisTarif = { moda: Moda; jalur: string; rp: number; dari: string; ke: string; catatan?: string };
-export type Tarif = { total: number; rincian: BarisTarif[] };
+export type InfoJakLingko = {
+  /** Total perjalanan jika moda JakLingko (TJ/Mikrotrans + MRT + LRT Jakarta) dibayar dengan kartu/aplikasi JakLingko. */
+  total: number;
+  /** Penghematan dibanding bayar terpisah per moda. */
+  hemat: number;
+  /** Batas maksimal gabungan moda terintegrasi (Rp10.000). */
+  batas: number;
+  /** Daftar moda terintegrasi dalam perjalanan ini. */
+  moda: Moda[];
+};
+export type Tarif = { total: number; rincian: BarisTarif[]; jaklingko?: InfoJakLingko };
 
 type Naik = Extract<Langkah, { jenis: "naik" }>;
 
@@ -53,8 +63,28 @@ export function tarifTransjakarta(waktu: Date) {
 function modaJalur(id: string): Moda {
   if (id === "ka-bandara") return "KA Bandara";
   const j = jalurById(id)!;
-  if (j.jaringan === "TJ") return j.premium ? "Royaltrans" : "TransJakarta";
+  if (j.jaringan === "TJ") {
+    const jb = jenisBus(j);
+    if (jb === "mikrotrans") return "Mikrotrans";
+    if (jb === "bodetabek") return "Bus Kota";
+    return jb === "royaltrans" ? "Royaltrans" : "TransJakarta";
+  }
   return j.jaringan === "MRT" ? "MRT" : j.jaringan === "LRTJ" ? "LRT Jakarta" : j.jaringan === "LRTJBD" ? "LRT Jabodebek" : "KRL";
+}
+
+function tarifBodetabek(idJalur: string): { rp: number; catatan: string } {
+  if (idJalur.startsWith("tayo-")) return { rp: T.bodetabek.tayo, catatan: "Bus Tayo Tangerang (flat)" };
+  if (idJalur.startsWith("depok-")) return { rp: T.bodetabek.depok, catatan: "BisKita Trans Depok (perkiraan)" };
+  if (idJalur.startsWith("bekasi-")) return { rp: T.bodetabek.bekasi, catatan: "Trans Wibawa Mukti (perkiraan)" };
+  return { rp: T.bodetabek.bogor, catatan: "BisKita Trans Pakuan Bogor (perkiraan)" };
+}
+
+/** Operator yang termasuk dalam skema Tarif Integrasi JakLingko (maks Rp10.000 jika ≥2 operator dalam 3 jam). */
+function operatorJakLingko(m: Moda): "tj" | "mrt" | "lrtj" | null {
+  if (m === "TransJakarta" || m === "Mikrotrans") return "tj";
+  if (m === "MRT") return "mrt";
+  if (m === "LRT Jakarta") return "lrtj";
+  return null;
 }
 
 /**
@@ -68,9 +98,15 @@ export function hitungTarif(r: Rute, waktu: Date = new Date()): Tarif {
     if (l.jenis === "jalan") { sebelumnyaJalan = true; continue; }
     const moda = modaJalur(l.jalur);
     const akhir = grup.at(-1);
-    // pindah koridor TJ di halte yang sama juga tidak tap ulang; KA Bandara & Royaltrans bayar per perjalanan
-    if (akhir && akhir.moda === moda && !sebelumnyaJalan && moda !== "KA Bandara" && moda !== "Royaltrans") akhir.langkah.push(l);
-    else grup.push({ moda, langkah: [l] });
+    const jb = jenisBus(jalurById(l.jalur)!);
+    const akhirJb = akhir ? jenisBus(jalurById(akhir.langkah.at(-1)!.jalur)!) : null;
+    // pindah koridor BRT TJ di halte yang sama tidak tap ulang; Non-BRT, Mikrotrans, Bus Kota, KA Bandara & Royaltrans per perjalanan
+    const gabungTj = moda === "TransJakarta" && jb === "brt" && akhirJb === "brt";
+    if (akhir && akhir.moda === moda && !sebelumnyaJalan && moda !== "KA Bandara" && moda !== "Royaltrans" && moda !== "Mikrotrans" && moda !== "Bus Kota" && (moda !== "TransJakarta" || gabungTj)) {
+      akhir.langkah.push(l);
+    } else {
+      grup.push({ moda, langkah: [l] });
+    }
     sebelumnyaJalan = false;
   }
 
@@ -84,14 +120,63 @@ export function hitungTarif(r: Rute, waktu: Date = new Date()): Tarif {
       case "LRT Jakarta": return { ...dasar, rp: T.lrtJakarta.flat, catatan: "Tarif flat" };
       case "LRT Jabodebek": return { ...dasar, ...tarifLrtJabodebek(meter, waktu) };
       case "KA Bandara": return { ...dasar, ...tarifBandara(pertama.stasiun[0], terakhir.stasiun.at(-1)!) };
-      case "TransJakarta": return { ...dasar, ...tarifTransjakarta(waktu) };
+      case "TransJakarta": {
+        const jb = jenisBus(jalurById(pertama.jalur)!);
+        const tj = tarifTransjakarta(waktu);
+        return { ...dasar, rp: tj.rp, catatan: `${tj.catatan} · ${jb === "brt" ? "BRT (tap di halte)" : "Non-BRT (tap di bus)"}` };
+      }
+      case "Mikrotrans": return { ...dasar, rp: T.transjakarta.mikrotrans, catatan: "Gratis · wajib tap kartu" };
       case "Royaltrans": return { ...dasar, rp: T.transjakarta.royaltrans, catatan: "Bus premium" };
+      case "Bus Kota": return { ...dasar, ...tarifBodetabek(pertama.jalur) };
     }
   });
-  return { total: rincian.reduce((t, x) => t + x.rp, 0), rincian };
+
+  const total = rincian.reduce((t, x) => t + x.rp, 0);
+
+  // Hitung potensi hemat Tarif Integrasi JakLingko (gabungan ≥2 operator di antara TJ/Mikrotrans, MRT, LRT Jakarta → maks Rp10.000)
+  const ops = new Set<string>();
+  const modaTerintegrasi: Moda[] = [];
+  let totalTerintegrasi = 0;
+  for (const x of rincian) {
+    const op = operatorJakLingko(x.moda);
+    if (!op) continue;
+    ops.add(op);
+    if (!modaTerintegrasi.includes(x.moda)) modaTerintegrasi.push(x.moda);
+    totalTerintegrasi += x.rp;
+  }
+  const jaklingko: InfoJakLingko | undefined =
+    ops.size >= 2 && totalTerintegrasi > T.jaklingko.maks
+      ? {
+          total: total - (totalTerintegrasi - T.jaklingko.maks),
+          hemat: totalTerintegrasi - T.jaklingko.maks,
+          batas: T.jaklingko.maks,
+          moda: modaTerintegrasi,
+        }
+      : undefined;
+
+  return jaklingko ? { total, rincian, jaklingko } : { total, rincian };
 }
 
 export const rupiah = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
+
+export type OngkosKomuter = {
+  hariKerja: number;
+  pp: number;
+  bulanan: number;
+  jaklingkoPp?: number;
+  jaklingkoBulanan?: number;
+  hematBulanan?: number;
+};
+
+/** Hitung perkiraan biaya pulang-pergi (2×) dan bulanan (default 22 hari kerja = 44×), plus hemat JakLingko. */
+export function ongkosKomuter(t: Tarif, hariKerja = 22): OngkosKomuter {
+  const pp = t.total * 2;
+  const bulanan = pp * hariKerja;
+  if (!t.jaklingko) return { hariKerja, pp, bulanan };
+  const jaklingkoPp = t.jaklingko.total * 2;
+  const jaklingkoBulanan = jaklingkoPp * hariKerja;
+  return { hariKerja, pp, bulanan, jaklingkoPp, jaklingkoBulanan, hematBulanan: bulanan - jaklingkoBulanan };
+}
 
 /** Ringkasan aturan tarif untuk ditampilkan (src/data/layanan.json → tarif.ringkasan). */
 export const ATURAN_TARIF = T.ringkasan;

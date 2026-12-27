@@ -32,13 +32,16 @@ export const FREKUENSI: Record<string, Frekuensi> = Object.fromEntries(Object.en
   jamSibuk: LAYANAN.jamSibuk[f.jamSibuk].map(([a, b]): Rentang => [keMenit(a), keMenit(b)]),
 }]));
 
-export type Kelompok = "krl" | "mrt" | "lrt" | "tj" | "bandara";
+export type Kelompok = "krl" | "mrt" | "lrt" | "tj" | "mikrotrans" | "bodetabek" | "bandara";
 export function kelompok(id: string): Kelompok {
   if (id === "ka-bandara") return "bandara";
-  const jar = jalurById(id)!.jaringan;
+  const j = jalurById(id)!;
+  if (j.jenisBus === "mikrotrans" || id.startsWith("jak-")) return "mikrotrans";
+  if (j.jenisBus === "bodetabek" || /^(tayo|depok|bekasi|bogor)-/.test(id)) return "bodetabek";
+  const jar = j.jaringan;
   return jar === "KRL" ? "krl" : jar === "MRT" ? "mrt" : jar === "TJ" ? "tj" : "lrt";
 }
-export const LABEL_KELOMPOK: Record<Kelompok, string> = { krl: "KRL", mrt: "MRT", lrt: "LRT", tj: "TJ", bandara: "KA Bandara" };
+export const LABEL_KELOMPOK: Record<Kelompok, string> = { krl: "KRL", mrt: "MRT", lrt: "LRT", tj: "TJ", mikrotrans: "Mikrotrans", bodetabek: "Bus Kota", bandara: "KA Bandara" };
 /** Kelompok yang punya jalur, urut seperti LABEL_KELOMPOK: moda baru cukup ditambah di sana dan di data. */
 export const DAFTAR_KELOMPOK = (Object.keys(LABEL_KELOMPOK) as Kelompok[]).filter((k) => jaringan.jalur.some((j) => kelompok(j.id) === k));
 

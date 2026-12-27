@@ -1,7 +1,7 @@
 "use client";
 // Semua jalur & detail satu jalur (kepala sederhana, tentang, jam operasi, urutan stasiun).
 import { useEffect, useState } from "react";
-import { jaringan, jalurById, jalurBus, stasiunById, LABEL_JARINGAN, type Jalur as TJalur } from "@/lib/jaringan";
+import { jaringan, jalurById, jalurBus, jenisBus, INFO_JENIS_BUS, stasiunById, LABEL_JARINGAN, type Jalur as TJalur } from "@/lib/jaringan";
 import { useJalurFavorit } from "@/lib/simpanan";
 import { namaPendek } from "@/lib/skema-tata";
 import { ChipJalur } from "../KartuRute";
@@ -22,7 +22,11 @@ export function DaftarJalur({ moda, onJalur, onKembali }: { moda?: Kelompok; onJ
       {grup.map(({ k, jalur }) => (
         <section key={k} className="seksi">
           {!moda && <h2 className="judul-seksi">{LABEL_KELOMPOK[k]}</h2>}
-          <ul className="jd-daftar">{jalur.map((j) => <li key={j.id}><BarisJalur id={j.id} onBuka={() => onJalur(j.id)} keterangan={`${ujungJalur(j.id)} · ${j.urutan.length} ${j.jaringan === "TJ" ? "halte" : "stasiun"}`} /></li>)}</ul>
+          <ul className="jd-daftar">{jalur.map((j) => {
+            const jb = jenisBus(j);
+            const tag = jb ? `${INFO_JENIS_BUS[jb].singkat} · ` : "";
+            return <li key={j.id}><BarisJalur id={j.id} onBuka={() => onJalur(j.id)} keterangan={`${tag}${ujungJalur(j.id)} · ${j.urutan.length} ${j.jaringan === "TJ" ? "halte" : "stasiun"}`} /></li>;
+          })}</ul>
         </section>
       ))}
     </div>
@@ -108,6 +112,8 @@ export function DetailJalur({ id, onKembali, onStasiun, onPeta, onSumber }: { id
   const bagian = bagianJalur(j);
   const melingkar = !!bagian[0].kembaliKe;
   const bus = jalurBus(j);
+  const jb = jenisBus(j);
+  const infoBus = jb ? INFO_JENIS_BUS[jb] : null;
   const satuan = bus ? "halte" : "stasiun";
 
   return (
@@ -116,7 +122,7 @@ export function DetailJalur({ id, onKembali, onStasiun, onPeta, onSumber }: { id
         <Kepala judul="" onKembali={onKembali} kanan={<button type="button" className="tombol-bulat" onClick={onPeta} aria-label="Lihat di peta"><Ikon nama="peta" /></button>} />
         <h1 className="detail-judul">{namaTampil(id)}</h1>
         <div className="detail-meta">
-          <span><i style={{ background: j.warna }} />{LABEL_JARINGAN[j.jaringan]}</span>
+          <span><i style={{ background: j.warna }} />{infoBus ? infoBus.label : LABEL_JARINGAN[j.jaringan]}</span>
           <span><Ikon nama={bus ? "bus" : "kereta"} ukuran={15} />{j.urutan.length} {satuan}</span>
           {jamOperasi && <span><Ikon nama="jam" ukuran={15} />{jamOperasi}</span>}
         </div>
@@ -127,8 +133,14 @@ export function DetailJalur({ id, onKembali, onStasiun, onPeta, onSumber }: { id
             {melingkar
               ? `Lin melingkar dari ${awal} lewat ${akhir} lalu kembali, sepanjang ±${Math.round(km)} km.`
               : `Menghubungkan ${awal} dan ${akhir} sepanjang ±${Math.round(km)} km.`}{" "}
-            Ada {titikTransit.length} titik transit ke jalur lain. Ujung ke ujung ±{Math.round((km / j.kmj) * 60)} menit{berjadwal(id) ? "." : <>, {bus ? "bus" : "kereta"} datang tiap ±{j.tunggu * 2} menit (perkiraan).</>}
+            Ada {titikTransit.length} titik transit ke jalur lain. Ujung ke ujung ±{Math.round((km / j.kmj) * 60)} menit{berjadwal(id) ? "." : <>, {jb === "mikrotrans" ? "angkot" : bus ? "bus" : "kereta"} datang tiap ±{j.tunggu * 2} menit (perkiraan).</>}
           </p>
+          {infoBus && (
+            <div className="info-jam">
+              <span className="info-jam-ikon"><Ikon nama="bus" ukuran={18} /></span>
+              <span className="info-jam-teks"><b>{infoBus.label}</b><small>{infoBus.caraTap}</small></span>
+            </div>
+          )}
           {ringkas && <KartuJadwalJalur r={ringkas} onSumber={onSumber} />}
           {JAM[id] && !berjadwal(id) && (
             <div className="info-jam">

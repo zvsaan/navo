@@ -22,7 +22,14 @@ function bacaRelasi(id) {
   const titik = (nid) => { const n = el.get(`node${nid}`); return [n.lon, n.lat]; };
   // Halte/stasiun: titik "stop"; kalau tidak bernama, pakai nama "platform" sesudahnya (umum di data bus).
   // Relasi yang hanya punya platform: pakai platformnya (way → titik pertamanya).
-  const anggota = rel.members.filter((m) => m.role.startsWith("stop") || m.role.startsWith("platform"));
+  // Beberapa bus Bodetabek (BisKita Depok/Bekasi) menaruh stop_position/bus_stop sebagai node tanpa role.
+  const isStopKosong = (m) => {
+    if (m.type !== "node" || m.role !== "") return false;
+    const t = el.get(`node${m.ref}`)?.tags;
+    return !!(t && (t.public_transport === "stop_position" || t.public_transport === "platform" || t.highway === "bus_stop"));
+  };
+  let anggota = rel.members.filter((m) => m.role.startsWith("stop") || m.role.startsWith("platform"));
+  const kosong = rel.members.filter(isStopKosong);
   const posisi = (m) => {
     const e = el.get(`${m.type}${m.ref}`);
     if (!e) return null;
@@ -30,10 +37,30 @@ function bacaRelasi(id) {
     if (m.type === "way" && e.nodes?.length) { const [lon, lat] = titik(e.nodes[0]); return { lon, lat, tags: e.tags ?? {} }; }
     return null;
   };
-  const adaStop = anggota.some((m) => m.role.startsWith("stop"));
+  const waysNodes = ways.map((w) => w.nodes);
+  if (kosong.length) {
+    const masuk = anggota.filter((m) => m.role.includes("entry_only"));
+    const keluar = anggota.filter((m) => m.role.includes("exit_only"));
+    let tengah = [...anggota.filter((m) => !m.role.includes("entry_only") && !m.role.includes("exit_only")), ...kosong];
+    if (masuk.length && keluar.length && waysNodes.length) {
+      const garis = sambung(waysNodes, titik).map(titik);
+      const pMasuk = posisi(masuk[0]);
+      if (pMasuk && garis.length > 1 && jarak(garis[0], [pMasuk.lon, pMasuk.lat]) > jarak(garis.at(-1), [pMasuk.lon, pMasuk.lat])) garis.reverse();
+      const idxTerdekat = (m) => {
+        const p = posisi(m);
+        if (!p) return Infinity;
+        let bi = 0, bd = Infinity;
+        for (let i = 0; i < garis.length; i++) { const d = jarak(garis[i], [p.lon, p.lat]); if (d < bd) { bd = d; bi = i; } }
+        return bi;
+      };
+      tengah = tengah.map((m, i) => ({ m, idx: idxTerdekat(m), i })).sort((a, b) => a.idx - b.idx || a.i - b.i).map((x) => x.m);
+    }
+    anggota = [...masuk, ...tengah, ...keluar];
+  }
+  const adaStop = !kosong.length && anggota.some((m) => m.role.startsWith("stop"));
   const stop = [];
   anggota.forEach((m, i) => {
-    if (adaStop ? !m.role.startsWith("stop") : !m.role.startsWith("platform")) return;
+    if (!kosong.length && (adaStop ? !m.role.startsWith("stop") : !m.role.startsWith("platform"))) return;
     const p = posisi(m);
     if (!p) return;
     let nama = p.tags.name;
@@ -43,7 +70,7 @@ function bacaRelasi(id) {
     if (stop.at(-1)?.tags.name === nama) return; // stop & platform kembar berurutan
     stop.push({ lon: p.lon, lat: p.lat, tags: { ...p.tags, name: nama } });
   });
-  return { rel, stop, ways: ways.map((w) => w.nodes), titik };
+  return { rel, stop, ways: waysNodes, titik };
 }
 
 // Sambung way satu per satu (balik arah kalau perlu) jadi satu garis berurutan.

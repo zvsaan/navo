@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cariRute } from "./rute";
 import { jaringan } from "./jaringan";
-import { hitungTarif, tarifKrl, tarifLrtJabodebek, tarifMrt, tarifTransjakarta } from "./tarif";
+import { hitungTarif, ongkosKomuter, tarifKrl, tarifLrtJabodebek, tarifMrt, tarifTransjakarta } from "./tarif";
 
 const st = (id: string) => ({ jenis: "stasiun" as const, id });
 // Selasa 9 Des 2026: 07.30 (jam sibuk) dan 13.00 (bukan jam sibuk); Sabtu 12 Des 07.30
@@ -80,4 +80,42 @@ test("Royaltrans dihitung tarif premium, per perjalanan", () => {
   const r = cariRute(st("tj-mega-mall-bekasi"), st("tj-blok-m-jalur-4"), "cepat", selainB13)!;
   assert.deepEqual(r.jalur, ["tj-b13"]);
   assert.deepEqual(hitungTarif(r, SEPI).rincian.map((x) => [x.moda, x.rp]), [["Royaltrans", 20000]]);
+});
+
+test("Mikrotrans (JAK-xx) bertarif Rp0 dengan catatan wajib tap kartu", () => {
+  const selainJak = new Set(jaringan.jalur.map((j) => j.id).filter((id) => id !== "jak-02"));
+  const j02 = jaringan.jalur.find((j) => j.id === "jak-02")!;
+  const r = cariRute(st(j02.layanan[0].stasiun[0]), st(j02.layanan[0].stasiun[4]), "cepat", selainJak)!;
+  const t = hitungTarif(r, SEPI);
+  assert.equal(t.total, 0);
+  assert.equal(t.rincian[0].moda, "Mikrotrans");
+  assert.match(t.rincian[0].catatan ?? "", /tap kartu/i);
+});
+
+test("Tarif Integrasi JakLingko membatasi gabungan TJ/MRT/LRT Jakarta maks Rp10.000", () => {
+  // MRT (Rp14.000) + KRL (Rp3.000) + LRT Jakarta (Rp5.000) = normal Rp22.000;
+  // bagian integrasi MRT+LRTJ (Rp19.000) dipangkas jadi Rp10.000 → total JakLingko Rp13.000 (hemat Rp9.000)
+  const t = hitungTarif(cariRute(st("mrt-lebak-bulus-bank-syariah-indonesia"), st("lrtj-boulevard-utara-summarecon-mall"))!, SEPI);
+  assert.ok(t.jaklingko, "harus menawarkan tarif integrasi JakLingko");
+  assert.equal(t.jaklingko.batas, 10000);
+  assert.ok(t.jaklingko.hemat > 0);
+  assert.equal(t.jaklingko.total, t.total - t.jaklingko.hemat);
+
+  const km = ongkosKomuter(t, 22);
+  assert.equal(km.pp, t.total * 2);
+  assert.equal(km.bulanan, t.total * 44);
+  assert.equal(km.jaklingkoBulanan, t.jaklingko.total * 44);
+  assert.equal(km.hematBulanan, t.jaklingko.hemat * 44);
+});
+
+test("Bus Kota Bodetabek (Tayo Tangerang, Trans Depok, Trans Wibawa Mukti Bekasi) memakai tarif operator masing-masing", () => {
+  for (const [idJalur, harga] of [["tayo-k1", 2000], ["depok-k1", 6000], ["bekasi-k1", 4500], ["bogor-k1", 4000]] as const) {
+    const j = jaringan.jalur.find((x) => x.id === idJalur)!;
+    const selain = new Set(jaringan.jalur.map((x) => x.id).filter((id) => id !== idJalur));
+    const stops = j.layanan[0].stasiun;
+    const r = cariRute(st(stops[0]), st(stops[Math.min(3, stops.length - 1)]), "cepat", selain)!;
+    const t = hitungTarif(r, SEPI);
+    assert.equal(t.rincian[0].moda, "Bus Kota", idJalur);
+    assert.equal(t.total, harga, idJalur);
+  }
 });

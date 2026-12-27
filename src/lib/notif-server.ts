@@ -2,12 +2,12 @@
 // diperiksa tiap 5 menit dari proses server (lihat src/instrumentation.ts). Kunci VAPID di .env.
 import "server-only";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import webpush from "web-push";
 import { dataCuaca } from "./cuaca-server";
 import { isiNotif, pilihKiriman, type Langganan } from "./notif";
 
-const BERKAS = join(process.env.NAVO_DATA ?? join(process.cwd(), "data"), "langganan.json");
+const BERKAS = join(/*turbopackIgnore: true*/ process.env.NAVO_DATA ?? join(process.cwd(), "data"), "langganan.json");
 const MAKS_LANGGANAN = 5000;
 
 let siap: boolean | null = null;
@@ -24,7 +24,7 @@ async function baca(): Promise<Langganan[]> {
   try { return JSON.parse(await readFile(BERKAS, "utf8")) as Langganan[]; } catch { return []; }
 }
 async function tulis(d: Langganan[]) {
-  await mkdir(join(BERKAS, ".."), { recursive: true });
+  await mkdir(dirname(BERKAS), { recursive: true });
   const sementara = `${BERKAS}.${process.pid}.tmp`;
   await writeFile(sementara, JSON.stringify(d));
   await rename(sementara, BERKAS);

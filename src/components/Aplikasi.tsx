@@ -21,9 +21,10 @@ import Jadwal, { PapanJadwal } from "./panel/Jadwal";
 import Cuaca from "./panel/Cuaca";
 import { useCuaca } from "@/lib/cuaca-klien";
 import { useKini } from "@/lib/kini";
-import { stasiunIdTerdampak } from "@/lib/cuaca";
+import { cuacaDi, stasiunIdTerdampak } from "@/lib/cuaca";
+import { cariFiturWilayah, muatWilayah, ringkasWilayah, wilayahSudahSiap, type DataWilayah } from "@/lib/wilayah";
 import { stasiunById, stasiunTerdekat, jarak, jalurById, jalurBus, halte, namaUnik, type Koordinat } from "@/lib/jaringan";
-import { pilihanRute, koordinatTitik } from "@/lib/rute";
+import { pilihanRute, koordinatTitik, pengingatTurun } from "@/lib/rute";
 import { useRiwayat, usePrefRute, samaTitik, type TitikLabel } from "@/lib/simpanan";
 import { rapikanPref } from "./PreferensiRute";
 import { kelompok } from "@/lib/jadwal";
@@ -61,12 +62,57 @@ export default function Aplikasi() {
   const [fokusLegenda, setFokusLegenda] = useState<string | null>(null);
   const [mode, setMode] = useState<ModePeta>("skema");
   const [cuacaPeta, setCuacaPeta] = useState(false);
+  const [wilayahPeta, setWilayahPeta] = useState(false);
+  const [dataWilayah, setDataWilayah] = useState<DataWilayah | null>(() => wilayahSudahSiap());
+  const [wilayahMemuat, setWilayahMemuat] = useState(false);
+  const [wilayahGalat, setWilayahGalat] = useState(false);
+  const [wilayahPilih, setWilayahPilih] = useState<string | null>(null);
   const { data: dataCuaca } = useCuaca();
   const kiniCuaca = useKini()?.getTime() ?? 0;
   const stasiunWaspada = useMemo(() => {
     if (!cuacaPeta || !dataCuaca) return undefined;
     return new Set(dataCuaca.peringatan.filter((p) => p.sampai > kiniCuaca).flatMap(stasiunIdTerdampak));
   }, [cuacaPeta, dataCuaca, kiniCuaca]);
+  const ringkasWilayahAktif = useMemo(() => {
+    if (!wilayahPeta || !dataWilayah || !wilayahPilih) return null;
+    const f = cariFiturWilayah(dataWilayah, wilayahPilih);
+    return f ? ringkasWilayah(f) : null;
+  }, [wilayahPeta, dataWilayah, wilayahPilih]);
+  const cuacaWilayahAktif = useMemo(() => {
+    if (!ringkasWilayahAktif || !dataCuaca || !kiniCuaca) return null;
+    return cuacaDi({ lat: ringkasWilayahAktif.wilayah.labelLat, lon: ringkasWilayahAktif.wilayah.labelLon }, dataCuaca, kiniCuaca);
+  }, [ringkasWilayahAktif, dataCuaca, kiniCuaca]);
+  const daftarKota = useMemo(() => dataWilayah?.kota.features.map((f) => f.properties) ?? [], [dataWilayah]);
+
+  const gantiMode = (m: ModePeta) => {
+    setMode(m);
+    if (m === "skema") {
+      setWilayahPeta(false);
+      setWilayahPilih(null);
+    }
+  };
+  const sakelarWilayah = () => {
+    if (wilayahPeta) {
+      setWilayahPeta(false);
+      setWilayahPilih(null);
+      return;
+    }
+    if (mode === "skema") setMode("asli");
+    setStasiunPeta(null);
+    setWilayahPeta(true);
+    if (!dataWilayah && !wilayahMemuat) {
+      setWilayahMemuat(true);
+      setWilayahGalat(false);
+      muatWilayah()
+        .then((d) => setDataWilayah(d))
+        .catch(() => setWilayahGalat(true))
+        .finally(() => setWilayahMemuat(false));
+    }
+  };
+  const pilihWilayah = (id: string | null) => {
+    if (id) setStasiunPeta(null);
+    setWilayahPilih(id);
+  };
   const [lapisan, setLapisan] = useState<Lapisan>("semua");
   const [pesan, setPesan] = useState("");
   const [, aturRiwayat] = useRiwayat();
@@ -174,10 +220,37 @@ export default function Aplikasi() {
   const pantau = useRef<number | null>(null);
   const urutStasiun = useMemo(() => (rute ? rute.langkah.flatMap((l) => (l.jenis === "naik" ? l.stasiun : [])) : []), [rute]);
   const lewat = useMemo(() => new Set(maju >= 0 ? urutStasiun.slice(0, maju) : []), [urutStasiun, maju]);
+  const pengingat = useMemo(() => (ikuti && rute ? pengingatTurun(rute, dekat) : null), [ikuti, rute, dekat]);
+  const pengingatTerakhir = useRef("");
+
+  useEffect(() => {
+    if (!pengingat) return;
+    const kunci = `${pengingat.stasiunId}:${pengingat.tahap}`;
+    if (pengingatTerakhir.current === kunci) return;
+    pengingatTerakhir.current = kunci;
+    try { navigator.vibrate?.([180, 90, 180]); } catch { /* tidak didukung */ }
+    try {
+      const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (AC) {
+        const ac = new AC();
+        [880, 1175].forEach((freq, i) => {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = "sine"; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.001, ac.currentTime + i * 0.16);
+          g.gain.exponentialRampToValueAtTime(0.14, ac.currentTime + i * 0.16 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + i * 0.16 + 0.28);
+          o.connect(g); g.connect(ac.destination);
+          o.start(ac.currentTime + i * 0.16); o.stop(ac.currentTime + i * 0.16 + 0.3);
+        });
+        setTimeout(() => ac.close().catch(() => {}), 700);
+      }
+    } catch { /* audio diblokir browser */ }
+  }, [pengingat]);
 
   function berhentiIkuti() {
     if (pantau.current !== null) navigator.geolocation.clearWatch(pantau.current);
     pantau.current = null;
+    pengingatTerakhir.current = "";
     setIkuti(false); setPosisiku(null); setMaju(-1); setDekat(null); setGalatIkuti("");
   }
   useEffect(() => () => { if (pantau.current !== null) navigator.geolocation.clearWatch(pantau.current); }, []);
@@ -283,7 +356,10 @@ export default function Aplikasi() {
     else petaJalur = fokusLegenda;
   }
   const stasiunRute = petaRute ? petaRute.langkah.flatMap((l) => (l.jenis === "naik" ? l.stasiun : [])) : [];
-  const ketukStasiun = (id: string) => setStasiunPeta(id);
+  const ketukStasiun = (id: string) => {
+    setWilayahPilih(null);
+    setStasiunPeta(id);
+  };
 
   // ----- isi halaman -----
   let isi: React.ReactNode;
@@ -328,7 +404,7 @@ export default function Aplikasi() {
       onAktif={(i) => { if (ikuti) berhentiIkuti(); setAktif(i); }}
       fokusKe={h.fokusKe}
       ikuti={ikuti} onIkuti={() => (ikuti ? berhentiIkuti() : mulaiIkuti())} galatIkuti={galatIkuti}
-      lewat={lewat} dekat={dekat} onStasiun={(id) => buka({ j: "stasiun", id })}
+      lewat={lewat} dekat={dekat} pengingat={pengingat} onStasiun={(id) => buka({ j: "stasiun", id })}
       onKembali={kembali} onPeta={bukaPetaRute} onSumber={() => buka({ j: "sumber" })}
     />;
   } else if (h.j === "tanya") {
@@ -367,6 +443,9 @@ export default function Aplikasi() {
           padding={padding}
           onStasiun={ketukStasiun}
           cuaca={cuacaPeta ? dataCuaca : null}
+          wilayah={wilayahPeta && mode === "asli" ? dataWilayah : null}
+          wilayahPilih={wilayahPilih}
+          onWilayah={pilihWilayah}
         />}
         {mode === "skema" && (desktop || diPeta) && (
           <PetaSkema sorot={petaJalur} onSorot={sorotJalur} onStasiun={ketukStasiun}
@@ -402,7 +481,7 @@ export default function Aplikasi() {
 
       {(diPeta || desktop) && (
         <LapisPeta
-          mode={mode} onMode={setMode}
+          mode={mode} onMode={gantiMode}
           onKembali={diPeta && tumpuk.length > 2 ? kembali : undefined}
           stasiun={stasiunPeta}
           onBukaStasiun={(id) => buka({ j: "stasiun", id })}
@@ -419,6 +498,14 @@ export default function Aplikasi() {
           cuaca={cuacaPeta}
           onCuaca={() => setCuacaPeta((v) => !v)}
           onBukaCuaca={() => buka({ j: "cuaca" })}
+          wilayah={wilayahPeta && mode === "asli"}
+          wilayahMemuat={wilayahMemuat}
+          wilayahGalat={wilayahGalat}
+          daftarKota={daftarKota}
+          ringkasWilayah={ringkasWilayahAktif}
+          cuacaWilayah={cuacaWilayahAktif}
+          onWilayah={sakelarWilayah}
+          onPilihWilayah={pilihWilayah}
         />
       )}
 

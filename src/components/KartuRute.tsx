@@ -1,9 +1,9 @@
 "use client";
 // Ringkasan rute (chip jalur + total waktu) dan timeline langkah demi langkah.
 import { useState } from "react";
-import { jalurById, stasiunById, jalurBus, LABEL_JARINGAN } from "@/lib/jaringan";
+import { jalurById, stasiunById, jalurBus, jenisBus, INFO_JENIS_BUS, LABEL_JARINGAN } from "@/lib/jaringan";
 import type { Langkah, Rute } from "@/lib/rute";
-import { hitungTarif, rupiah } from "@/lib/tarif";
+import { hitungTarif, ongkosKomuter, rupiah } from "@/lib/tarif";
 import { cekJamOperasi, rentangJam } from "@/lib/operasional";
 import { berjadwal } from "@/lib/berjadwal";
 import type { Naik, Opsi } from "@/lib/keberangkatan";
@@ -21,32 +21,55 @@ export function ChipJalur({ id, kecil }: { id: string; kecil?: boolean }) {
   return <span className={`chip-jalur${kecil ? " chip-jalur--kecil" : ""}`}><i style={{ background: j.warna }} />{j.singkat}</span>;
 }
 
-/** Tarif dalam satu baris; rincian per moda & sumbernya dibuka saat diketuk. */
+/** Tarif dalam satu baris; rincian per moda, opsi hemat JakLingko, hitung PP/bulanan & sumbernya dibuka saat diketuk. */
 export function KartuTarif({ r, onSumber }: { r: Rute; onSumber: () => void }) {
   const t = hitungTarif(r);
+  const km = ongkosKomuter(t);
   const [buka, setBuka] = useState(false);
   return (
     <section className={`kartu-tarif${buka ? " buka" : ""}`} aria-label="Perkiraan tarif">
       <button type="button" className="kartu-tarif-kepala" aria-expanded={buka} onClick={() => setBuka(!buka)}>
         <span>Tarif{adaOjek(r) ? " (tanpa ojek)" : ""}</span>
-        <b>{rupiah(t.total)}</b>
+        <span className="kartu-tarif-nilai">
+          {t.jaklingko && <span className="jaklingko-pil">JakLingko {rupiah(t.jaklingko.total)}</span>}
+          <b>{t.total === 0 ? "Rp0 (Gratis)" : rupiah(t.total)}</b>
+        </span>
         <Ikon nama={buka ? "atas" : "bawah"} ukuran={18} />
       </button>
+      {buka && t.jaklingko && (
+        <div className="jaklingko-kotak">
+          <b>Hemat {rupiah(t.jaklingko.hemat)} pakai kartu/aplikasi JakLingko</b>
+          <small>Gabungan {t.jaklingko.moda.join(" + ")} dibatasi maksimal {rupiah(t.jaklingko.batas)} dalam 3 jam (total jadi {rupiah(t.jaklingko.total)}).</small>
+        </div>
+      )}
       {buka && (t.rincian.length > 1 || t.rincian[0]?.catatan) ? (
         <ul>
           {t.rincian.map((x, i) => (
             <li key={i}>
               <ChipJalur id={x.jalur} kecil />
               <span className="kartu-tarif-teks"><b>{x.moda}</b><small>{x.dari} → {x.ke}{x.catatan ? ` · ${x.catatan}` : ""}</small></span>
-              <span className="kartu-tarif-rp">{rupiah(x.rp)}</span>
+              <span className="kartu-tarif-rp">{x.rp === 0 ? "Rp0" : rupiah(x.rp)}</span>
             </li>
           ))}
         </ul>
       ) : null}
+      {buka && t.total > 0 && (
+        <div className="tarif-komuter" aria-label="Perkiraan ongkos komuter">
+          <div>
+            <small>Pulang–pergi (PP)</small>
+            <b>{rupiah(km.jaklingkoPp ?? km.pp)}{km.jaklingkoPp !== undefined && <s>{rupiah(km.pp)}</s>}</b>
+          </div>
+          <div>
+            <small>Bulanan ({km.hariKerja} hari kerja)</small>
+            <b>{rupiah(km.jaklingkoBulanan ?? km.bulanan)}{km.jaklingkoBulanan !== undefined && <s>{rupiah(km.bulanan)}</s>}</b>
+          </div>
+          {km.hematBulanan ? <p className="tarif-komuter-hemat">Hemat {rupiah(km.hematBulanan)}/bulan pakai JakLingko</p> : null}
+        </div>
+      )}
       {buka && (
         <>
-          <p className="catatan-kecil">Perkiraan dari aturan tarif yang diberitakan (Des 2026); tiap moda dibayar terpisah.</p>
-          <button type="button" className="tautan-sumber" onClick={onSumber}><Ikon nama="buku" ukuran={15} /> Sumber tarif</button>
+          <p className="catatan-kecil">Perkiraan dari aturan tarif yang diberitakan (Des 2026). Tanpa JakLingko, tiap moda dibayar terpisah.</p>
+          <button type="button" className="tautan-sumber" onClick={onSumber}><Ikon nama="buku" ukuran={15} /> Sumber tarif & panduan kartu</button>
         </>
       )}
     </section>
@@ -89,6 +112,8 @@ export function RingkasRute({ r }: { r: Rute }) {
       </div>
     );
   }
+  const t = hitungTarif(r);
+  const teksTarif = t.jaklingko ? `${rupiah(t.jaklingko.total)} JakLingko` : t.total === 0 ? "Rp0" : rupiah(t.total);
   return (
     <div className="ringkas">
       <div className="ringkas-chip">
@@ -101,7 +126,7 @@ export function RingkasRute({ r }: { r: Rute }) {
       </div>
       <div className="ringkas-info">
         <b>{kasar ? "±" : ""}{r.menit} mnt</b>
-        <span>{r.transit === 0 ? "Langsung" : `${r.transit}× transit`} · {rupiah(hitungTarif(r).total)}{ojek ? " + ojek" : ""}</span>
+        <span>{r.transit === 0 ? "Langsung" : `${r.transit}× transit`} · {teksTarif}{ojek ? " + ojek" : ""}</span>
       </div>
     </div>
   );
@@ -174,6 +199,8 @@ function LangkahItem({ l, sebelum, waktu, lewat, dekat, onStasiun }: { l: Langka
   const tengah = l.stasiun.slice(1, -1);
   const gantiDiStasiunSama = sebelum?.jenis === "naik";
   const bus = jalurBus(j);
+  const jb = jenisBus(j);
+  const infoBus = jb ? INFO_JENIS_BUS[jb] : null;
   const menit = waktu ? waktu.at(-1)!.tiba - waktu[0].berangkat : l.menit;
   return (
     <li className="tl-naik" style={{ "--warna": j.warna } as React.CSSProperties}>
@@ -182,8 +209,9 @@ function LangkahItem({ l, sebelum, waktu, lewat, dekat, onStasiun }: { l: Langka
         {gantiDiStasiunSama && <p className="tl-pindah"><Ikon nama="pindah" ukuran={14} /> {bus && jalurBus(jalurById(sebelum.jalur)!) ? "Ganti bus" : "Pindah peron"} di {l.dari}</p>}
         <div className="tl-kepala">
           <ChipJalur id={l.jalur} />
-          <small>{LABEL_JARINGAN[j.jaringan]}</small>
+          <small>{infoBus ? infoBus.label : LABEL_JARINGAN[j.jaringan]}</small>
         </div>
+        {infoBus && <p className="tl-tap">{infoBus.caraTap}</p>}
         <StasiunBaris id={l.stasiun[0]} tebal jam={waktu?.[0].berangkat} lewat={lewat} dekat={dekat} onStasiun={onStasiun} />
         <p className="tl-arah">Arah <b>{l.arah}</b> · {waktu ? `KA ${waktu[0].ka}` : `tunggu ±${l.tunggu} mnt`}</p>
         {tengah.length > 0 && (

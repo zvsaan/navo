@@ -82,6 +82,14 @@ const RESMI: { id: IdSumber; nama: string }[] = [
   { id: "resmiKai", nama: "KAI · LRT Jabodebek" },
   { id: "resmiMrt", nama: "MRT Jakarta" },
   { id: "resmiLrtj", nama: "LRT Jakarta" },
+  { id: "resmiTj", nama: "TransJakarta" },
+];
+
+const PANDUAN_MODA: { judul: string; tag: string; isi: string }[] = [
+  { judul: "BRT (Koridor 1–14)", tag: "Tap di halte", isi: "Bus besar di jalur khusus busway. Naik dari halte tinggi; pindah koridor di halte transit yang sama tidak bayar lagi." },
+  { judul: "Non-BRT (Metrotrans / Transjabodetabek)", tag: "Tap di bus", isi: "Bus TJ kode berhuruf (1P, 6H, D11, S21, B11). Naik dari plang trotoar, tap kartu di dalam bus dekat pintu." },
+  { judul: "Mikrotrans (JAK-xx)", tag: "Rp0 · Tap kartu", isi: "Angkot AC pengumpan yang sering disebut angkot JakLingko. Tarif gratis Rp0, tetapi tetap wajib tap kartu saat naik & turun." },
+  { judul: "JakLingko (Sistem Integrasi)", tag: "Maks Rp10.000", isi: "Bukan nama kendaraan, melainkan kartu/aplikasi integrasi. Gabungan TJ/Mikrotrans + MRT + LRT Jakarta dalam 3 jam dibatasi maks Rp10.000." },
 ];
 
 export default function Sumber({ onKembali, tabAwal = "tarif" }: { onKembali: () => void; tabAwal?: string }) {
@@ -115,12 +123,26 @@ export default function Sumber({ onKembali, tabAwal = "tarif" }: { onKembali: ()
             <div className="tarif-grid">
               {ATURAN_TARIF.map((a) => (
                 <div key={a.moda} className="tarif-kotak">
-                  <span className="tarif-kotak-ikon"><Ikon nama={a.moda === "KA Bandara" ? "pesawat" : "kereta"} ukuran={18} /></span>
+                  <span className="tarif-kotak-ikon">
+                    <Ikon nama={a.moda === "KA Bandara" ? "pesawat" : a.moda === "Integrasi JakLingko" ? "lapis" : /TransJakarta|Mikrotrans|Royaltrans/.test(a.moda) ? "bus" : "kereta"} ukuran={18} />
+                  </span>
                   <small>{a.moda}</small>
                   <b>{a.harga}</b>
                   <p>{a.rinci}</p>
                 </div>
               ))}
+            </div>
+            <div className="sumber-daftar">
+              <h3 className="sumber-subjudul">Pahami beda moda & kartu bayar</h3>
+              <div className="panduan-moda">
+                {PANDUAN_MODA.map((p) => (
+                  <div key={p.judul} className="panduan-kartu">
+                    <div className="panduan-atas"><b>{p.judul}</b><span>{p.tag}</span></div>
+                    <p>{p.isi}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="catatan-kecil">Kartu yang umum diterima: e-Money Mandiri, Flazz BCA, Brizzi BRI, TapCash BNI, kartu JakLingko, dan KMT (khusus KRL/KA Bandara). Pastikan selalu tap-in dan tap-out dengan kartu yang sama.</p>
             </div>
             <DaftarSumber id="tarif" />
           </>

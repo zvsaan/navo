@@ -31,9 +31,11 @@ function sapaan(kini: Date | null) {
 /** Satu baris per moda (KRL, MRT, LRT, TJ, KA Bandara). Ringkasan isinya: nama jalur, atau ujung-ujungnya bila cuma satu. */
 const MODA = DAFTAR_KELOMPOK.map((k) => {
   const jalur = jaringan.jalur.filter((j) => kelompok(j.id) === k);
-  const nama = k === "tj" ? [] : jalur.map((j) => (k === "lrt" && j.jaringan === "LRTJ" ? "Jakarta" : j.singkat));
+  const nama = k === "tj" || k === "mikrotrans" || k === "bodetabek" ? [] : jalur.map((j) => (k === "lrt" && j.jaringan === "LRTJ" ? "Jakarta" : j.singkat));
   const ket = jalur.length === 1 ? ujungJalur(jalur[0].id)
-    : k === "tj" ? `${jalur.length} koridor & rute`
+    : k === "tj" ? `${jalur.length} koridor BRT & Non-BRT`
+    : k === "mikrotrans" ? `${jalur.length} trayek · Rp0 (tap kartu)`
+    : k === "bodetabek" ? `${jalur.length} rute · Tangerang, Depok, Bogor`
     : `${jalur.length} jalur · ${nama.slice(0, 3).join(", ")}${nama.length > 3 ? ", …" : ""}`;
   return { k, jalur, ket };
 });

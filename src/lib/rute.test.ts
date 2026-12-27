@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cariRute, pilihanRute, menitOjek, BATAS_JALAN, type Titik, type Langkah } from "./rute";
+import { cariRute, pilihanRute, menitOjek, pengingatTurun, BATAS_JALAN, type Titik, type Langkah } from "./rute";
 import { cariStasiun, jaringan, stasiunById, namaUnik, stasiunYakin } from "./jaringan";
 
 const id = (q: string) => {
@@ -221,4 +221,31 @@ test("nama stasiun ditulis bebas: spasi, awalan 'Stasiun KRL', akhiran 'KRL'", (
   for (const q of ["Stasiun KRL Jurang Mangu", "jurang mangu", "jurangmangu krl", "st jurangmangu"]) assert.equal(stasiunYakin(q)?.id, "krl-jurangmangu", q);
   assert.equal(stasiunYakin("halte blok m")?.id, "tj-blok-m");
   assert.equal(stasiunYakin("blok m")?.id, "mrt-blok-m-bca");
+});
+
+test("pengingatTurun memperingatkan 1 pemberhentian sebelum transit/turun dan saat tiba", () => {
+  const r = cariRute({ jenis: "stasiun", id: id("lebak bulus") }, { jenis: "stasiun", id: "lrtj-boulevard-utara-summarecon-mall" })!;
+  const naik = r.langkah.filter((l): l is Extract<Langkah, { jenis: "naik" }> => l.jenis === "naik");
+  const pertama = naik[0];
+  const terakhir = naik.at(-1)!;
+  // Masih jauh di awal perjalanan → null
+  assert.equal(pengingatTurun(r, pertama.stasiun[0]), null);
+  // 1 stasiun sebelum titik transit pertama
+  const praTransit = pengingatTurun(r, pertama.stasiun[pertama.stasiun.length - 2]);
+  assert.equal(praTransit?.tahap, "sebentar");
+  assert.equal(praTransit?.transit, true);
+  assert.match(praTransit?.pesan ?? "", /1 stasiun lagi turun .* transit/i);
+  // Tepat di titik transit
+  const tibaTransit = pengingatTurun(r, pertama.stasiun.at(-1)!);
+  assert.equal(tibaTransit?.tahap, "tiba");
+  assert.equal(tibaTransit?.transit, true);
+  // 1 stasiun sebelum tujuan akhir
+  const praAkhir = pengingatTurun(r, terakhir.stasiun[terakhir.stasiun.length - 2]);
+  assert.equal(praAkhir?.tahap, "sebentar");
+  assert.equal(praAkhir?.transit, false);
+  assert.match(praAkhir?.pesan ?? "", /1 stasiun lagi turun/i);
+  // Tiba di tujuan akhir
+  const tibaAkhir = pengingatTurun(r, terakhir.stasiun.at(-1)!);
+  assert.equal(tibaAkhir?.tahap, "tiba");
+  assert.equal(tibaAkhir?.transit, false);
 });

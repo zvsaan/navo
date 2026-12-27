@@ -50,7 +50,7 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     fetch(req)
       .then((res) => {
-        if (res.ok && (req.mode === "navigate" || url.pathname.startsWith("/icon"))) { const salin = res.clone(); caches.open(VERSI).then((c) => c.put(req, salin)); }
+        if (res.ok && (req.mode === "navigate" || url.pathname.startsWith("/icon") || url.pathname.startsWith("/data/"))) { const salin = res.clone(); caches.open(VERSI).then((c) => c.put(req, salin)); }
         return res;
       })
       .catch(async () => (await caches.match(req)) || (req.mode === "navigate" ? caches.match("/") : Response.error()))

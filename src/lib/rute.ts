@@ -20,6 +20,51 @@ export type PrefRute = { akses: Akses; hindari: Kelompok[] };
 export const PREF_AWAL: PrefRute = { akses: "otomatis", hindari: [] };
 export type ModeRute = "cepat" | "sedikit";
 
+export type PengingatTurun = {
+  /** "sebentar" = 1 stasiun/halte sebelum turun; "tiba" = sudah di stasiun/halte turun. */
+  tahap: "sebentar" | "tiba";
+  /** true kalau ini tujuan transit, false kalau tujuan akhir. */
+  transit: boolean;
+  stasiunId: string;
+  nama: string;
+  pesan: string;
+};
+
+/** Cek apakah stasiun terdekat saat ini adalah 1 pemberhentian sebelum turun atau tepat di titik turun/transit. */
+export function pengingatTurun(r: Rute | null, stasiunDekat: string | null): PengingatTurun | null {
+  if (!r || !stasiunDekat) return null;
+  const naik = r.langkah.filter((l): l is Extract<Langkah, { jenis: "naik" }> => l.jenis === "naik");
+  for (let i = 0; i < naik.length; i++) {
+    const l = naik[i];
+    const turunId = l.stasiun.at(-1);
+    if (!turunId) continue;
+    const transit = i < naik.length - 1;
+    const stTurun = stasiunById(turunId);
+    const nama = stTurun?.nama ?? l.ke;
+    const satuan = stTurun && halte(stTurun) ? "halte" : "stasiun";
+    if (stasiunDekat === turunId) {
+      return {
+        tahap: "tiba",
+        transit,
+        stasiunId: turunId,
+        nama,
+        pesan: transit ? `Saatnya turun di ${nama} untuk transit!` : `Sudah sampai di ${nama}, bersiap turun!`,
+      };
+    }
+    const sebelumId = l.stasiun.length >= 2 ? l.stasiun[l.stasiun.length - 2] : null;
+    if (sebelumId && stasiunDekat === sebelumId) {
+      return {
+        tahap: "sebentar",
+        transit,
+        stasiunId: turunId,
+        nama,
+        pesan: transit ? `1 ${satuan} lagi turun di ${nama} untuk transit!` : `1 ${satuan} lagi turun di ${nama}!`,
+      };
+    }
+  }
+  return null;
+}
+
 type Sisi = {
   ke: string; biaya: number;
   naik?: { jalur: string; layanan: number; ruas: number; maju: boolean; menit: number };

@@ -1,8 +1,10 @@
 "use client";
 // Perencana rute: Dari/Ke, pilihan rute (tercepat / sedikit transit / alternatif), timeline, ikuti perjalanan.
 import { useState } from "react";
-import type { PilihanRute, PrefRute } from "@/lib/rute";
+import type { PengingatTurun, PilihanRute, PrefRute } from "@/lib/rute";
 import type { Opsi } from "@/lib/keberangkatan";
+import { jalurById, jenisBus, INFO_JENIS_BUS } from "@/lib/jaringan";
+import { hitungTarif, rupiah } from "@/lib/tarif";
 import PreferensiRute from "../PreferensiRute";
 import { useRuteFavorit, samaTitik, type TitikLabel } from "@/lib/simpanan";
 import KotakCari from "../KotakCari";
@@ -29,6 +31,7 @@ export default function PanelRute(props: {
   galatIkuti: string;
   lewat: Set<string>;
   dekat: string | null;
+  pengingat?: PengingatTurun | null;
   onStasiun: (id: string) => void;
   onKembali: () => void;
   onPeta: () => void;
@@ -44,8 +47,34 @@ export default function PanelRute(props: {
   const jadwal = useJadwal(r);
   const [pilihMenit, aturPilihMenit] = useState<number | null>(null);
   const [ruteLalu, aturRuteLalu] = useState(r);
+  const [tersalin, aturTersalin] = useState(false);
   if (ruteLalu !== r) { aturRuteLalu(r); aturPilihMenit(null); }
   const opsi: Opsi | null = jadwal.j ? (jadwal.j.opsi.find((o) => o.berangkat === pilihMenit) ?? jadwal.j.opsi[0] ?? null) : null;
+
+  async function bagikanRute() {
+    if (!r || !asal || !tujuan) return;
+    const t = hitungTarif(r);
+    const langkah = r.langkah.map((l, i) => {
+      if (l.jenis === "jalan") return `${i + 1}. ${l.ojek ? "Ojek/angkot" : l.motor ? "Motor" : "Jalan kaki"} (±${l.menit} mnt): ${l.dari} → ${l.ke}`;
+      const j = jalurById(l.jalur)!;
+      const jb = jenisBus(j);
+      const tag = jb ? ` (${INFO_JENIS_BUS[jb].singkat})` : "";
+      return `${i + 1}. Naik ${j.singkat}${tag}: ${l.dari} → ${l.ke} (arah ${l.arah}, ±${l.menit} mnt)`;
+    });
+    const barisTarif = t.jaklingko
+      ? `Perkiraan tarif: ${rupiah(t.total)} (hemat jadi ${rupiah(t.jaklingko.total)} pakai JakLingko)`
+      : `Perkiraan tarif: ${t.total === 0 ? "Rp0 (tap kartu)" : rupiah(t.total)}`;
+    const teks = [`Rute Navo: ${asal.label} → ${tujuan.label} (±${r.menit} mnt)`, ...langkah, barisTarif, location.href].join("\n");
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `Rute ${asal.label} → ${tujuan.label}`, text: teks });
+        return;
+      }
+      await navigator.clipboard.writeText(teks);
+      aturTersalin(true);
+      setTimeout(() => aturTersalin(false), 2200);
+    } catch { /* dibatalkan pengguna */ }
+  }
 
   return (
     <div className="isi">
@@ -89,6 +118,12 @@ export default function PanelRute(props: {
               {jadwal.j && <PilihJam j={jadwal.j} sekarang={jadwal.sekarang} pilih={opsi} onPilih={(o) => aturPilihMenit(o.berangkat)} onSumber={props.onSumber} />}
               {pakaiKereta && <KartuJam r={r} onSumber={props.onSumber} />}
               {pakaiKereta && <InfoCuacaRute r={r} opsi={opsi} sekarang={jadwal.sekarang} />}
+              {props.ikuti && props.pengingat && (
+                <div className={`info-turun${props.pengingat.tahap === "tiba" ? " info-turun--tiba" : ""}`} role="alert">
+                  <span className="info-turun-ikon"><Ikon nama="lonceng" ukuran={18} /></span>
+                  <span><b>{props.pengingat.pesan}</b><small>{props.pengingat.transit ? "Siap-siap pindah moda / peron." : "Periksa barang bawaanmu sebelum pintu terbuka."}</small></span>
+                </div>
+              )}
               <TimelineRute r={r} jadwal={opsi} lewat={props.lewat} dekat={props.dekat} onStasiun={props.onStasiun} />
               <div className="aksi-rute">
                 {pakaiKereta && (
@@ -100,10 +135,13 @@ export default function PanelRute(props: {
                   onClick={() => aturFavRute((l) => sudahFav ? l.filter((f) => !(samaTitik(f.asal, asal!) && samaTitik(f.tujuan, tujuan!))) : [{ asal: asal!, tujuan: tujuan!, kapan: Date.now() }, ...l].slice(0, 20))}>
                   <Ikon nama="hati" ukuran={18} isi={!!sudahFav} />{!pakaiKereta && (sudahFav ? " Tersimpan" : " Simpan")}
                 </button>
+                <button type="button" className="tombol tombol--garis aksi-bagikan" aria-label="Bagikan rute" onClick={bagikanRute}>
+                  <Ikon nama="bagikan" ukuran={18} />{tersalin ? " Tersalin" : ""}
+                </button>
               </div>
               {props.galatIkuti && <p className="cari-galat">{props.galatIkuti}</p>}
               {props.ikuti && !props.galatIkuti && (
-                <p className="info-ikuti">{props.dekat ? "Posisimu ditandai di timeline & peta. Stasiun yang sudah lewat dicoret." : "Menunggu GPS… dekati stasiun pada rute ini."}</p>
+                <p className="info-ikuti">{props.dekat ? "Posisimu ditandai di timeline & peta. Pengingat getar & bunyi aktif 1 stasiun sebelum turun." : "Menunggu GPS… dekati stasiun pada rute ini. Pengingat turun aktif otomatis."}</p>
               )}
               {pakaiKereta && <KartuTarif r={r} onSumber={props.onSumber} />}
               {!pakaiKereta && <p className="catatan-kecil">Lebih cepat tanpa kereta.</p>}

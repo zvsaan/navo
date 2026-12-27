@@ -7,6 +7,7 @@ import { jaringan, jalurById, stasiunById, halte, jalurBus, stasiunRel, type Koo
 import type { Rute } from "@/lib/rute";
 import { kelompok, type Kelompok } from "@/lib/jadwal";
 import { geojsonCuaca, type DataCuaca } from "@/lib/cuaca";
+import { cariFiturWilayah, batasGeometri, geojsonLabelWilayah, type DataWilayah } from "@/lib/wilayah";
 
 export type PropsPeta = {
   fokusJalur: string | null;
@@ -24,6 +25,12 @@ export type PropsPeta = {
   onSiap?: (peta: PetaML) => void;
   /** Lapisan cuaca (peringatan BMKG, pintu air, cuaca per wilayah); null = tidak tampil. */
   cuaca?: DataCuaca | null;
+  /** Lapisan batas daerah GeoJSON (kota/kabupaten + kecamatan saat zoom); null = tidak tampil. */
+  wilayah?: DataWilayah | null;
+  /** Id wilayah (kota atau kecamatan) yang sedang disorot pengguna. */
+  wilayahPilih?: string | null;
+  /** Dipanggil saat pengguna mengetuk poligon daerah di peta. */
+  onWilayah?: (id: string | null) => void;
 };
 
 const GAYA = "https://tiles.openfreemap.org/styles/positron";
@@ -122,11 +129,37 @@ export default function Peta(props: PropsPeta) {
         p.addSource("rute", { type: "geojson", data: kosong });
         p.addSource("rute-titik", { type: "geojson", data: kosong });
         p.addSource("titik", { type: "geojson", data: kosong });
-        for (const id of ["cuaca-area", "cuaca-pintu", "cuaca-wilayah"]) p.addSource(id, { type: "geojson", data: kosong });
+        for (const id of ["wilayah-kota", "wilayah-kota-label", "wilayah-kec", "wilayah-kec-label", "cuaca-area", "cuaca-pintu", "cuaca-wilayah"]) {
+          p.addSource(id, { type: "geojson", data: kosong });
+        }
+
+        // lapisan batas wilayah GeoJSON di paling bawah (di bawah cuaca & jalur transportasi)
+        p.addLayer({ id: "wilayah-kota-isi", type: "fill", source: "wilayah-kota",
+          paint: { "fill-color": ["get", "warna"], "fill-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0.14, 11.7, 0.14, 12.4, 0.08] } });
+        p.addLayer({ id: "wilayah-kec-isi", type: "fill", source: "wilayah-kec", minzoom: 11.5,
+          paint: { "fill-color": ["get", "warna"], "fill-opacity": ["interpolate", ["linear"], ["zoom"], 11.5, 0, 12.1, 0.10] } });
+        p.addLayer({ id: "wilayah-kota-pilih-isi", type: "fill", source: "wilayah-kota", filter: ["==", ["get", "id"], ""],
+          paint: { "fill-color": ["get", "warna"], "fill-opacity": 0.24 } });
+        p.addLayer({ id: "wilayah-kec-pilih-isi", type: "fill", source: "wilayah-kec", minzoom: 11.5, filter: ["==", ["get", "id"], ""],
+          paint: { "fill-color": ["get", "warna"], "fill-opacity": 0.26 } });
+        p.addLayer({ id: "wilayah-kec-garis", type: "line", source: "wilayah-kec", minzoom: 11.5,
+          paint: { "line-color": ["get", "warna"], "line-width": 1.15, "line-dasharray": [3, 2], "line-opacity": ["interpolate", ["linear"], ["zoom"], 11.5, 0, 12.0, 0.72] } });
+        p.addLayer({ id: "wilayah-kota-garis", type: "line", source: "wilayah-kota",
+          paint: { "line-color": ["get", "warna"], "line-width": ["interpolate", ["linear"], ["zoom"], 9, 1.6, 13, 2.4], "line-opacity": 0.78 } });
+        p.addLayer({ id: "wilayah-kota-pilih-garis", type: "line", source: "wilayah-kota", filter: ["==", ["get", "id"], ""],
+          paint: { "line-color": "#1E2B45", "line-width": 2.8, "line-opacity": 0.9 } });
+        p.addLayer({ id: "wilayah-kec-pilih-garis", type: "line", source: "wilayah-kec", filter: ["==", ["get", "id"], ""],
+          paint: { "line-color": "#1E2B45", "line-width": 2.4, "line-opacity": 0.9 } });
 
         // area peringatan BMKG di bawah garis jalur
         p.addLayer({ id: "cuaca-area-isi", type: "fill", source: "cuaca-area", paint: { "fill-color": "#FF6B8B", "fill-opacity": 0.14 } });
         p.addLayer({ id: "cuaca-area-garis", type: "line", source: "cuaca-area", paint: { "line-color": "#FF6B8B", "line-opacity": 0.6, "line-width": 1.2 } });
+        p.addLayer({ id: "wilayah-kota-label", type: "symbol", source: "wilayah-kota-label", maxzoom: 12.4,
+          layout: { "text-field": ["get", "singkat"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 9, 11, 11.5, 13], "text-transform": "uppercase", "text-letter-spacing": 0.05, "text-allow-overlap": false, "text-optional": true },
+          paint: { "text-color": "#1E2B45", "text-halo-color": "#fff", "text-halo-width": 2.2, "text-opacity": ["interpolate", ["linear"], ["zoom"], 11.4, 0.92, 12.3, 0.15] } });
+        p.addLayer({ id: "wilayah-kec-label", type: "symbol", source: "wilayah-kec-label", minzoom: 11.7,
+          layout: { "text-field": ["get", "nama"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 11.7, 10.5, 14, 12.5], "text-allow-overlap": false, "text-optional": true, "text-max-width": 9 },
+          paint: { "text-color": "#2c3d59", "text-halo-color": "#fff", "text-halo-width": 2, "text-opacity": ["interpolate", ["linear"], ["zoom"], 11.7, 0, 12.1, 0.9] } });
         p.addLayer({ id: "cuaca-wilayah-label", type: "symbol", source: "cuaca-wilayah", minzoom: 9,
           layout: { "text-field": ["get", "teks"], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 9, 10, 13, 12], "text-optional": true, "text-allow-overlap": false },
           paint: { "text-color": ["case", ["==", ["get", "hujan"], 1], "#1d6fc9", "#5d6b85"], "text-halo-color": "#fff", "text-halo-width": 1.8 } });
@@ -209,6 +242,24 @@ export default function Peta(props: PropsPeta) {
           p.on("mouseenter", lapis, () => { p.getCanvas().style.cursor = "pointer"; });
           p.on("mouseleave", lapis, () => { p.getCanvas().style.cursor = ""; });
         }
+
+        // klik poligon daerah (kota / kecamatan saat zoom) — tidak menimpa ketukan pada stasiun
+        p.on("click", (e) => {
+          if (!terbaru.current.wilayah || !terbaru.current.onWilayah) return;
+          const kenaStasiun = p.queryRenderedFeatures(e.point, { layers: ["stasiun-titik", "rute-stasiun", "stasiun-label"] });
+          if (kenaStasiun.length) return;
+          const zoom = p.getZoom();
+          const kec = zoom >= 11.7 ? p.queryRenderedFeatures(e.point, { layers: ["wilayah-kec-isi"] }) : [];
+          const kota = p.queryRenderedFeatures(e.point, { layers: ["wilayah-kota-isi"] });
+          const target = kec[0] ?? kota[0];
+          const id = target?.properties?.id as string | undefined;
+          if (id) terbaru.current.onWilayah(terbaru.current.wilayahPilih === id ? null : id);
+          else if (terbaru.current.wilayahPilih) terbaru.current.onWilayah(null);
+        });
+        for (const lapis of ["wilayah-kota-isi", "wilayah-kec-isi"]) {
+          p.on("mouseenter", lapis, () => { if (terbaru.current.wilayah) p.getCanvas().style.cursor = "pointer"; });
+          p.on("mouseleave", lapis, () => { p.getCanvas().style.cursor = ""; });
+        }
         siap.current = true;
         terapkan(true);
         terbaru.current.onSiap?.(p);
@@ -217,8 +268,11 @@ export default function Peta(props: PropsPeta) {
     return () => { batal = true; peta.current?.remove(); peta.current = null; siap.current = false; };
   }, []);
 
-  const sebelumnya = useRef<{ fokus: string | null; rute: Rute | null; stasiun: string | null; pusat: number }>({ fokus: null, rute: null, stasiun: null, pusat: 0 });
+  const sebelumnya = useRef<{ fokus: string | null; rute: Rute | null; stasiun: string | null; wilayah: string | null; pusat: number }>({
+    fokus: null, rute: null, stasiun: null, wilayah: null, pusat: 0,
+  });
   const cuacaLalu = useRef<DataCuaca | null | undefined>(undefined);
+  const wilayahLalu = useRef<DataWilayah | null | undefined>(undefined);
 
   function terapkan(awal = false) {
     const p = peta.current;
@@ -251,6 +305,21 @@ export default function Peta(props: PropsPeta) {
     p.setPaintProperty("stasiun-label", "text-opacity", fokusJalur && !rute ? ["case", ["in", `|${fokusJalur}|`, ["get", "jalurStr"]], 1, 0] : 1);
     p.setFilter("stasiun-pilih", ["==", ["get", "id"], stasiunPilih ?? ""]);
 
+    // lapisan wilayah GeoJSON (kota + kecamatan): muat ulang hanya saat berubah
+    const dataWilayah = terbaru.current.wilayah ?? null;
+    const wilayahPilih = dataWilayah ? (terbaru.current.wilayahPilih ?? null) : null;
+    if (dataWilayah !== wilayahLalu.current) {
+      (p.getSource("wilayah-kota") as GeoJSONSource).setData((dataWilayah?.kota ?? kosong) as never);
+      (p.getSource("wilayah-kota-label") as GeoJSONSource).setData((dataWilayah ? geojsonLabelWilayah(dataWilayah.kota) : kosong) as never);
+      (p.getSource("wilayah-kec") as GeoJSONSource).setData((dataWilayah?.kecamatan ?? kosong) as never);
+      (p.getSource("wilayah-kec-label") as GeoJSONSource).setData((dataWilayah ? geojsonLabelWilayah(dataWilayah.kecamatan) : kosong) as never);
+      wilayahLalu.current = dataWilayah;
+    }
+    const filterWilayah = ["==", ["get", "id"], wilayahPilih ?? ""];
+    for (const id of ["wilayah-kota-pilih-isi", "wilayah-kota-pilih-garis", "wilayah-kec-pilih-isi", "wilayah-kec-pilih-garis"]) {
+      p.setFilter(id, filterWilayah as never);
+    }
+
     // lapisan cuaca: ganti data hanya kalau datanya berubah (setData memicu pemrosesan ulang ubin)
     const cuaca = terbaru.current.cuaca ?? null;
     if (cuaca !== cuacaLalu.current) {
@@ -275,7 +344,7 @@ export default function Peta(props: PropsPeta) {
     const opsiKamera = { padding, duration: awal ? 0 : 700, maxZoom: 15 };
     if (posisiku && pusatkanKe !== lalu.pusat) {
       p.easeTo({ center: posisiku, zoom: Math.max(p.getZoom(), 14), padding, duration: 700 });
-    } else if (awal && !rute && !stasiunPilih && !fokusJalur) {
+    } else if (awal && !rute && !stasiunPilih && !fokusJalur && !wilayahPilih) {
       // tampilan awal: inti jaringan (tanpa ujung jauh Rangkasbitung) tetap terlihat di samping panel
       const b = batas(stasiunRel.filter((s) => s.lon > 106.55).map((s) => [s.lon, s.lat] as Koordinat));
       if (b) p.fitBounds(b, { ...opsiKamera, maxZoom: 12 });
@@ -285,12 +354,18 @@ export default function Peta(props: PropsPeta) {
     } else if (stasiunPilih && stasiunPilih !== lalu.stasiun) {
       const s = stasiunById(stasiunPilih);
       if (s) p.easeTo({ center: [s.lon, s.lat], zoom: Math.max(p.getZoom(), 13.5), padding, duration: 700 });
+    } else if (wilayahPilih && wilayahPilih !== lalu.wilayah && dataWilayah) {
+      const f = cariFiturWilayah(dataWilayah, wilayahPilih);
+      if (f) {
+        const maksZoom = f.properties.tingkat === "kecamatan" ? 13.8 : 11.8;
+        p.fitBounds(batasGeometri(f.geometry), { ...opsiKamera, maxZoom: maksZoom });
+      }
     } else if (fokusJalur && fokusJalur !== lalu.fokus) {
       const j = jalurById(fokusJalur);
       const b = j && batas(j.urutan.map((id) => { const s = stasiunById(id)!; return [s.lon, s.lat] as Koordinat; }));
       if (b) p.fitBounds(b, opsiKamera);
     }
-    sebelumnya.current = { fokus: fokusJalur, rute, stasiun: stasiunPilih, pusat: posisiku ? pusatkanKe : lalu.pusat };
+    sebelumnya.current = { fokus: fokusJalur, rute, stasiun: stasiunPilih, wilayah: wilayahPilih, pusat: posisiku ? pusatkanKe : lalu.pusat };
   }
 
   useEffect(() => { terapkan(); });

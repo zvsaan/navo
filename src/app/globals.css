@@ -116,8 +116,9 @@ button:active:not(:disabled) { transform: scale(.97); }
 .ada-nav .lapis-peta { padding-bottom: calc(96px + var(--aman-b)); }
 .lapis-peta > * { pointer-events: none; }
 .lapis-peta > * > * { pointer-events: auto; }
-.peta-atas { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 10px; }
+.peta-atas { display: grid; grid-template-columns: 48px 1fr 48px; align-items: start; gap: 10px; }
 .peta-atas .sakelar { justify-self: center; }
+.peta-aksi-kanan { display: flex; flex-direction: column; gap: 10px; align-items: center; }
 .peta-bawah { display: flex; flex-direction: column; gap: 12px; }
 .tombol-lokasi {
   align-self: flex-end; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
@@ -965,6 +966,91 @@ button:active:not(:disabled) { transform: scale(.97); }
 .kartu-cuaca-peta { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; }
 .kartu-cuaca-peta-ikon { flex: none; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: var(--biru-muda); color: var(--biru-teks); }
 .kartu-cuaca-peta-ikon--waspada { background: var(--pink-muda); color: #c2405e; }
+
+/* ---------- Lapisan wilayah GeoJSON ---------- */
+.kartu-wilayah {
+  width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 16px;
+}
+.kartu-wilayah-atas { display: flex; align-items: center; gap: 12px; }
+.kartu-wilayah-lencana {
+  flex: none; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center;
+  color: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06);
+}
+.kartu-wilayah-info { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.wilayah-chip-baris { display: flex; gap: 6px; overflow-x: auto; padding: 1px 0; scrollbar-width: none; }
+.wilayah-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px;
+  border-radius: 999px; background: var(--latar); border: 1px solid var(--garis);
+  font-size: 12px; font-weight: 700; color: var(--teks);
+}
+.wilayah-chip i { width: 8px; height: 8px; border-radius: 50%; }
+.wilayah-chip.aktif { background: var(--biru); border-color: var(--biru); color: #fff; }
+.wilayah-stasiun-chip {
+  flex: none; height: 30px; padding: 0 11px; border-radius: 999px;
+  background: var(--biru-muda); color: var(--biru-teks); font-size: 12px; font-weight: 700;
+}
+
+/* ---------- JakLingko, BRT/Non-BRT & Panduan Moda ---------- */
+.kartu-tarif-nilai { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.jaklingko-pil {
+  padding: 3px 9px; border-radius: 999px; background: #e6f6ee; color: #197a52;
+  font-size: 11.5px; font-weight: 800; white-space: nowrap;
+}
+.jaklingko-kotak {
+  display: flex; flex-direction: column; gap: 2px; margin: 0 0 10px; padding: 10px 12px;
+  border-radius: 14px; background: #e8f7f0; color: #186b49;
+}
+.jaklingko-kotak b { font-size: 13px; }
+.jaklingko-kotak small { font-size: 12px; line-height: 1.4; opacity: .9; }
+.tl-tap { margin: 2px 0 6px; font-size: 12px; color: var(--redup-2); }
+.aksi-bagikan { flex: none; padding: 0 14px; }
+.panduan-moda { display: grid; gap: 8px; }
+.panduan-kartu {
+  padding: 12px 14px; border-radius: 16px; background: var(--kartu); box-shadow: var(--bayang-kecil);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.panduan-atas { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.panduan-atas b { font-size: 13.5px; font-weight: 800; }
+.panduan-atas span {
+  flex: none; padding: 2px 8px; border-radius: 999px; background: var(--biru-muda);
+  color: var(--biru-teks); font-size: 11px; font-weight: 700;
+}
+.panduan-kartu p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--redup-2); }
+
+/* ---------- Cuaca di kartu wilayah, daftar stasiun, ongkos bulanan & pengingat turun ---------- */
+.wilayah-cuaca {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 14px;
+  background: var(--biru-muda); color: var(--teks); font-size: 12.5px; font-weight: 600; text-align: left;
+}
+.wilayah-cuaca--waspada { background: var(--pink-muda); color: #c2405e; }
+.wilayah-cuaca > span:not(.cuaca-ikon) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wilayah-cuaca-panah { flex: none; opacity: .6; }
+.wilayah-daftar-stasiun { display: flex; flex-direction: column; gap: 6px; }
+.wilayah-daftar-kepala { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--redup); }
+.wilayah-daftar-kepala button { color: var(--biru-teks); font-size: 12px; font-weight: 700; padding: 2px 6px; }
+.wilayah-daftar-isi { display: flex; flex-wrap: wrap; gap: 6px; max-height: 128px; overflow-y: auto; padding: 2px 0; }
+.wilayah-stasiun-chip--bus { background: var(--latar); color: var(--redup-2); border: 1px solid var(--garis); }
+
+.tarif-komuter {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 6px; padding: 10px 12px;
+  border-radius: 14px; background: var(--latar); border: 1px solid var(--garis);
+}
+.tarif-komuter small { display: block; font-size: 11.5px; color: var(--redup); }
+.tarif-komuter b { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tarif-komuter s { font-size: 11.5px; font-weight: 600; color: var(--redup); }
+.tarif-komuter-hemat { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12px; font-weight: 700; color: #197a52; }
+
+.info-turun {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px;
+  background: #fff4df; color: #7a4b00; border: 1.5px solid #f5cf86;
+}
+.info-turun--tiba { background: var(--pink-muda); color: #b42c4c; border-color: #f9b0c1; }
+.info-turun-ikon {
+  flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .75);
+}
+.info-turun b { display: block; font-size: 14px; font-weight: 800; }
+.info-turun small { display: block; margin-top: 2px; font-size: 12px; opacity: .9; }
 .cw-notif { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 22px; background: var(--kartu); box-shadow: var(--bayang-kecil); }
 .cw-notif-ikon { flex: none; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: var(--biru-muda); color: var(--biru-teks); }
 .cw-notif-ikon--aktif { background: var(--biru); color: #fff; }

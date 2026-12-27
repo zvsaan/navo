@@ -3,6 +3,7 @@ import data from "@/data/jaringan.json";
 
 export type Koordinat = [number, number]; // [lon, lat]
 export type NamaJaringan = "KRL" | "MRT" | "LRTJ" | "LRTJBD" | "TJ";
+export type JenisBus = "brt" | "nonbrt" | "royaltrans" | "mikrotrans" | "bodetabek";
 
 export type Stasiun = { id: string; nama: string; jaringan: NamaJaringan; lon: number; lat: number; jalur: string[]; kode?: string };
 export type Layanan = { id: string; nama: string; stasiun: string[]; segmen: Koordinat[][]; meter: number[] };
@@ -13,6 +14,8 @@ export type Jalur = {
   searah?: boolean;
   /** Royaltrans: bus premium, tarif sendiri */
   premium?: boolean;
+  /** Jenis layanan bus TransJakarta: BRT (koridor), Non-BRT (Metrotrans/Transjabodetabek), Royaltrans, atau Mikrotrans. */
+  jenisBus?: JenisBus;
 };
 export type Transit = { a: string; b: string; menit: number; catatan: string };
 export type Jaringan = { dibuat: string; sumber: string; stasiun: Stasiun[]; jalur: Jalur[]; transit: Transit[] };
@@ -26,6 +29,25 @@ export const LABEL_JARINGAN: Record<NamaJaringan, string> = {
   LRTJBD: "LRT Jabodebek",
   TJ: "TransJakarta",
 };
+
+/** Penjelasan singkat tiap jenis bus TransJakarta supaya pengguna tidak tertukar BRT / Non-BRT / Mikrotrans. */
+export const INFO_JENIS_BUS: Record<JenisBus, { singkat: string; label: string; caraTap: string }> = {
+  brt: { singkat: "BRT", label: "BRT · Jalur khusus", caraTap: "Tap di gate halte · pindah koridor di halte sama gratis" },
+  nonbrt: { singkat: "Non-BRT", label: "Non-BRT · Jalan biasa", caraTap: "Naik dari trotoar · tap kartu di dalam bus" },
+  royaltrans: { singkat: "Premium", label: "Royaltrans · Premium", caraTap: "Bus premium duduk semua · Rp20.000" },
+  mikrotrans: { singkat: "Mikrotrans", label: "Mikrotrans · Rp0", caraTap: "Angkot AC pengumpan · gratis tapi wajib tap kartu" },
+  bodetabek: { singkat: "Bus Kota", label: "Bus Kota Penyangga", caraTap: "Naik dari halte/plang kota · bayar kartu uang elektronik / QRIS" },
+};
+
+/** Ambil jenis bus untuk jalur TJ/Bus (fallback aman kalau data lama belum punya field jenisBus). */
+export function jenisBus(j: Pick<Jalur, "id" | "jaringan" | "premium" | "jenisBus">): JenisBus | null {
+  if (j.jaringan !== "TJ") return null;
+  if (j.jenisBus) return j.jenisBus;
+  if (j.id.startsWith("jak-")) return "mikrotrans";
+  if (/^(tayo|depok|bekasi|bogor)-/.test(j.id)) return "bodetabek";
+  if (j.premium) return "royaltrans";
+  return /^tj-\d+$/.test(j.id) ? "brt" : "nonbrt";
+}
 
 const petaStasiun = new Map(jaringan.stasiun.map((s) => [s.id, s]));
 const petaJalur = new Map(jaringan.jalur.map((j) => [j.id, j]));
