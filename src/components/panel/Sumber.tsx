@@ -2,12 +2,51 @@
 // Halaman "Sumber data": kartu ringkas + tab (Tarif / Jam operasi / Peta / Cek resmi), semua sumber bisa diklik.
 import { useEffect, useState } from "react";
 import { jaringan, jalurById } from "@/lib/jaringan";
+import { DAFTAR_KELOMPOK, kelompok, LABEL_KELOMPOK, type Kelompok } from "@/lib/jadwal";
 import { keMenit } from "@/lib/layanan";
 import { JAM, tampilJam, waktuWib } from "@/lib/operasional";
 import { ATURAN_TARIF } from "@/lib/tarif";
 import { DIPERIKSA, GRUP_SUMBER, SUMBER, type IdSumber, type Sumber as TSumber } from "@/lib/sumber";
 import Kepala from "../Kepala";
 import Ikon, { type NamaIkon } from "../Ikon";
+
+const PER_HAL_JAM = 10;
+const PER_HAL_SUMBER = 5;
+const PER_HAL_RELASI = 12;
+
+function Paginasi({
+  halaman,
+  totalHalaman,
+  mulai,
+  akhir,
+  total,
+  onUbah,
+}: {
+  halaman: number;
+  totalHalaman: number;
+  mulai: number;
+  akhir: number;
+  total: number;
+  onUbah: (h: number) => void;
+}) {
+  if (totalHalaman <= 1) return null;
+  return (
+    <nav className="paginasi" aria-label="Navigasi halaman">
+      <button type="button" className="paginasi-btn" disabled={halaman <= 1} onClick={() => onUbah(halaman - 1)} aria-label="Halaman sebelumnya">
+        <Ikon nama="kembali" ukuran={15} />
+        <span>Sebelumnya</span>
+      </button>
+      <span className="paginasi-info" aria-live="polite">
+        <b>{halaman} / {totalHalaman}</b>
+        <small>{mulai + 1}–{akhir} dari {total}</small>
+      </span>
+      <button type="button" className="paginasi-btn" disabled={halaman >= totalHalaman} onClick={() => onUbah(halaman + 1)} aria-label="Halaman berikutnya">
+        <span>Berikutnya</span>
+        <Ikon nama="maju" ukuran={15} />
+      </button>
+    </nav>
+  );
+}
 
 const domain = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 const inisial = (teks: string) => teks.replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((k) => k[0]).join("").toUpperCase();
@@ -25,47 +64,156 @@ export function KartuSumber({ s }: { s: TSumber }) {
   );
 }
 
-export const DaftarSumber = ({ id, judul = "Dibaca dari" }: { id: string; judul?: string }) => (
-  <div className="sumber-daftar">
-    <h3 className="sumber-subjudul">{judul}</h3>
-    {GRUP_SUMBER.find((g) => g.id === id)!.sumber.map((k) => <KartuSumber key={k} s={SUMBER[k]} />)}
-  </div>
-);
+export function DaftarSumber({ id, judul = "Dibaca dari", perHalaman = PER_HAL_SUMBER }: { id: string; judul?: string; perHalaman?: number }) {
+  const [halaman, setHalaman] = useState(1);
+  const daftar = GRUP_SUMBER.find((g) => g.id === id)!.sumber;
+  const totalHalaman = Math.max(1, Math.ceil(daftar.length / perHalaman));
+  const hal = Math.min(halaman, totalHalaman);
+  const mulai = (hal - 1) * perHalaman;
+  const akhir = Math.min(mulai + perHalaman, daftar.length);
+  return (
+    <div className="sumber-daftar">
+      <div className="sumber-subjudul-baris">
+        <h3 className="sumber-subjudul">{judul}</h3>
+        <span className="sumber-hitung">{daftar.length} sumber</span>
+      </div>
+      {daftar.slice(mulai, akhir).map((k) => <KartuSumber key={k} s={SUMBER[k]} />)}
+      <Paginasi halaman={hal} totalHalaman={totalHalaman} mulai={mulai} akhir={akhir} total={daftar.length} onUbah={setHalaman} />
+    </div>
+  );
+}
 
-// ---- jam operasi: batang 24 jam ----
+// ---- jam operasi: batang 24 jam + filter moda + pagination + catatan terkelompok ----
 const AWAL = 3 * 60, AKHIR = 24 * 60;
 const posisi = (m: number) => `${((Math.min(Math.max(m, AWAL), AKHIR) - AWAL) / (AKHIR - AWAL)) * 100}%`;
 
 function BatangJam() {
   const [kini, setKini] = useState<number | null>(null);
+  const [filter, setFilter] = useState<"semua" | Kelompok>("semua");
+  const [halaman, setHalaman] = useState(1);
+
   useEffect(() => {
     const atur = () => { const w = waktuWib(new Date()); setKini(w.jam * 60 + w.menit); };
     atur();
     const t = setInterval(atur, 60_000);
     return () => clearInterval(t);
   }, []);
+
+  const jalurTersaring = filter === "semua" ? jaringan.jalur : jaringan.jalur.filter((j) => kelompok(j.id) === filter);
+  const totalHalaman = Math.max(1, Math.ceil(jalurTersaring.length / PER_HAL_JAM));
+  const hal = Math.min(halaman, totalHalaman);
+  const mulai = (hal - 1) * PER_HAL_JAM;
+  const akhir = Math.min(mulai + PER_HAL_JAM, jalurTersaring.length);
+  const baris = jalurTersaring.slice(mulai, akhir);
+
+  // Gabungkan catatan dengan teks yang sama agar tidak berulang puluhan kali (mis. Transjabodetabek D11/D21/B11...)
+  const grupCatatan = new Map<string, { warna: string; nama: string[]; teks: string }>();
+  for (const j of jalurTersaring) {
+    const teks = JAM[j.id].catatan;
+    if (!/berbeda|belum|hanya/.test(teks)) continue;
+    const ada = grupCatatan.get(teks);
+    if (ada) ada.nama.push(j.singkat);
+    else grupCatatan.set(teks, { warna: j.warna, nama: [j.singkat], teks });
+  }
+  const daftarCatatan = [...grupCatatan.values()];
+
+  const pilihFilter = (k: "semua" | Kelompok) => {
+    setFilter(k);
+    setHalaman(1);
+  };
+
   return (
-    <div className="jam-kartu">
-      <div className="jam-lapis jam-skala" aria-hidden="true">
-        {[3, 6, 9, 12, 15, 18, 21, 24].map((h) => <span key={h} style={{ left: posisi(h * 60) }}>{String(h).padStart(2, "0")}</span>)}
+    <>
+      <div className="sumber-daftar">
+        <div className="chip-filter" role="tablist" aria-label="Filter moda jam operasi">
+          <button type="button" role="tab" aria-selected={filter === "semua"} className={filter === "semua" ? "aktif" : ""} onClick={() => pilihFilter("semua")}>
+            Semua <span>{jaringan.jalur.length}</span>
+          </button>
+          {DAFTAR_KELOMPOK.map((k) => {
+            const jml = jaringan.jalur.filter((j) => kelompok(j.id) === k).length;
+            return (
+              <button key={k} type="button" role="tab" aria-selected={filter === k} className={filter === k ? "aktif" : ""} onClick={() => pilihFilter(k)}>
+                {LABEL_KELOMPOK[k]} <span>{jml}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="jam-kartu">
+          <div className="jam-lapis jam-skala" aria-hidden="true">
+            {[3, 6, 9, 12, 15, 18, 21, 24].map((h) => <span key={h} style={{ left: posisi(h * 60) }}>{String(h).padStart(2, "0")}</span>)}
+          </div>
+          <ul className="jam-baris">
+            {baris.map((j) => {
+              const jam = JAM[j.id];
+              const a = keMenit(jam.mulai), b = keMenit(jam.selesai);
+              const buka = kini !== null && kini >= a && kini <= b;
+              return (
+                <li key={j.id}>
+                  <span className="jam-nama"><i style={{ background: j.warna }} />{j.singkat}</span>
+                  <span className="jam-trek" title={jam.catatan}>
+                    <span className="jam-isi" style={{ left: posisi(a), right: `calc(100% - ${posisi(b)})` }} />
+                  </span>
+                  <span className={`jam-angka ${buka ? "" : "jam-angka--tutup"}`}>{tampilJam(jam.mulai)}<br />{tampilJam(jam.selesai)}</span>
+                </li>
+              );
+            })}
+          </ul>
+          {kini !== null && kini >= AWAL && <div className="jam-lapis jam-lapis--kini" aria-hidden="true"><span className="jam-kini" style={{ left: posisi(kini) }}><em>Sekarang</em></span></div>}
+        </div>
+
+        <Paginasi halaman={hal} totalHalaman={totalHalaman} mulai={mulai} akhir={akhir} total={jalurTersaring.length} onUbah={setHalaman} />
       </div>
-      <ul className="jam-baris">
-        {jaringan.jalur.map((j) => {
-          const jam = JAM[j.id];
-          const a = keMenit(jam.mulai), b = keMenit(jam.selesai);
-          const buka = kini !== null && kini >= a && kini <= b;
-          return (
-            <li key={j.id}>
-              <span className="jam-nama"><i style={{ background: j.warna }} />{j.singkat}</span>
-              <span className="jam-trek" title={jam.catatan}>
-                <span className="jam-isi" style={{ left: posisi(a), right: `calc(100% - ${posisi(b)})` }} />
-              </span>
-              <span className={`jam-angka ${buka ? "" : "jam-angka--tutup"}`}>{tampilJam(jam.mulai)}<br />{tampilJam(jam.selesai)}</span>
-            </li>
-          );
-        })}
-      </ul>
-      {kini !== null && kini >= AWAL && <div className="jam-lapis jam-lapis--kini" aria-hidden="true"><span className="jam-kini" style={{ left: posisi(kini) }}><em>Sekarang</em></span></div>}
+
+      {daftarCatatan.length > 0 && (
+        <ul className="jam-catatan">
+          {daftarCatatan.map((c) => {
+            const ringkasNama = c.nama.length > 6 ? `${c.nama.slice(0, 6).join(", ")} +${c.nama.length - 6} lainnya` : c.nama.join(", ");
+            return (
+              <li key={c.teks}>
+                <i style={{ background: c.warna }} />
+                <span><b>{ringkasNama}:</b> {c.teks}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
+
+const SEMUA_RELASI = jaringan.jalur.flatMap((j) =>
+  j.relasi.map((r, i) => ({
+    id: r,
+    warna: jalurById(j.id)!.warna,
+    nama: `${j.singkat}${j.relasi.length > 1 ? ` ${i + 1}` : ""}`,
+  }))
+);
+
+function DaftarRelasiOsm() {
+  const [halaman, setHalaman] = useState(1);
+  const totalHalaman = Math.max(1, Math.ceil(SEMUA_RELASI.length / PER_HAL_RELASI));
+  const hal = Math.min(halaman, totalHalaman);
+  const mulai = (hal - 1) * PER_HAL_RELASI;
+  const akhir = Math.min(mulai + PER_HAL_RELASI, SEMUA_RELASI.length);
+
+  return (
+    <div className="sumber-daftar">
+      <div className="sumber-subjudul-baris">
+        <h3 className="sumber-subjudul">Data jalur di OpenStreetMap</h3>
+        <span className="sumber-hitung">{SEMUA_RELASI.length} relasi</span>
+      </div>
+      <div className="relasi-grid">
+        {SEMUA_RELASI.slice(mulai, akhir).map((item) => (
+          <a key={item.id} className="relasi-chip" href={`https://www.openstreetmap.org/relation/${item.id}`} target="_blank" rel="noopener noreferrer"
+            style={{ "--w": item.warna } as React.CSSProperties}>
+            <i />
+            <span><b>{item.nama}</b><small>#{item.id}</small></span>
+            <Ikon nama="luar" ukuran={14} />
+          </a>
+        ))}
+      </div>
+      <Paginasi halaman={hal} totalHalaman={totalHalaman} mulai={mulai} akhir={akhir} total={SEMUA_RELASI.length} onUbah={setHalaman} />
     </div>
   );
 }
@@ -180,11 +328,6 @@ export default function Sumber({ onKembali, tabAwal = "tarif" }: { onKembali: ()
         {tab === "jam" && (
           <>
             <BatangJam />
-            <ul className="jam-catatan">
-              {jaringan.jalur.filter((j) => /berbeda|belum|hanya/.test(JAM[j.id].catatan)).map((j) => (
-                <li key={j.id}><i style={{ background: j.warna }} /><span><b>{j.singkat}:</b> {JAM[j.id].catatan}</span></li>
-              ))}
-            </ul>
             <DaftarSumber id="jam" />
             <DaftarSumber id="jadwal" judul="Jadwal & perubahan GAPEKA 2026" />
           </>
@@ -192,23 +335,8 @@ export default function Sumber({ onKembali, tabAwal = "tarif" }: { onKembali: ()
 
         {tab === "peta" && (
           <>
-            <div className="sumber-daftar">
-              <h3 className="sumber-subjudul">Peta & pencarian</h3>
-              {GRUP_SUMBER.find((g) => g.id === "peta")!.sumber.map((k) => <KartuSumber key={k} s={SUMBER[k]} />)}
-            </div>
-            <div className="sumber-daftar">
-              <h3 className="sumber-subjudul">Data rel tiap jalur di OpenStreetMap</h3>
-              <div className="relasi-grid">
-                {jaringan.jalur.flatMap((j) => j.relasi.map((r, i) => (
-                  <a key={r} className="relasi-chip" href={`https://www.openstreetmap.org/relation/${r}`} target="_blank" rel="noopener noreferrer"
-                    style={{ "--w": jalurById(j.id)!.warna } as React.CSSProperties}>
-                    <i />
-                    <span><b>{j.singkat}{j.relasi.length > 1 ? ` ${i + 1}` : ""}</b><small>#{r}</small></span>
-                    <Ikon nama="luar" ukuran={14} />
-                  </a>
-                )))}
-              </div>
-            </div>
+            <DaftarSumber id="peta" judul="Peta & pencarian" />
+            <DaftarRelasiOsm />
           </>
         )}
 
