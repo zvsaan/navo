@@ -25,7 +25,7 @@ import { useTema } from "@/lib/tema";
 import { tanggalRencana, WAKTU_SEKARANG, type RencanaWaktu } from "@/lib/operasional";
 import { stasiunIdTerdampak } from "@/lib/cuaca";
 import { stasiunById, jalurById, jalurBus, halte, namaUnik } from "@/lib/jaringan";
-import { pilihanRute, koordinatTitik } from "@/lib/rute";
+import { pilihanRute, koordinatTitik, type PilihanRute } from "@/lib/rute";
 import { useRiwayat, usePrefRute, samaTitik, type TitikLabel } from "@/lib/simpanan";
 import { rapikanPref } from "./PreferensiRute";
 import { kelompok } from "@/lib/jadwal";
@@ -59,6 +59,7 @@ export default function Aplikasi() {
   const [asal, setAsal] = useState<TitikLabel | null>(null);
   const [tujuan, setTujuan] = useState<TitikLabel | null>(null);
   const [aktif, setAktif] = useState(0);
+  const [ruteKhusus, setRuteKhusus] = useState<PilihanRute[] | null>(null);
   const [stasiunPeta, setStasiunPeta] = useState<string | null>(null);
   const [fokusLegenda, setFokusLegenda] = useState<string | null>(null);
   const [mode, setMode] = useState<ModePeta>("skema");
@@ -158,7 +159,7 @@ export default function Aplikasi() {
       // kembali ke halaman rute/peta lama: pulihkan asal-tujuan & jalur yang tertulis di alamatnya
       const atas = t[t.length - 1];
       if (atas.j === "rute" || (atas.j === "peta" && atas.fokus === "rute")) {
-        if (!samaT(ktx.current.asal, h.asal) || !samaT(ktx.current.tujuan, h.tujuan)) { setAsal(h.asal); setTujuan(h.tujuan); setAktif(0); }
+        if (!samaT(ktx.current.asal, h.asal) || !samaT(ktx.current.tujuan, h.tujuan)) { setAsal(h.asal); setTujuan(h.tujuan); setAktif(0); setRuteKhusus(null); }
       } else if (atas.j === "peta") { setFokusLegenda(h.jalurPeta); if (h.jalurPeta) setLapisan(kelompok(h.jalurPeta)); }
     };
     window.addEventListener("popstate", pop);
@@ -182,15 +183,18 @@ export default function Aplikasi() {
   // ----- rute & lokasi -----
   const [prefMentah, aturPref] = usePrefRute();
   const pref = useMemo(() => rapikanPref(prefMentah), [prefMentah]);
-  const pilihan = useMemo(() => (asal && tujuan ? pilihanRute(asal, tujuan, pref, waktuBerangkat) : []), [asal, tujuan, pref, waktuBerangkat]);
+  const pilihan = useMemo(
+    () => (ruteKhusus ?? (asal && tujuan ? pilihanRute(asal, tujuan, pref, waktuBerangkat) : [])),
+    [ruteKhusus, asal, tujuan, pref, waktuBerangkat],
+  );
   const rute = pilihan[Math.min(aktif, pilihan.length - 1)] ?? null;
 
   const { ikuti, posisiku, lewat, dekat, pengingat, galatIkuti, mulaiIkuti, berhentiIkuti } = useIkutiRute(rute);
   const { lokasiku, pusat, lokasiSaya, terdekat } = useLokasiPeta(mode, setMode, setPesan, (id) => buka({ j: "stasiun", id }));
 
-  function aturRute(a: TitikLabel | null, t: TitikLabel | null, pilihanKe = 0) {
+  function aturRute(a: TitikLabel | null, t: TitikLabel | null, pilihanKe = 0, khusus: PilihanRute[] | null = null) {
     if (ikuti) berhentiIkuti();
-    setAsal(a); setTujuan(t); setAktif(pilihanKe);
+    setAsal(a); setTujuan(t); setAktif(pilihanKe); setRuteKhusus(khusus);
     if (a && t && a.label !== "Lokasimu" && t.label !== "Lokasimu") {
       aturRiwayat((l) => [{ asal: a, tujuan: t, kapan: Date.now() }, ...l.filter((x) => !(samaTitik(x.asal, a) && samaTitik(x.tujuan, t)))].slice(0, 15));
     }
@@ -280,9 +284,9 @@ export default function Aplikasi() {
       asal={asal} tujuan={tujuan}
       onAsal={(t) => aturRute(t, tujuan)} onTujuan={(t) => aturRute(asal, t)} onTukar={() => aturRute(tujuan, asal)}
       pilihan={pilihan} aktif={Math.min(aktif, Math.max(0, pilihan.length - 1))}
-      pref={pref} onPref={(p) => { if (ikuti) berhentiIkuti(); setAktif(0); aturPref(() => p); }}
+      pref={pref} onPref={(p) => { if (ikuti) berhentiIkuti(); setRuteKhusus(null); setAktif(0); aturPref(() => p); }}
       rencanaWaktu={rencanaWaktu}
-      onRencanaWaktu={(w) => { setAktif(0); setRencanaWaktu(w); }}
+      onRencanaWaktu={(w) => { setRuteKhusus(null); setAktif(0); setRencanaWaktu(w); }}
       waktuBerangkat={waktuBerangkat}
       onAktif={(i) => { if (ikuti) berhentiIkuti(); setAktif(i); }}
       fokusKe={h.fokusKe}
@@ -291,7 +295,7 @@ export default function Aplikasi() {
       onKembali={kembali} onPeta={bukaPetaRute} onSumber={() => buka({ j: "sumber" })}
     />;
   } else if (h.j === "tanya") {
-    isi = <Tanya onKembali={kembali} onLihat={(a, t, k) => { aturRute(a, t, k); bukaPetaRute(); }} />;
+    isi = <Tanya onKembali={kembali} onLihat={(a, t, k, r) => { aturRute(a, t, k, r ?? null); bukaPetaRute(); }} />;
   } else if (h.j === "jadwal") {
     isi = h.id
       ? <PapanJadwal key={h.id} id={h.id} onKembali={kembali} onDetail={(id) => buka({ j: "stasiun", id })} onSumber={() => buka({ j: "sumber", tab: "jam" })} />

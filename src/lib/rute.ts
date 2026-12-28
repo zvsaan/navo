@@ -361,14 +361,20 @@ const MAKS_PILIHAN = 3;
 
 const MODA_PILIHAN: Kelompok[] = ["krl", "mrt", "lrt", "tj", "mikrotrans", "bodetabek"];
 
-/** Rute yang sengaja lewat moda tertentu (orang minta "naik TJ"), atau null kalau moda itu memang tidak terpakai. */
-export function ruteLewat(asal: Titik, tujuan: Titik, k: Kelompok): PilihanRute | null {
+/** Rute yang sengaja lewat moda tertentu (orang minta "naik TJ" / "full TJ"), atau null kalau tidak ada. */
+export function ruteLewat(asal: Titik, tujuan: Titik, k: Kelompok, eksklusif = false): PilihanRute | null {
   if ([asal, tujuan].some((t) => t.jenis === "stasiun" && !stasiunById(t.id))) return null;
-  const r = cariRute(asal, tujuan, "cepat", new Set(), k);
-  if (r && modaRute(r).includes(k)) return { ...r, label: labelModa(modaRute(r)) };
-  // kalah cepat dari moda lain: cari yang hanya memakai moda itu (+ jalan/ojek di ujung)
+  if (!eksklusif) {
+    const r = cariRute(asal, tujuan, "cepat", new Set(), k);
+    if (r && modaRute(r).includes(k)) return { ...r, label: labelModa(modaRute(r)) };
+  }
+  // khusus 1 moda (atau kalah cepat dari moda lain): cari yang hanya memakai moda itu (+ jalan/ojek di ujung)
   const lain = MODA_PILIHAN.filter((x) => x !== k);
-  return pilihanRute(asal, tujuan, { akses: "otomatis", hindari: [...lain] }).find((p) => !p.abaikanHindari && modaRute(p).includes(k)) ?? null;
+  return pilihanRute(asal, tujuan, { akses: "otomatis", hindari: [...lain] }).find((p) => {
+    if (p.abaikanHindari) return false;
+    const m = modaRute(p);
+    return eksklusif ? m.length > 0 && m.every((x) => x === k) : m.includes(k);
+  }) ?? null;
 }
 
 /** Tarif efektif perjalanan (memakai batas integrasi JakLingko bila lebih hemat). */

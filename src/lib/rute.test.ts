@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cariRute, pilihanRute, ruteLewat, menitOjek, pengingatTurun, BATAS_JALAN, type Titik, type Langkah } from "./rute";
+import { cariRute, pilihanRute, ruteLewat, modaRute, menitOjek, pengingatTurun, BATAS_JALAN, type Titik, type Langkah } from "./rute";
 import { hitungTarif } from "./tarif";
 import { cariStasiun, jaringan, stasiunById, namaUnik, stasiunYakin } from "./jaringan";
 
@@ -270,6 +270,12 @@ test("mode 'murah' mencari rute lebih hemat & pilihanRute menandai opsi termurah
 test("ruteLewat mendukung moda Bus Kota Bodetabek", () => {
   const r = ruteLewat({ jenis: "stasiun", id: "tj-terminal-depok-baru" }, { jenis: "stasiun", id: "tj-stasiun-lrt-harjamukti-1" }, "bodetabek");
   assert.ok(r && r.jalur.includes("depok-k1"), r?.jalur.join(","));
+});
+
+test("ruteLewat mode eksklusif (full 1 moda) tidak mencampur moda lain", () => {
+  const r = ruteLewat(pamulang, { jenis: "stasiun", id: id("tebet") }, "tj", true);
+  assert.ok(r, "harus menemukan rute full TransJakarta Pamulang → Tebet");
+  assert.deepEqual(modaRute(r!), ["tj"], `harus murni TJ, bukan ${modaRute(r!).join("+")}`);
 });
 
 test("geometri segmen bus & Mikrotrans mengikuti lekukan jalan OSM (tidak jatuh ke garis lurus)", () => {

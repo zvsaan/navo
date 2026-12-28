@@ -17,6 +17,7 @@ const SkemaMaksud = z.object({
   asal: z.string().nullable(),
   tujuan: z.string().nullable(),
   naik: z.enum(["krl", "mrt", "lrt", "tj", "mikrotrans", "bodetabek"]).nullable().optional(),
+  eksklusif: z.boolean().nullable().optional(),
 });
 
 export type JawabanAsisten = {
@@ -149,8 +150,9 @@ export async function tanyaAsisten(riwayat: PesanAI[], lokasi?: { lon: number; l
       'Kalau pesan terakhir mengulang, mengoreksi, atau memprotes permintaan rute sebelumnya (mis. "masa ga ada Jurangmangu?", "maksudnya yang di Bekasi"), maksud tetap "rute"; ambil asal/tujuan dari percakapan dan pakai koreksinya.',
       "asal & tujuan: tulis nama stasiun/tempat/daerah seperti yang dimaksud (boleh lengkapi dari percakapan sebelumnya). Tambahkan nama kota/daerah kalau disebut. Jabarkan singkatan tempat yang umum (UT = Universitas Terbuka, UI = Universitas Indonesia, Tangsel = Tangerang Selatan, Jaksel = Jakarta Selatan, MKG = Mall Kelapa Gading). Untuk stasiun cukup namanya, tanpa kata \"Stasiun\"/\"KRL\".",
       'naik: "krl"|"mrt"|"lrt"|"tj"|"mikrotrans"|"bodetabek" kalau ia minta naik moda tertentu (TransJakarta/busway = "tj", Mikrotrans/angkot JakLingko/JAK = "mikrotrans", Bus Tayo/Trans Depok/BisKita Bekasi/Trans Pakuan Bogor = "bodetabek"), selain itu null.',
+      'eksklusif: true kalau ia tegas minta HANYA/FULL/CUMA naik moda itu saja tanpa dicampur moda lain (mis. "full transjakarta", "cuma KRL", "naik MRT saja"), selain itu false.',
       'asal = null kalau ia bilang "dari sini", "lokasi saya", atau tidak menyebut asal.',
-      'Jawab HANYA JSON: {"maksud": "rute"|"info"|"cuaca"|"lain", "asal": string|null, "tujuan": string|null, "naik": string|null}',
+      'Jawab HANYA JSON: {"maksud": "rute"|"info"|"cuaca"|"lain", "asal": string|null, "tujuan": string|null, "naik": string|null, "eksklusif": boolean}',
     ].join("\n"),
     terakhir,
     SkemaMaksud,
@@ -170,10 +172,18 @@ export async function tanyaAsisten(riwayat: PesanAI[], lokasi?: { lon: number; l
     let catatanMinta = "";
     if (maksud.naik) {
       const k = maksud.naik, nama = LABEL_KELOMPOK[k];
-      const ada = rute.find((r) => modaRute(r).includes(k)) ?? ruteLewat(asal, tujuan, k);
+      const hanyaModa = Boolean(maksud.eksklusif);
+      const cocok = (r: PilihanRute) => {
+        const m = modaRute(r);
+        return hanyaModa ? m.length > 0 && m.every((x) => x === k) : m.includes(k);
+      };
+      const ada = rute.find(cocok) ?? ruteLewat(asal, tujuan, k, hanyaModa) ?? (hanyaModa ? ruteLewat(asal, tujuan, k, false) : null);
       if (ada) rute = [ada, ...rute.filter((r) => r !== ada)].slice(0, 3);
+      const murni = Boolean(ada && modaRute(ada).every((x) => x === k));
       catatanMinta = ada
-        ? `Orang ini minta naik ${nama}: jelaskan opsi pertama di FAKTA (memakai ${nama}). Kalau opsi lain di FAKTA jauh lebih cepat, sebut perbandingan waktunya dalam satu kalimat.`
+        ? hanyaModa && !murni
+          ? `Orang ini minta FULL ${nama}, tapi tidak ada rute murni ${nama} saja — jadi jelaskan opsi pertama di FAKTA yang paling banyak memakai ${nama} dan sampaikan jujur bahwa tetap perlu disambung moda lain.`
+          : `Orang ini minta naik ${hanyaModa ? `full ${nama}` : nama}: jelaskan opsi pertama di FAKTA (memakai ${nama}). Kalau opsi lain di FAKTA jauh lebih cepat, sebut perbandingan waktunya dalam satu kalimat.`
         : `Orang ini minta naik ${nama}, tapi tidak ada rute masuk akal yang memakai ${nama}. Bilang itu terus terang, lalu tawarkan rute di FAKTA.`;
     }
     if (!rute.length) return { teks: "Maaf, aku tidak menemukan rute kereta untuk perjalanan itu.", asal, tujuan };

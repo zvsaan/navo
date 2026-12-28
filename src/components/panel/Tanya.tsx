@@ -19,7 +19,7 @@ type Pesan = {
 
 const KOSONG: string[] = [];
 
-export default function Tanya({ onLihat, onKembali }: { onLihat: (asal: TitikLabel, tujuan: TitikLabel, aktif: number) => void; onKembali: () => void }) {
+export default function Tanya({ onLihat, onKembali }: { onLihat: (asal: TitikLabel, tujuan: TitikLabel, aktif: number, rute?: PilihanRute[]) => void; onKembali: () => void }) {
   const [masuk, setMasuk] = useState<boolean | null>(null);
   const [pesan, setPesan] = useState<Pesan[]>([]);
   const [teks, setTeks] = useState("");
@@ -104,7 +104,7 @@ export default function Tanya({ onLihat, onKembali }: { onLihat: (asal: TitikLab
             {p.rute && p.asal && p.tujuan && (
               <div className="chat-rute">
                 {p.rute.map((r, k) => (
-                  <button key={k} type="button" className="chat-rute-kartu" onClick={() => onLihat(p.asal!, p.tujuan!, k)}>
+                  <button key={k} type="button" className="chat-rute-kartu" onClick={() => onLihat(p.asal!, p.tujuan!, k, p.rute!)}>
                     <span className="label-pilihan">{r.label}</span>
                     <RingkasRute r={r} />
                     <span className="chat-rute-lihat"><Ikon nama="peta" ukuran={15} /> Lihat di peta</span>
