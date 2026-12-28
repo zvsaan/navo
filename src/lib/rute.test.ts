@@ -272,10 +272,16 @@ test("ruteLewat mendukung moda Bus Kota Bodetabek", () => {
   assert.ok(r && r.jalur.includes("depok-k1"), r?.jalur.join(","));
 });
 
-test("ruteLewat mode eksklusif (full 1 moda) tidak mencampur moda lain", () => {
+test("ruteLewat mode eksklusif (full 1 moda) tidak mencampur moda lain & naik dari halte terdekat", () => {
   const r = ruteLewat(pamulang, { jenis: "stasiun", id: id("tebet") }, "tj", true);
   assert.ok(r, "harus menemukan rute full TransJakarta Pamulang → Tebet");
   assert.deepEqual(modaRute(r!), ["tj"], `harus murni TJ, bukan ${modaRute(r!).join("+")}`);
+
+  const pondokCabe: Titik = { jenis: "tempat", nama: "Pondok Cabe", lon: 106.759, lat: -6.3415 };
+  const rPc = ruteLewat(pondokCabe, { jenis: "stasiun", id: id("tebet") }, "tj", true);
+  assert.ok(rPc);
+  const naikPertama = rPc!.langkah.find((l) => l.jenis === "naik");
+  assert.equal(naikPertama?.dari, "Pool BMP Ciputat", "harus naik dari terminal terdekat, bukan ojek jauh meloncati halte S22");
 });
 
 test("geometri segmen bus & Mikrotrans mengikuti lekukan jalan OSM (tidak jatuh ke garis lurus)", () => {

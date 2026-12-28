@@ -232,7 +232,14 @@ export function cariRute(asal: Titik, tujuan: Titik, mode: ModeRute = "cepat", h
   const dist = new Map<string, number>();
   const asalnya = new Map<string, { sebelum?: string; sisi?: Sisi; awal?: Awal }>();
   const q = new Antrian();
-  const aksesBiaya = (x: Awal) => (mode === "murah" && x.cara === "ojek" ? x.menitJalan * 2.5 : x.menitJalan);
+  // Ojek berbayar (dan motor) diberi bobot lebih tinggi di skor Dijkstra agar router tidak meloncati
+  // halte/stasiun terdekat dengan ojek jauh hanya demi menghemat beberapa menit di jalur bus yang sama.
+  const aksesBiaya = (x: Awal) =>
+    x.cara === "ojek"
+      ? (mode === "murah" ? x.menitJalan * 2.8 + 6 : x.menitJalan * 2.0 + 4)
+      : x.cara === "motor"
+        ? x.menitJalan * 1.35
+        : x.menitJalan;
   for (const a of awal) {
     const s = stasiunById(a.stasiun)!;
     for (const jid of s.jalur) {
