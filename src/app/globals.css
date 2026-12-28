@@ -378,7 +378,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 .b-korsel-slide { flex: 0 0 100%; display: flex; scroll-snap-align: start; scroll-snap-stop: always; }
 .b-korsel-slide > * { flex: 1; }
 .b-korsel-titik { display: flex; justify-content: center; }
-.b-korsel-titik button { padding: 8px 3px; }
+.b-korsel-titik button { padding: 6px 3px; }
 .b-korsel-titik span { display: block; width: 7px; height: 7px; border-radius: 999px; background: var(--biru-muda-2); transition: width .25s, background .25s; }
 .b-korsel-titik .aktif span { width: 20px; background: var(--biru); }
 .b-cuaca { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; width: 100%; padding: 20px 18px 20px 20px; border-radius: 24px; background: var(--biru-muda); color: var(--teks); text-align: left; }
@@ -393,7 +393,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 @keyframes laju { 0%, 100% { transform: translate(19.5px, 0); } 50% { transform: translate(31px, -8px); } }
 
 /* aksi cepat: ikon bulat + label, semua satu warna */
-.aksi-cepat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.aksi-cepat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: -20px 0 -14px; }
 .aksi-cepat button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 0; font-size: 12.5px; font-weight: 700; color: var(--teks); }
 .aksi-cepat span { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: var(--biru-muda); color: var(--biru); }
 
