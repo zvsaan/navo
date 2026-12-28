@@ -82,7 +82,9 @@ function Korsel({ slide }: { slide: { kunci: string; label: string; isi: ReactNo
     const t = setInterval(() => {
       const el = rel.current;
       if (!el || disentuh.current || document.hidden) return;
-      ke((Math.round(el.scrollLeft / langkah(el)) + 1) % n);
+      const jarakSlide = langkah(el);
+      const berikut = (Math.round(el.scrollLeft / jarakSlide) + 1) % n;
+      el.scrollTo({ left: berikut * jarakSlide, behavior: "smooth" });
     }, 6000);
     return () => clearInterval(t);
   }, [n]);

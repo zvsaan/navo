@@ -23,17 +23,16 @@ import { useCuaca } from "@/lib/cuaca-klien";
 import { useKini } from "@/lib/kini";
 import { useTema } from "@/lib/tema";
 import { tanggalRencana, WAKTU_SEKARANG, type RencanaWaktu } from "@/lib/operasional";
-import { cuacaDi, stasiunIdTerdampak } from "@/lib/cuaca";
-import { cariFiturWilayah, muatWilayah, ringkasWilayah, wilayahSudahSiap, type DataWilayah } from "@/lib/wilayah";
-import { stasiunById, stasiunTerdekat, jarak, jalurById, jalurBus, halte, namaUnik, type Koordinat } from "@/lib/jaringan";
-import { pilihanRute, koordinatTitik, pengingatTurun } from "@/lib/rute";
+import { stasiunIdTerdampak } from "@/lib/cuaca";
+import { stasiunById, jalurById, jalurBus, halte, namaUnik } from "@/lib/jaringan";
+import { pilihanRute, koordinatTitik } from "@/lib/rute";
 import { useRiwayat, usePrefRute, samaTitik, type TitikLabel } from "@/lib/simpanan";
 import { rapikanPref } from "./PreferensiRute";
 import { kelompok } from "@/lib/jadwal";
 import { BERANDA, dariAlamat, judulLayar, keAlamat, tulisTitik, type Konteks, type Layar } from "@/lib/alamat";
-
-/** Browser hanya mengizinkan lokasi di alamat aman (HTTPS), jadi fitur ini aktif setelah Navo online. */
-const PESAN_LOKASI_MATI = "Lokasi belum bisa dipakai di alamat ini. Nanti aktif setelah Navo online.";
+import { useIkutiRute } from "@/hooks/useIkutiRute";
+import { useWilayahPeta } from "@/hooks/useWilayahPeta";
+import { useLokasiPeta } from "@/hooks/useLokasiPeta";
 
 /** Tulis tumpukan halaman ke riwayat browser; alamatnya dari halaman paling atas. */
 function tulisRiwayat(t: Layar[], cara: "push" | "replace", k: Konteks) {
@@ -64,11 +63,6 @@ export default function Aplikasi() {
   const [fokusLegenda, setFokusLegenda] = useState<string | null>(null);
   const [mode, setMode] = useState<ModePeta>("skema");
   const [cuacaPeta, setCuacaPeta] = useState(false);
-  const [wilayahPeta, setWilayahPeta] = useState(false);
-  const [dataWilayah, setDataWilayah] = useState<DataWilayah | null>(() => wilayahSudahSiap());
-  const [wilayahMemuat, setWilayahMemuat] = useState(false);
-  const [wilayahGalat, setWilayahGalat] = useState(false);
-  const [wilayahPilih, setWilayahPilih] = useState<string | null>(null);
   const [tema, gantiTema] = useTema();
   const [rencanaWaktu, setRencanaWaktu] = useState<RencanaWaktu>(WAKTU_SEKARANG);
   const { data: dataCuaca } = useCuaca();
@@ -82,45 +76,15 @@ export default function Aplikasi() {
     if (!cuacaPeta || !dataCuaca) return undefined;
     return new Set(dataCuaca.peringatan.filter((p) => p.sampai > kiniCuaca).flatMap(stasiunIdTerdampak));
   }, [cuacaPeta, dataCuaca, kiniCuaca]);
-  const ringkasWilayahAktif = useMemo(() => {
-    if (!wilayahPeta || !dataWilayah || !wilayahPilih) return null;
-    const f = cariFiturWilayah(dataWilayah, wilayahPilih);
-    return f ? ringkasWilayah(f) : null;
-  }, [wilayahPeta, dataWilayah, wilayahPilih]);
-  const cuacaWilayahAktif = useMemo(() => {
-    if (!ringkasWilayahAktif || !dataCuaca || !kiniCuaca) return null;
-    return cuacaDi({ lat: ringkasWilayahAktif.wilayah.labelLat, lon: ringkasWilayahAktif.wilayah.labelLon }, dataCuaca, kiniCuaca);
-  }, [ringkasWilayahAktif, dataCuaca, kiniCuaca]);
-  const daftarKota = useMemo(() => dataWilayah?.kota.features.map((f) => f.properties) ?? [], [dataWilayah]);
+
+  const {
+    wilayahPeta, dataWilayah, wilayahMemuat, wilayahGalat, wilayahPilih, setWilayahPilih,
+    ringkasWilayahAktif, cuacaWilayahAktif, daftarKota, sakelarWilayah, pilihWilayah, matikanWilayah,
+  } = useWilayahPeta(mode, setMode, () => setStasiunPeta(null), dataCuaca, kiniCuaca);
 
   const gantiMode = (m: ModePeta) => {
     setMode(m);
-    if (m === "skema") {
-      setWilayahPeta(false);
-      setWilayahPilih(null);
-    }
-  };
-  const sakelarWilayah = () => {
-    if (wilayahPeta) {
-      setWilayahPeta(false);
-      setWilayahPilih(null);
-      return;
-    }
-    if (mode === "skema") setMode("asli");
-    setStasiunPeta(null);
-    setWilayahPeta(true);
-    if (!dataWilayah && !wilayahMemuat) {
-      setWilayahMemuat(true);
-      setWilayahGalat(false);
-      muatWilayah()
-        .then((d) => setDataWilayah(d))
-        .catch(() => setWilayahGalat(true))
-        .finally(() => setWilayahMemuat(false));
-    }
-  };
-  const pilihWilayah = (id: string | null) => {
-    if (id) setStasiunPeta(null);
-    setWilayahPilih(id);
+    if (m === "skema") matikanWilayah();
   };
   const [lapisan, setLapisan] = useState<Lapisan>("semua");
   const [pesan, setPesan] = useState("");
@@ -215,70 +179,14 @@ export default function Aplikasi() {
   useEffect(() => { gulir.current?.scrollTo({ top: 0 }); }, [halaman]);
   useEffect(() => { if (!pesan) return; const t = setTimeout(() => setPesan(""), 3500); return () => clearTimeout(t); }, [pesan]);
 
-  // ----- rute -----
+  // ----- rute & lokasi -----
   const [prefMentah, aturPref] = usePrefRute();
   const pref = useMemo(() => rapikanPref(prefMentah), [prefMentah]);
   const pilihan = useMemo(() => (asal && tujuan ? pilihanRute(asal, tujuan, pref, waktuBerangkat) : []), [asal, tujuan, pref, waktuBerangkat]);
   const rute = pilihan[Math.min(aktif, pilihan.length - 1)] ?? null;
 
-  const [ikuti, setIkuti] = useState(false);
-  const [posisiku, setPosisiku] = useState<Koordinat | null>(null);
-  const [maju, setMaju] = useState(-1);
-  const [dekat, setDekat] = useState<string | null>(null);
-  const [galatIkuti, setGalatIkuti] = useState("");
-  const pantau = useRef<number | null>(null);
-  const urutStasiun = useMemo(() => (rute ? rute.langkah.flatMap((l) => (l.jenis === "naik" ? l.stasiun : [])) : []), [rute]);
-  const lewat = useMemo(() => new Set(maju >= 0 ? urutStasiun.slice(0, maju) : []), [urutStasiun, maju]);
-  const pengingat = useMemo(() => (ikuti && rute ? pengingatTurun(rute, dekat) : null), [ikuti, rute, dekat]);
-  const pengingatTerakhir = useRef("");
-
-  useEffect(() => {
-    if (!pengingat) return;
-    const kunci = `${pengingat.stasiunId}:${pengingat.tahap}`;
-    if (pengingatTerakhir.current === kunci) return;
-    pengingatTerakhir.current = kunci;
-    try { navigator.vibrate?.([180, 90, 180]); } catch { /* tidak didukung */ }
-    try {
-      const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (AC) {
-        const ac = new AC();
-        [880, 1175].forEach((freq, i) => {
-          const o = ac.createOscillator(), g = ac.createGain();
-          o.type = "sine"; o.frequency.value = freq;
-          g.gain.setValueAtTime(0.001, ac.currentTime + i * 0.16);
-          g.gain.exponentialRampToValueAtTime(0.14, ac.currentTime + i * 0.16 + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + i * 0.16 + 0.28);
-          o.connect(g); g.connect(ac.destination);
-          o.start(ac.currentTime + i * 0.16); o.stop(ac.currentTime + i * 0.16 + 0.3);
-        });
-        setTimeout(() => ac.close().catch(() => {}), 700);
-      }
-    } catch { /* audio diblokir browser */ }
-  }, [pengingat]);
-
-  function berhentiIkuti() {
-    if (pantau.current !== null) navigator.geolocation.clearWatch(pantau.current);
-    pantau.current = null;
-    pengingatTerakhir.current = "";
-    setIkuti(false); setPosisiku(null); setMaju(-1); setDekat(null); setGalatIkuti("");
-  }
-  useEffect(() => () => { if (pantau.current !== null) navigator.geolocation.clearWatch(pantau.current); }, []);
-  function mulaiIkuti() {
-    if (!navigator.geolocation || !window.isSecureContext) { setGalatIkuti(PESAN_LOKASI_MATI); return; }
-    setIkuti(true); setGalatIkuti("");
-    const urut = urutStasiun;
-    pantau.current = navigator.geolocation.watchPosition(
-      (p) => {
-        const titik = { lon: p.coords.longitude, lat: p.coords.latitude };
-        setPosisiku([titik.lon, titik.lat]);
-        let terbaik = -1, dTerbaik = Infinity;
-        urut.forEach((id, i) => { const d = jarak(titik, stasiunById(id)!); if (d < dTerbaik) { dTerbaik = d; terbaik = i; } });
-        if (terbaik >= 0 && dTerbaik < 700) { setDekat(urut[terbaik]); setMaju((m) => Math.max(m, terbaik)); } else setDekat(null);
-      },
-      () => setGalatIkuti("Izin lokasi ditolak atau GPS lemah."),
-      { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 },
-    );
-  }
+  const { ikuti, posisiku, lewat, dekat, pengingat, galatIkuti, mulaiIkuti, berhentiIkuti } = useIkutiRute(rute);
+  const { lokasiku, pusat, lokasiSaya, terdekat } = useLokasiPeta(mode, setMode, setPesan, (id) => buka({ j: "stasiun", id }));
 
   function aturRute(a: TitikLabel | null, t: TitikLabel | null, pilihanKe = 0) {
     if (ikuti) berhentiIkuti();
@@ -286,46 +194,6 @@ export default function Aplikasi() {
     if (a && t && a.label !== "Lokasimu" && t.label !== "Lokasimu") {
       aturRiwayat((l) => [{ asal: a, tujuan: t, kapan: Date.now() }, ...l.filter((x) => !(samaTitik(x.asal, a) && samaTitik(x.tujuan, t)))].slice(0, 15));
     }
-  }
-
-  function terdekat() {
-    if (!navigator.geolocation || !window.isSecureContext) { setPesan(PESAN_LOKASI_MATI); return; }
-    setPesan("Mencari stasiun terdekat…");
-    navigator.geolocation.getCurrentPosition(
-      (p) => {
-        const [d] = stasiunTerdekat({ lon: p.coords.longitude, lat: p.coords.latitude }, 1, 50000);
-        setPesan(`${d.s.nama} · ±${d.meter >= 1000 ? `${(d.meter / 1000).toFixed(1)} km` : `${Math.round(d.meter)} m`} dari kamu`);
-        buka({ j: "stasiun", id: d.s.id });
-      },
-      () => setPesan("Izin lokasi ditolak atau GPS lemah."),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
-    );
-  }
-
-  // tombol "Lokasi saya" di peta: titik biru yang ikut bergerak, peta dipusatkan sekali per ketukan
-  const [lokasiku, setLokasiku] = useState<Koordinat | null>(null);
-  const [pusat, setPusat] = useState(0);
-  const pantauPeta = useRef<number | null>(null);
-  useEffect(() => () => { if (pantauPeta.current !== null) navigator.geolocation.clearWatch(pantauPeta.current); }, []);
-  function lokasiSaya() {
-    if (!navigator.geolocation || !window.isSecureContext) { setPesan(PESAN_LOKASI_MATI); return; }
-    if (mode === "skema") setMode("asli");
-    if (lokasiku) { setPusat((n) => n + 1); return; }
-    if (pantauPeta.current !== null) return;
-    setPesan("Mencari lokasimu…");
-    let pertama = true;
-    pantauPeta.current = navigator.geolocation.watchPosition(
-      (p) => {
-        setLokasiku([p.coords.longitude, p.coords.latitude]);
-        if (pertama) { pertama = false; setPusat((n) => n + 1); setPesan(""); }
-      },
-      () => {
-        if (pantauPeta.current !== null) navigator.geolocation.clearWatch(pantauPeta.current);
-        pantauPeta.current = null;
-        setPesan("Izin lokasi ditolak atau GPS lemah.");
-      },
-      { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 },
-    );
   }
 
   const bukaPetaRute = () => { setMode("asli"); buka({ j: "peta", fokus: "rute" }); };

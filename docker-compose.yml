@@ -1,0 +1,21 @@
+services:
+  navo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: navo
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3350:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      NAVO_DATA: /app/data
+    volumes:
+      - ./data:/app/data
+    mem_limit: 300m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL

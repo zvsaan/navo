@@ -3,6 +3,7 @@ import { tanyaAsisten } from "@/lib/asisten";
 import { GalatAI } from "@/lib/ai";
 import { sudahMasuk } from "@/lib/sesi";
 import { buatPembatas, ipKlien } from "@/lib/batas-laju";
+import { asalSah } from "@/lib/keamanan";
 
 const Masukan = z.object({
   riwayat: z.array(z.object({ peran: z.enum(["saya", "ai"]), teks: z.string().max(1500) })).min(1).max(30),
@@ -13,6 +14,7 @@ const MAKS_AI = Math.max(3, Number(process.env.AI_RATE_LIMIT) || 20);
 const batasAi = buatPembatas(MAKS_AI, 10 * 60_000); // default 20 pertanyaan / 10 menit per IP
 
 export async function POST(req: Request) {
+  if (!asalSah(req)) return Response.json({ galat: "Permintaan ditolak." }, { status: 403 });
   if (process.env.AI_PUBLIK !== "1" && !(await sudahMasuk())) {
     return Response.json({ galat: "Masuk dulu untuk memakai AI." }, { status: 401 });
   }
