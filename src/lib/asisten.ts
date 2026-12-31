@@ -35,12 +35,18 @@ const jamFrek = (id: string) => {
     f && `tiap ±${f.sibuk} mnt saat jam sibuk, ±${f.biasa} mnt di luar jam sibuk${f.perkiraan ? " (perkiraan)" : ""}`,
   ].filter(Boolean).join("; ");
 };
-// Ringkasan jaringan untuk konteks AI: kereta lengkap dengan stasiunnya; TransJakarta cukup nama rutenya (halte terlalu banyak).
+// Ringkasan jaringan untuk konteks AI: kereta lengkap dengan stasiunnya; bus utama (14 BRT, Transjabodetabek, Bodetabek) disebut lengkap,
+// sementara ratusan cabang BRT/Non-BRT/Mikrotrans/Royaltrans diringkas supaya prompt tetap ringan & cepat.
+const busUtama = jaringan.jalur.filter((j) => jalurBus(j) && (/^tj-\d+$/.test(j.id) || j.transjabodetabek || jenisBus(j) === "bodetabek"));
+const jmlMikro = jaringan.jalur.filter((j) => jenisBus(j) === "mikrotrans").length;
+const jmlNonBrt = jaringan.jalur.filter((j) => jenisBus(j) === "nonbrt" && !j.transjabodetabek).length;
+const jmlRoyal = jaringan.jalur.filter((j) => jenisBus(j) === "royaltrans").length;
 const RINGKAS = [
   "JALUR KERETA (urutan stasiun | jam operasi | jarak antar-kereta):",
   ...jalurRel.map((j) => `${j.nama} (${LABEL_JARINGAN[j.jaringan]}): ${j.urutan.map((id) => stasiunById(id)!.nama).join(" – ")} | ${jamFrek(j.id)}`),
-  "BUS TRANSJAKARTA, MIKROTRANS (JAK-xx) & BUS KOTA BODETABEK (rute | jam operasi | jarak antar-bus):",
-  ...jaringan.jalur.filter(jalurBus).map((j) => `${j.nama} | ${jamFrek(j.id)}`),
+  "BUS UTAMA (14 Koridor BRT, Transjabodetabek & Bus Kota Bodetabek):",
+  ...busUtama.map((j) => `${j.nama} | ${jamFrek(j.id)}`),
+  `LAYANAN BUS TAMBAHAN (data GTFS resmi PT Transportasi Jakarta): +${jmlNonBrt} rute Non-BRT/Integrasi dalam kota, +${jmlMikro} trayek Mikrotrans (JAK-xx), +${jmlRoyal} rute Royaltrans premium — seluruhnya ikut dihitung otomatis saat pengguna menanyakan rute.`,
   "ATURAN TARIF (Pergub DKI 31/2026 berlaku 2 Jan 2027 — intramoda TJ Rp5.000/3 jam, Mikrotrans Rp2.000/3 jam, Transjabodetabek Rp10.000/3 jam, antarmoda Rp2.500+Rp250/km maks Rp10.000/3 jam, langganan bulanan Rp200rb intramoda / Rp400rb antarmoda, 21 golongan tetap gratis; tarif pagi Rp2.000 dihapus):",
   ...ATURAN_TARIF.map((t) => `${t.moda}: ${t.harga} (${t.rinci})`),
 ].join("\n");

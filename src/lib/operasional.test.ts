@@ -18,10 +18,12 @@ test("semua jalur punya jam operasi dan sumbernya terdaftar", () => {
   assert.equal(rentangJam("mrt-ns"), "05.00–24.00");
 });
 
-test("tiap jalur punya tautan relasi OpenStreetMap", () => {
+test("tiap jalur punya sumber geometri (relasi OpenStreetMap atau GTFS resmi TransJakarta)", () => {
   const r = relasiOsm();
-  assert.ok(r.length >= jaringan.jalur.length);
   assert.ok(r.every((x) => /^https:\/\/www\.openstreetmap\.org\/relation\/\d+$/.test(x.url)));
+  for (const j of jaringan.jalur) {
+    assert.ok(j.relasi.length > 0 || Boolean(j.sumberGtfs), `jalur ${j.id} tidak punya relasi OSM maupun sumberGtfs`);
+  }
 });
 
 test("siang hari: tidak ada peringatan", () => {

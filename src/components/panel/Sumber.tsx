@@ -270,7 +270,8 @@ const ATURAN_PAKAI: { angka: string; judul: string; isi: string }[] = [
 ];
 
 const LISENSI_DATA: { ikon: NamaIkon; nama: string; lisensi: string; ket: string }[] = [
-  { ikon: "peta", nama: "OpenStreetMap", lisensi: "ODbL 1.0", ket: "Jalur rel, bus, halte & batas wilayah" },
+  { ikon: "bus", nama: "PT Transportasi Jakarta", lisensi: "GTFS CC BY 4.0", ket: "Rute, halte, geometri & frekuensi resmi BRT, Non-BRT, Transjabodetabek, Mikrotrans & Royaltrans" },
+  { ikon: "peta", nama: "OpenStreetMap", lisensi: "ODbL 1.0", ket: "Jalur rel kereta, bus Bodetabek & batas wilayah Jabodetabek" },
   { ikon: "lapis", nama: "OpenFreeMap", lisensi: "OpenMapTiles", ket: "Ubin peta dasar terang & gelap" },
   { ikon: "awan", nama: "BMKG", lisensi: "Sumber: BMKG", ket: "Prakiraan & peringatan dini cuaca" },
   { ikon: "cari", nama: "Photon", lisensi: "OSM Geocoder", ket: "Pencarian nama tempat & alamat" },

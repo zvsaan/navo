@@ -40,18 +40,24 @@ const GAYA_GELAP = "https://tiles.openfreemap.org/styles/dark";
 const PUSAT: Koordinat = [106.83, -6.25];
 const kosong = { type: "FeatureCollection" as const, features: [] };
 
+const jalurUtama = (id: string) => !jalurBus(jalurById(id)!) || /^tj-\d+$/.test(id);
+
 // Data dasar (jalur & stasiun) dibuat sekali.
 function geojsonJalur() {
   const lihat = new Set<string>();
   const features = [];
   // KA Bandara digambar paling bawah: relnya berbagi dengan KRL Bogor/Cikarang
   const urut = [...jaringan.jalur].sort((a, b) => Number(b.id === "ka-bandara") - Number(a.id === "ka-bandara"));
-  for (const j of urut) for (const l of j.layanan) for (const seg of l.segmen) {
-    const k = `${j.id}:${seg[0]}:${seg.at(-1)}`;
-    const kb = `${j.id}:${seg.at(-1)}:${seg[0]}`;
-    if (lihat.has(k) || lihat.has(kb)) continue;
-    lihat.add(k);
-    features.push({ type: "Feature" as const, properties: { jalur: j.id, warna: j.warna, jaringan: j.jaringan, kelompok: kelompok(j.id), bus: jalurBus(j) ? 1 : 0 }, geometry: { type: "LineString" as const, coordinates: seg } });
+  for (const j of urut) {
+    const bus = jalurBus(j) ? 1 : 0;
+    const utama = !bus || /^tj-\d+$/.test(j.id) ? 1 : 0;
+    for (const l of j.layanan) for (const seg of l.segmen) {
+      const k = `${j.id}:${seg[0]}:${seg.at(-1)}`;
+      const kb = `${j.id}:${seg.at(-1)}:${seg[0]}`;
+      if (lihat.has(k) || lihat.has(kb)) continue;
+      lihat.add(k);
+      features.push({ type: "Feature" as const, properties: { jalur: j.id, warna: j.warna, jaringan: j.jaringan, kelompok: kelompok(j.id), bus, utama }, geometry: { type: "LineString" as const, coordinates: seg } });
+    }
   }
   return { type: "FeatureCollection" as const, features };
 }
@@ -67,6 +73,7 @@ function geojsonStasiun() {
         jalurStr: `|${s.jalur.join("|")}|`,
         kelompokStr: `|${[...new Set(s.jalur.map(kelompok))].join("|")}|`,
         bus: halte(s) ? 1 : 0,
+        utama: !halte(s) || s.jalur.some(jalurUtama) ? 1 : 0,
         transit: s.jalur.length > 1 || punyaTransit.has(s.id) ? 1 : 0,
       },
       geometry: { type: "Point" as const, coordinates: [s.lon, s.lat] },
@@ -325,8 +332,17 @@ export default function Peta(props: PropsPeta) {
     if (sh && !halte(sh)) for (const j of sh.jalur) moda.add(kelompok(j));
     // halte dipilih saat TJ tidak tampil: cukup rute bus yang lewat halte itu, bukan semua bus
     const jalurHalte = !semua && !moda.has("tj") && sh && halte(sh) ? sh.jalur : [];
-    const saringGaris = semua ? null : ["any", ...[...moda].map((k) => ["==", ["get", "kelompok"], k]), ...(jalurHalte.length ? [["in", ["get", "jalur"], ["literal", jalurHalte]]] : [])];
-    const saringTitik = semua ? null : ["any", ...[...moda].map((k) => ["in", `|${k}|`, ["get", "kelompokStr"]]), ...jalurHalte.map((j) => ["in", `|${j}|`, ["get", "jalurStr"]])];
+    // Di mode "Semua" (239 jalur), tampilkan tulang punggung (Kereta + 14 Koridor BRT utama) + jalur yang sedang difokus/dipilih agar peta bersih & 60 FPS
+    const ekstraUtama = [
+      ...(jf ? [jf.id] : []),
+      ...(sh && halte(sh) ? sh.jalur : []),
+    ];
+    const saringGaris = semua
+      ? (ekstraUtama.length ? ["any", ["==", ["get", "utama"], 1], ["in", ["get", "jalur"], ["literal", ekstraUtama]]] : ["==", ["get", "utama"], 1])
+      : ["any", ...[...moda].map((k) => ["==", ["get", "kelompok"], k]), ...(jalurHalte.length ? [["in", ["get", "jalur"], ["literal", jalurHalte]]] : [])];
+    const saringTitik = semua
+      ? (ekstraUtama.length ? ["any", ["==", ["get", "utama"], 1], ...ekstraUtama.map((j) => ["in", `|${j}|`, ["get", "jalurStr"]])] : ["==", ["get", "utama"], 1])
+      : ["any", ...[...moda].map((k) => ["in", `|${k}|`, ["get", "kelompokStr"]]), ...jalurHalte.map((j) => ["in", `|${j}|`, ["get", "jalurStr"]])];
     for (const id of ["jalur-tepi", "jalur-garis"]) p.setFilter(id, saringGaris as never);
     for (const id of ["stasiun-titik", "stasiun-label"]) p.setFilter(id, saringTitik as never);
 

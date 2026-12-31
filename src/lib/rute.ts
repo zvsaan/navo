@@ -200,7 +200,7 @@ function biayaNaikMurah(jalurId: string): number {
   if (jb === "mikrotrans") return 4; // Rp2.000 / 3 jam (Pergub 31/2026)
   if (jb === "royaltrans") return 55;
   if (jb === "bodetabek") return j.id.startsWith("tayo-") ? 4 : 9;
-  if (/^tj-[sdb]\d+/i.test(j.id)) return 16; // Transjabodetabek Rp10.000 / 3 jam
+  if (j.transjabodetabek || /^tj-[sdb]\d+/i.test(j.id)) return 16; // Transjabodetabek Rp10.000 / 3 jam
   return 9; // TransJakarta BRT & Non-BRT Rp5.000 / 3 jam
 }
 
@@ -476,7 +476,8 @@ export function pilihanRute(asalAwal: Titik, tujuanAwal: Titik, pref: PrefRute =
   if (!samaStasiun) {
     const langsung = ruteLangsung(asal, tujuan, pref.akses);
     const l = langsung.langkah[0] as Extract<Langkah, { jenis: "jalan" }>;
-    if ((l.meter ?? 0) <= MAKS_LANGSUNG && langsung.menit <= tercepat) {
+    const jalanDekat = !l.ojek && !l.motor && (l.meter ?? 0) <= 800 && langsung.menit <= tercepat + 3;
+    if (((l.meter ?? 0) <= MAKS_LANGSUNG && langsung.menit <= tercepat) || jalanDekat) {
       // kereta/bus yang jauh lebih lama dari ojek langsung tidak berguna (tapi yang agak lama tetap: jauh lebih murah)
       const masuk = hasil.filter((r) => r.menit <= langsung.menit * 2 + 15);
       hasil.splice(0, hasil.length, { ...langsung, label: l.ojek ? "Langsung ojek" : l.motor ? "Langsung motor" : "Jalan kaki" }, ...masuk);

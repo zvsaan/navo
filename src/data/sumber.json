@@ -198,6 +198,12 @@
       "penerbit": "OpenStreetMap contributors",
       "url": "https://www.openstreetmap.org/copyright"
     },
+    "gtfsTj": {
+      "judul": "Data GTFS Statis Resmi TransJakarta (BRT, Non-BRT, Transjabodetabek, Mikrotrans, Royaltrans — CC BY 4.0)",
+      "penerbit": "PT Transportasi Jakarta",
+      "url": "https://gtfs.transjakarta.co.id/files/file_gtfs.zip",
+      "tanggal": "20 Nov 2026"
+    },
     "openfreemap": {
       "judul": "OpenFreeMap: peta dasar (tiles)",
       "penerbit": "OpenFreeMap",
@@ -337,7 +343,8 @@
         "jamBandaraBogor",
         "bandaraMetro",
         "jamTjWiki",
-        "jamTjAmari"
+        "jamTjAmari",
+        "gtfsTj"
       ]
     },
     {
@@ -368,6 +375,7 @@
       "keterangan": "Posisi stasiun, bentuk rel, dan urutan stasiun dari OpenStreetMap. Waktu tempuh diperkirakan dari panjang rel, bukan jadwal resmi.",
       "sumber": [
         "osm",
+        "gtfsTj",
         "openfreemap",
         "photon",
         "gemini"

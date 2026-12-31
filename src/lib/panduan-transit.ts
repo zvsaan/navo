@@ -30,7 +30,7 @@ export const PANDUAN_HUB: PanduanHub[] = [
     id: "manggarai",
     judul: "Panduan Stasiun Manggarai",
     ringkas: "Stasiun transit utama 2 tingkat: KRL Bogor di lantai 2 (layang), KRL Cikarang & KA Bandara di lantai dasar.",
-    stasiun: ["krl-manggarai", "lrtj-manggarai", "tj-manggarai"],
+    stasiun: ["krl-manggarai", "lrtj-manggarai", "tj-manggarai-1", "tj-st-manggarai", "tj-plaza-st-manggarai"],
     peron: [
       { jalur: ["krl-bogor"], label: "KRL Bogor / Jakarta Kota", lokasi: "Lantai 2 (layang) · Peron 10–13", catatan: "Peron 10–11 arah Jakarta Kota, peron 12–13 arah Depok/Bogor/Nambo" },
       { jalur: ["krl-cikarang"], label: "KRL Lingkar Cikarang", lokasi: "Lantai dasar · Peron 6–7", catatan: "Cek layar arah: via Tanah Abang/Angke atau via Jatinegara/Bekasi/Cikarang" },
@@ -58,7 +58,7 @@ export const PANDUAN_HUB: PanduanHub[] = [
       "tj-bongkaran-tanah-abang",
       "tj-jak-lingko-tanah-abang-3",
       "tj-tanah-abang-2",
-      "tj-jak-lingko-tanah-abang-2",
+      "tj-transjakarta-tanah-abang-2",
       "tj-explorer-tanah-abang",
     ],
     peron: [
@@ -84,8 +84,8 @@ export const PANDUAN_HUB: PanduanHub[] = [
       "lrtjbd-dukuh-atas-bank-syariah-indonesia",
       "tj-dukuh-atas",
       "tj-dukuh-atas-4",
-      "tj-dukuh-atas-3",
-      "tj-stasiun-sudirman-2",
+      "tj-transport-hub-dukuh-atas",
+      "tj-st-sudirman-2",
     ],
     peron: [
       { jalur: ["mrt-ns"], label: "MRT Dukuh Atas BNI", lokasi: "Stasiun bawah tanah (Jl. Sudirman)", catatan: "Keluar pintu utara/Jl. Kendal untuk ke KRL Sudirman & BNI City" },
@@ -106,7 +106,7 @@ export const PANDUAN_HUB: PanduanHub[] = [
     id: "csw-asean",
     judul: "Panduan Simpul Integrasi CSW – ASEAN",
     ringkas: "Jembatan langit 5 lantai penghubung MRT ASEAN, TransJakarta Koridor 1 (lantai dasar), dan Koridor 13 (lantai teratas).",
-    stasiun: ["mrt-asean-headquarters", "tj-csw", "tj-asean", "tj-kejaksaan-agung"],
+    stasiun: ["mrt-asean-headquarters", "tj-csw-1", "tj-csw-2", "tj-asean", "tj-kejaksaan-agung"],
     peron: [
       { jalur: ["tj-1", "tj-6n", "tj-s21"], label: "TJ Koridor 1 / Non-BRT ASEAN", lokasi: "Lantai 1 (dasar)", catatan: "Halte ASEAN & Kejaksaan Agung di permukaan jalan" },
       { jalur: ["mrt-ns"], label: "Stasiun MRT ASEAN", lokasi: "Lantai 2–3 (akses penghubung)", catatan: "Terhubung langsung lewat selasar dalam gedung CSW" },
@@ -140,7 +140,7 @@ export const PANDUAN_HUB: PanduanHub[] = [
     id: "cawang-cikoko",
     judul: "Panduan Transit KRL Cawang – LRT Cikoko",
     ringkas: "Terhubung langsung lewat JPO terintegrasi tanpa menyeberang jalan raya MT Haryono.",
-    stasiun: ["krl-cawang", "lrtjbd-cikoko", "tj-cikoko"],
+    stasiun: ["krl-cawang", "lrtjbd-cikoko", "tj-cikoko-arah-timur", "tj-cikoko-arah-barat"],
     peron: [
       { jalur: ["krl-bogor"], label: "Stasiun KRL Cawang", lokasi: "Akses JPO sisi timur/utara", catatan: "Terhubung ke LRT Cikoko & Halte TJ Cikoko (bukan LRT Cawang!)" },
       { jalur: ["lrt-cibubur", "lrt-bekasi"], label: "Stasiun LRT Jabodebek Cikoko", lokasi: "Terhubung JPO ±4–5 mnt", catatan: "Ikuti papan penunjuk LRT Cikoko / Halte TJ Cikoko dari pintu keluar KRL" },

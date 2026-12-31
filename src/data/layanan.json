@@ -248,64 +248,276 @@
         ]
       }
     },
-    "tj-1": {
-      "relasi": "Blok M ⇄ Kali Besar",
+    "tayo-k1": {
+      "relasi": "Terminal Poris Plawad ⇄ Jatake",
       "jam": {
         "mulai": "05:00",
-        "selesai": "22:00",
-        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "selesai": "19:00",
+        "catatan": "Bus Tayo Kota Tangerang · perkiraan jam operasional.",
         "sumber": [
-          "jamTjWiki",
-          "jamTjAmari"
+          "busBodetabek"
         ]
       },
       "frekuensi": {
-        "sibuk": 5,
-        "biasa": 10,
+        "sibuk": 12,
+        "biasa": 18,
         "perkiraan": true,
         "jamSibuk": "umum",
-        "catatan": "Belum ada angka headway resmi per koridor.",
+        "catatan": "Perkiraan headway Bus Tayo Tangerang.",
         "sumber": []
+      }
+    },
+    "tayo-k2": {
+      "relasi": "Terminal Poris Plawad ⇄ Alun-alun Cibodas",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "19:00",
+        "catatan": "Bus Tayo Kota Tangerang · perkiraan jam operasional.",
+        "sumber": [
+          "busBodetabek"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 12,
+        "biasa": 18,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Perkiraan headway Bus Tayo Tangerang.",
+        "sumber": []
+      }
+    },
+    "tayo-k3": {
+      "relasi": "Tangcity Mall ⇄ CBD Ciledug",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "19:00",
+        "catatan": "Bus Tayo Kota Tangerang · tersambung ke TJ Koridor 13 Ciledug.",
+        "sumber": [
+          "busBodetabek"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 12,
+        "biasa": 18,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Perkiraan headway Bus Tayo Tangerang.",
+        "sumber": []
+      }
+    },
+    "tayo-k4": {
+      "relasi": "Bandara Soetta ⇄ Periuk",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "19:00",
+        "catatan": "Bus Tayo Kota Tangerang · perkiraan jam operasional.",
+        "sumber": [
+          "busBodetabek"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 20,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Perkiraan headway Bus Tayo Tangerang.",
+        "sumber": []
+      }
+    },
+    "depok-k1": {
+      "relasi": "Terminal Depok ⇄ Stasiun LRT Harjamukti",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "21:00",
+        "catatan": "BisKita Trans Depok · menghubungkan KRL Depok Baru & LRT Harjamukti.",
+        "sumber": [
+          "busBodetabek"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 10,
+        "biasa": 15,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Perkiraan headway BisKita Trans Depok.",
+        "sumber": []
+      }
+    },
+    "depok-d10a": {
+      "relasi": "Terminal Depok ⇄ Terminal Jatijajar",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "21:00",
+        "catatan": "Mikro Trans Depok D10A · perkiraan jam operasional.",
+        "sumber": [
+          "busBodetabek"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 10,
+        "biasa": 15,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Perkiraan headway Trans Depok.",
+        "sumber": []
+      }
+    },
+    "bekasi-k1": {
+      "relasi": "Stasiun LRT Jati Mulya ⇄ Stasiun Cikarang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "21:00",
+        "catatan": "BisKita Trans Wibawa Mukti Kab. Bekasi · menghubungkan LRT Jati Mulya & KRL Cikarang.",
+        "sumber": [
+          "busBodetabek"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 12,
+        "biasa": 15,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Perkiraan headway BisKita Trans Wibawa Mukti.",
+        "sumber": []
+      }
+    },
+    "bogor-k1": {
+      "relasi": "Terminal Bubulak ⇄ Cidangiang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "21:00",
+        "catatan": "BisKita Trans Pakuan Kota Bogor · perkiraan jam operasional.",
+        "sumber": [
+          "busBodetabek"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 10,
+        "biasa": 15,
+        "perkiraan": true,
+        "jamSibuk": "umum",
+        "catatan": "Perkiraan headway BisKita Trans Pakuan.",
+        "sumber": []
+      }
+    },
+    "tj-1": {
+      "relasi": "Blok M ⇄ Kota",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
     "tj-2": {
-      "relasi": "Pulo Gadung ⇄ Monas",
+      "relasi": "Pulo Gadung ⇄ Monumen Nasional",
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
         "sumber": [
-          "jamTjWiki",
-          "jamTjAmari"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 5,
-        "biasa": 10,
-        "perkiraan": true,
+        "sibuk": 4,
+        "biasa": 6,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Belum ada angka headway resmi per koridor.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-2a": {
+      "relasi": "Pulo Gadung ⇄ Rawa Buaya via Balai Kota",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 9,
+        "biasa": 13,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
     "tj-3": {
-      "relasi": "Kalideres ⇄ Monas",
+      "relasi": "Kalideres ⇄ Monumen Nasional via Veteran",
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
         "sumber": [
-          "jamTjWiki",
-          "jamTjAmari"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
         "sibuk": 5,
-        "biasa": 10,
-        "perkiraan": true,
+        "biasa": 7,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Belum ada angka headway resmi per koridor.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-3f": {
+      "relasi": "Kalideres ⇄ Senayan Bank Jakarta",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-3h": {
+      "relasi": "Damai ⇄ Kota",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
     "tj-4": {
@@ -313,39 +525,79 @@
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
         "sumber": [
-          "jamTjWiki",
-          "jamTjAmari"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 5,
-        "biasa": 10,
-        "perkiraan": true,
+        "sibuk": 8,
+        "biasa": 11,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Belum ada angka headway resmi per koridor.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
-    "tj-5": {
-      "relasi": "Ancol ⇄ Kampung Melayu",
+    "tj-4d": {
+      "relasi": "Pulo Gadung ⇄ Kuningan",
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
         "sumber": [
-          "jamTjWiki",
-          "jamTjAmari"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 5,
-        "biasa": 10,
-        "perkiraan": true,
+        "sibuk": 15,
+        "biasa": 21,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Belum ada angka headway resmi per koridor.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-5": {
+      "relasi": "Kampung Melayu ⇄ Ancol",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-5c": {
+      "relasi": "Cililitan ⇄ Juanda",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 4,
+        "biasa": 6,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
     "tj-6": {
@@ -353,19 +605,79 @@
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
         "sumber": [
-          "jamTjWiki",
-          "jamTjAmari"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 5,
-        "biasa": 10,
-        "perkiraan": true,
+        "sibuk": 4,
+        "biasa": 6,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Belum ada angka headway resmi per koridor.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-6a": {
+      "relasi": "Ragunan ⇄ Balai Kota via Kuningan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 7,
+        "biasa": 10,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-6b": {
+      "relasi": "Ragunan ⇄ Balai Kota via Semanggi",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 9,
+        "biasa": 13,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-6v": {
+      "relasi": "Ragunan ⇄ Senayan Bank Jakarta",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 11,
+        "biasa": 15,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
     "tj-7": {
@@ -373,19 +685,39 @@
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
         "sumber": [
-          "jamTjWiki",
-          "jamTjAmari"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 5,
+        "sibuk": 7,
         "biasa": 10,
-        "perkiraan": true,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Belum ada angka headway resmi per koridor.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-7f": {
+      "relasi": "Kampung Rambutan ⇄ Juanda via Cempaka Putih",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "08:30",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 10,
+        "biasa": 14,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
     "tj-8": {
@@ -393,19 +725,19 @@
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
         "sumber": [
-          "jamTjWiki",
-          "jamTjAmari"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 5,
-        "biasa": 10,
-        "perkiraan": true,
+        "sibuk": 4,
+        "biasa": 6,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Belum ada angka headway resmi per koridor.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
     "tj-9": {
@@ -413,79 +745,179 @@
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
         "sumber": [
-          "jamTjWiki",
-          "jamTjAmari"
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 4,
+        "biasa": 6,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-9a": {
+      "relasi": "Cililitan ⇄ Grogol",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
         ]
       },
       "frekuensi": {
         "sibuk": 5,
-        "biasa": 10,
-        "perkiraan": true,
+        "biasa": 7,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Belum ada angka headway resmi per koridor.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-9c": {
+      "relasi": "Pinang Ranti ⇄ Bundaran Senayan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-9n": {
+      "relasi": "Pinang Ranti ⇄ Simpang Cawang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 17,
+        "biasa": 24,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-9st": {
+      "relasi": "Grogol Reformasi ⇄ Roxy",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 21,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
     "tj-10": {
-      "relasi": "PGC ⇄ Tanjung Priok",
+      "relasi": "Tanjung Priok ⇄ PGC",
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
         "sumber": [
-          "jamTjWiki",
-          "jamTjAmari"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 5,
-        "biasa": 10,
-        "perkiraan": true,
+        "sibuk": 4,
+        "biasa": 6,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Belum ada angka headway resmi per koridor.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-10h": {
+      "relasi": "Tanjung Priok ⇄ Bundaran Senayan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
     "tj-11": {
-      "relasi": "Pulogebang ⇄ Kampung Melayu",
+      "relasi": "Pulo Gebang ⇄ Kampung Melayu",
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
         "sumber": [
-          "jamTjWiki",
-          "jamTjAmari"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
         "sibuk": 5,
-        "biasa": 10,
-        "perkiraan": true,
+        "biasa": 7,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Belum ada angka headway resmi per koridor.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
     "tj-12": {
-      "relasi": "Pluit ⇄ Tanjung Priok",
+      "relasi": "Tanjung Priok ⇄ Pluit",
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
         "sumber": [
-          "jamTjWiki",
-          "jamTjAmari"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 5,
-        "biasa": 10,
-        "perkiraan": true,
+        "sibuk": 15,
+        "biasa": 21,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Belum ada angka headway resmi per koridor.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
     "tj-13": {
@@ -493,133 +925,119 @@
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Layanan reguler 05.00–22.00. Malam hari ada layanan AMARI di 14 koridor utama, lebih jarang.",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
         "sumber": [
-          "jamTjWiki",
-          "jamTjAmari"
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-13b": {
+      "relasi": "Puri Beta ⇄ Pancoran",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
         ]
       },
       "frekuensi": {
         "sibuk": 5,
-        "biasa": 10,
-        "perkiraan": true,
+        "biasa": 7,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Belum ada angka headway resmi per koridor.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
-    "tj-s11": {
-      "relasi": "BSD ⇄ Jelambar",
+    "tj-13e": {
+      "relasi": "Puri Beta ⇄ Flyover Kuningan",
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
         "sumber": [
-          "jamTjWiki"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 15,
-        "biasa": 20,
-        "perkiraan": true,
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
-    "tj-s21": {
-      "relasi": "Ciputat ⇄ Kejaksaan Agung",
+    "tj-14": {
+      "relasi": "Jakarta International Stadium ⇄ Senen",
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
         "sumber": [
-          "jamTjWiki"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 15,
-        "biasa": 20,
-        "perkiraan": true,
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
-    "tj-s22": {
-      "relasi": "Ciputat ⇄ Kampung Rambutan",
+    "tj-l13e": {
+      "relasi": "Puri Beta ⇄ Flyover Kuningan (Express)",
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
         "sumber": [
-          "jamTjWiki"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 15,
-        "biasa": 20,
-        "perkiraan": true,
+        "sibuk": 4,
+        "biasa": 6,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
-        "sumber": []
-      }
-    },
-    "tj-d11": {
-      "relasi": "Depok ⇄ Cawang Sentral",
-      "jam": {
-        "mulai": "05:00",
-        "selesai": "22:00",
-        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
         "sumber": [
-          "jamTjWiki"
+          "gtfsTj"
         ]
-      },
-      "frekuensi": {
-        "sibuk": 15,
-        "biasa": 20,
-        "perkiraan": true,
-        "jamSibuk": "umum",
-        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
-        "sumber": []
-      }
-    },
-    "tj-d21": {
-      "relasi": "UI ⇄ Lebak Bulus",
-      "jam": {
-        "mulai": "05:00",
-        "selesai": "22:00",
-        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
-        "sumber": [
-          "jamTjWiki"
-        ]
-      },
-      "frekuensi": {
-        "sibuk": 15,
-        "biasa": 20,
-        "perkiraan": true,
-        "jamSibuk": "umum",
-        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
-        "sumber": []
       }
     },
     "tj-b11": {
-      "relasi": "Summarecon Bekasi ⇄ Cawang",
+      "relasi": "Bekasi Barat ⇄ Cawang",
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
         "sumber": [
-          "jamTjWiki"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 15,
-        "biasa": 20,
-        "perkiraan": true,
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
     "tj-b21": {
@@ -627,196 +1045,3790 @@
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
         "sumber": [
-          "jamTjWiki"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 15,
-        "biasa": 20,
-        "perkiraan": true,
+        "sibuk": 11,
+        "biasa": 15,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-b25": {
+      "relasi": "Bekasi ⇄ Dukuh Atas",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
     "tj-b41": {
-      "relasi": "Cawang Sentral ⇄ Vida Bekasi",
+      "relasi": "Vida Bekasi ⇄ Cawang Sentral via Jatiasih",
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
         "sumber": [
-          "jamTjWiki"
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 24,
+        "biasa": 34,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-b51": {
+      "relasi": "Cikarang ⇄ Cawang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 17,
+        "biasa": 24,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-d11": {
+      "relasi": "Depok ⇄ Cawang Sentral via Cibubur",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 41,
+        "biasa": 45,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-d21": {
+      "relasi": "Universitas Indonesia ⇄ Lebak Bulus",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 7,
+        "biasa": 10,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-d41": {
+      "relasi": "Sawangan ⇄ Lebak Bulus via Tol Desari",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 9,
+        "biasa": 13,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-p11": {
+      "relasi": "Bogor ⇄ Blok M",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-s11": {
+      "relasi": "BSD ⇄ Jelambar",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 44,
+        "biasa": 45,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-s21": {
+      "relasi": "Ciputat ⇄ CSW",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 9,
+        "biasa": 13,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-s22": {
+      "relasi": "Ciputat ⇄ Kampung Rambutan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-s61": {
+      "relasi": "Alam Sutera ⇄ Blok M",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-sh1": {
+      "relasi": "Kalideres ⇄ Perkantoran Soekarno ⇄ Hatta",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-sh2": {
+      "relasi": "Blok M ⇄ Bandara Soekarno ⇄ Hatta",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-t11": {
+      "relasi": "Poris Plawad ⇄ Petamburan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 39,
+        "biasa": 45,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-t12": {
+      "relasi": "Poris Plawad ⇄ Juanda",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 7,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-t31": {
+      "relasi": "PIK 2 ⇄ Blok M",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta (cek aplikasi TJ untuk penyesuaian terbaru).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-1a": {
+      "relasi": "Pantai Maju ⇄ Balai Kota",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-1b": {
+      "relasi": "Stasiun Palmerah ⇄ Transport Hub Dukuh Atas",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 7,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-1c": {
+      "relasi": "Pesanggrahan ⇄ Blok M",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 10,
+        "biasa": 14,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-1e": {
+      "relasi": "Pondok Labu ⇄ Blok M",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 12,
+        "biasa": 17,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-1f": {
+      "relasi": "Stasiun Palmerah ⇄ Bundaran Senayan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 7,
+        "biasa": 10,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-1h": {
+      "relasi": "Tanah Abang ⇄ Stasiun Gondangdia",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 30,
+        "biasa": 42,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-1m": {
+      "relasi": "Meruya ⇄ Blok M",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 10,
+        "biasa": 14,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-1p": {
+      "relasi": "Senen ⇄ Blok M",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 17,
+        "biasa": 24,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-1q": {
+      "relasi": "Rempoa ⇄ Blok M",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 10,
+        "biasa": 14,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-1r": {
+      "relasi": "Senen ⇄ Tanah Abang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
         ]
       },
       "frekuensi": {
         "sibuk": 15,
-        "biasa": 20,
-        "perkiraan": true,
+        "biasa": 21,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
-    "tj-s12": {
-      "relasi": "BSD ⇄ Fatmawati",
+    "tj-1w": {
+      "relasi": "Blok M ⇄ Ancol",
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
         "sumber": [
-          "jamTjWiki"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 20,
-        "biasa": 30,
-        "perkiraan": true,
+        "sibuk": 5,
+        "biasa": 7,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
-    "tj-b13": {
-      "relasi": "Bekasi Barat ⇄ Blok M",
+    "tj-2b": {
+      "relasi": "Harapan Indah ⇄ Pulo Gadung",
       "jam": {
         "mulai": "05:00",
         "selesai": "22:00",
-        "catatan": "Perkiraan: jam operasi tiap rute Transjabodetabek berbeda, cek aplikasi TJ.",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
         "sumber": [
-          "jamTjWiki"
+          "gtfsTj"
         ]
       },
       "frekuensi": {
-        "sibuk": 20,
-        "biasa": 30,
-        "perkiraan": true,
+        "sibuk": 9,
+        "biasa": 13,
+        "perkiraan": false,
         "jamSibuk": "umum",
-        "catatan": "Bus lintas kota, kedatangan jarang. Belum ada angka headway resmi.",
-        "sumber": []
+        "sumber": [
+          "gtfsTj"
+        ]
       }
     },
-    "tj-14": {
-      "relasi": "Senen ⇄ Jakarta International Stadium",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Layanan reguler 05.00–22.00; malam hari dilayani AMARI (22.00–05.00, lebih jarang).", "sumber": ["jamTjWiki", "jamTjAmari"] },
-      "frekuensi": { "sibuk": 8, "biasa": 12, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan headway BRT Koridor 14.", "sumber": [] }
+    "tj-2p": {
+      "relasi": "Stasiun Gondangdia ⇄ Pasar Senen",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
-    "tj-1p": {
-      "relasi": "Senen ⇄ Blok M",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Non-BRT (Metrotrans): naik dari trotoar, tap kartu di dalam bus.", "sumber": ["jamTjWiki"] },
-      "frekuensi": { "sibuk": 10, "biasa": 15, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan headway Metrotrans dalam kota.", "sumber": [] }
+    "tj-2q": {
+      "relasi": "Gondangdia ⇄ Balai Kota",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 45,
+        "biasa": 45,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-3d": {
+      "relasi": "Taman Kota ⇄ Penjaringan via Tubagus Angke",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 7,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-3e": {
+      "relasi": "Puri Kembangan ⇄ Sentraland Cengkareng",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 23,
+        "biasa": 32,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-4b": {
+      "relasi": "Stasiun Manggarai ⇄ UI",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 7,
+        "biasa": 10,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
     "tj-4c": {
-      "relasi": "Pemuda Merdeka ⇄ Bundaran Senayan",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Non-BRT (Metrotrans): naik dari trotoar, tap kartu di dalam bus.", "sumber": ["jamTjWiki"] },
-      "frekuensi": { "sibuk": 12, "biasa": 18, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan headway Metrotrans dalam kota.", "sumber": [] }
+      "relasi": "JIEP ⇄ Bundaran Senayan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-4f": {
+      "relasi": "Pinang Ranti ⇄ Pulo Gadung",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 16,
+        "biasa": 22,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-4k": {
+      "relasi": "Pulo Gadung ⇄ Kejaksaan Agung",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-5b": {
+      "relasi": "Stasiun Tebet ⇄ Bidara Cina",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 17,
+        "biasa": 24,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-5f": {
+      "relasi": "Kampung Melayu ⇄ Tanah Abang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 13,
+        "biasa": 18,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-5m": {
+      "relasi": "Kampung Melayu ⇄ Tanah Abang via Cikini",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 10,
+        "biasa": 14,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-5n": {
+      "relasi": "Kampung Melayu ⇄ Ragunan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 10,
+        "biasa": 14,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-6c": {
+      "relasi": "Stasiun Tebet ⇄ Kuningan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 9,
+        "biasa": 13,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-6d": {
+      "relasi": "Stasiun Tebet ⇄ Bundaran Senayan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 21,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
     "tj-6h": {
       "relasi": "Senen ⇄ Lebak Bulus",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Non-BRT: melintasi jalan raya & sebagian halte BRT, cek papan arah bus.", "sumber": ["jamTjWiki"] },
-      "frekuensi": { "sibuk": 12, "biasa": 18, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan headway Non-BRT 6H.", "sumber": [] }
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 7,
+        "biasa": 10,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-6k": {
+      "relasi": "Kuningan ⇄ Karet",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 12,
+        "biasa": 17,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-6m": {
+      "relasi": "Stasiun Manggarai ⇄ Blok M",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 8,
+        "biasa": 11,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
     "tj-6n": {
-      "relasi": "Blok M ⇄ Ragunan",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Non-BRT (Metrotrans): naik dari trotoar, tap kartu di dalam bus.", "sumber": ["jamTjWiki"] },
-      "frekuensi": { "sibuk": 12, "biasa": 18, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan headway Metrotrans 6N.", "sumber": [] }
+      "relasi": "Ragunan ⇄ Blok M via Kemang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 14,
+        "biasa": 20,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-6q": {
+      "relasi": "Galunggung ⇄ Casablanca via Epicentrum Raya",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 11,
+        "biasa": 15,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-6t": {
+      "relasi": "Pasar Minggu ⇄ Velbak",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-6u": {
+      "relasi": "Blok M ⇄ Pasar Minggu",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 10,
+        "biasa": 14,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-6w": {
+      "relasi": "Duren Tiga ⇄ Blok M via Bangka Raya",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 8,
+        "biasa": 11,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-7a": {
+      "relasi": "Kampung Rambutan ⇄ Lebak Bulus",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 9,
+        "biasa": 13,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-7b": {
+      "relasi": "Kampung Rambutan ⇄ Blok M",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 12,
+        "biasa": 17,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-7c": {
+      "relasi": "Cibubur ⇄ Cawang Cililitan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 10,
+        "biasa": 14,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-7d": {
+      "relasi": "TMII ⇄ Pancoran",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 8,
+        "biasa": 11,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-7e": {
+      "relasi": "Kampung Rambutan ⇄ Ragunan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 25,
+        "biasa": 35,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-7p": {
+      "relasi": "Pondok Kelapa ⇄ Cawang Cililitan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-7q": {
+      "relasi": "Blok M ⇄ Cawang Cililitan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-7r": {
+      "relasi": "Cibubur ⇄ Pluit",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "06:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 45,
+        "biasa": 45,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-7t": {
+      "relasi": "Cibubur ⇄ Tanjung Priok",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "06:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 45,
+        "biasa": 45,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-7u": {
+      "relasi": "Cibubur ⇄ Ancol",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "06:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 45,
+        "biasa": 45,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-7v": {
+      "relasi": "Cibubur ⇄ Kampung Rambutan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 21,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-7w": {
+      "relasi": "Cawang ⇄ St. Kereta Cepat Halim",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 12,
+        "biasa": 17,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-8c": {
+      "relasi": "Kebayoran ⇄ Tanah Abang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 19,
+        "biasa": 27,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-8d": {
+      "relasi": "Joglo ⇄ Blok M via Meruya Selatan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 9,
+        "biasa": 13,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-8e": {
+      "relasi": "Bintaro ⇄ Blok M",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 12,
+        "biasa": 17,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-8k": {
+      "relasi": "Batusari ⇄ Grogol",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 16,
+        "biasa": 22,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-8m": {
+      "relasi": "Tanjung Duren ⇄ Tanah Abang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 18,
+        "biasa": 25,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-8n": {
+      "relasi": "Kebayoran ⇄ Petamburan via Asia Afrika",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 13,
+        "biasa": 18,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-9d": {
+      "relasi": "Pasar Minggu ⇄ Tanah Abang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 7,
+        "biasa": 10,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-9e": {
+      "relasi": "Kebayoran Lama ⇄ Jelambar",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-9h": {
+      "relasi": "Cipedak ⇄ Pasar Minggu",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-11d": {
+      "relasi": "Pulo Gebang ⇄ Pulo Gadung via PIK",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-11q": {
+      "relasi": "Kampung Melayu ⇄ Pulo Gebang via BKT",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 18,
+        "biasa": 25,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-11w": {
+      "relasi": "St. Klender ⇄ Pulo Gadung via JIEP",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-12a": {
+      "relasi": "Pelabuhan Kaliadem ⇄ Kota",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 32,
+        "biasa": 45,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-12b": {
+      "relasi": "Pluit ⇄ Senen",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 10,
+        "biasa": 14,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-12p": {
+      "relasi": "St. LRT Pegangsaan Dua ⇄ JIS",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 7,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-14a": {
+      "relasi": "Monumen Nasional ⇄ Jakarta International Stadium",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 13,
+        "biasa": 18,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-14b": {
+      "relasi": "Tanjung Priok ⇄ Senen via JIS",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 36,
+        "biasa": 45,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-51st": {
+      "relasi": "Shuttle HBKB Ancol",
+      "jam": {
+        "mulai": "06:00",
+        "selesai": "10:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-1k": {
+      "relasi": "Cibubur Junction ⇄ Blok M",
+      "jam": {
+        "mulai": "05:45",
+        "selesai": "20:15",
+        "catatan": "Beroperasi hari kerja pada jam sibuk pagi & sore (lihat aplikasi TJ).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 7,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "catatan": "Bus premium, beroperasi di jam sibuk hari kerja.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-1t": {
+      "relasi": "Cibubur ⇄ Balai Kota",
+      "jam": {
+        "mulai": "05:40",
+        "selesai": "20:20",
+        "catatan": "Beroperasi hari kerja pada jam sibuk pagi & sore (lihat aplikasi TJ).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 5,
+        "biasa": 7,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "catatan": "Bus premium, beroperasi di jam sibuk hari kerja.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-6p": {
+      "relasi": "Cibubur ⇄ Kuningan",
+      "jam": {
+        "mulai": "06:00",
+        "selesai": "20:30",
+        "catatan": "Beroperasi hari kerja pada jam sibuk pagi & sore (lihat aplikasi TJ).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "catatan": "Bus premium, beroperasi di jam sibuk hari kerja.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-b13": {
+      "relasi": "Summarecon Bekasi ⇄ Blok M",
+      "jam": {
+        "mulai": "06:00",
+        "selesai": "20:05",
+        "catatan": "Beroperasi hari kerja pada jam sibuk pagi & sore (lihat aplikasi TJ).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 21,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "catatan": "Bus premium, beroperasi di jam sibuk hari kerja.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-b14": {
+      "relasi": "Bekasi Barat ⇄ Kuningan",
+      "jam": {
+        "mulai": "06:00",
+        "selesai": "20:10",
+        "catatan": "Beroperasi hari kerja pada jam sibuk pagi & sore (lihat aplikasi TJ).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 21,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "catatan": "Bus premium, beroperasi di jam sibuk hari kerja.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-d31": {
+      "relasi": "Cinere ⇄ Kuningan",
+      "jam": {
+        "mulai": "05:55",
+        "selesai": "09:10",
+        "catatan": "Beroperasi hari kerja pada jam sibuk pagi & sore (lihat aplikasi TJ).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 10,
+        "biasa": 14,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "catatan": "Bus premium, beroperasi di jam sibuk hari kerja.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-d32": {
+      "relasi": "Cinere ⇄ Bundaran Senayan",
+      "jam": {
+        "mulai": "06:15",
+        "selesai": "18:10",
+        "catatan": "Beroperasi hari kerja pada jam sibuk pagi & sore (lihat aplikasi TJ).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 35,
+        "biasa": 45,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "catatan": "Bus premium, beroperasi di jam sibuk hari kerja.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-s12": {
+      "relasi": "Term. BSD ⇄ Fatmawati",
+      "jam": {
+        "mulai": "05:30",
+        "selesai": "19:50",
+        "catatan": "Beroperasi hari kerja pada jam sibuk pagi & sore (lihat aplikasi TJ).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 21,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "catatan": "Bus premium, beroperasi di jam sibuk hari kerja.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-s14": {
+      "relasi": "Summarecon Serpong ⇄ Lebak Bulus",
+      "jam": {
+        "mulai": "06:00",
+        "selesai": "20:30",
+        "catatan": "Beroperasi hari kerja pada jam sibuk pagi & sore (lihat aplikasi TJ).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 30,
+        "biasa": 42,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "catatan": "Bus premium, beroperasi di jam sibuk hari kerja.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "tj-s31": {
+      "relasi": "Bintaro ⇄ Fatmawati",
+      "jam": {
+        "mulai": "06:00",
+        "selesai": "19:05",
+        "catatan": "Beroperasi hari kerja pada jam sibuk pagi & sore (lihat aplikasi TJ).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 15,
+        "biasa": 21,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "catatan": "Bus premium, beroperasi di jam sibuk hari kerja.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-01": {
+      "relasi": "Tanjung Priok ⇄ Plumpang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
     "jak-02": {
-      "relasi": "Duren Sawit ⇄ Kampung Melayu",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Mikrotrans (angkot AC JakLingko): tarif Rp0, wajib tap kartu.", "sumber": ["tarifMikrotrans"] },
-      "frekuensi": { "sibuk": 8, "biasa": 12, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan waktu tunggu Mikrotrans.", "sumber": [] }
+      "relasi": "Kampung Melayu ⇄ Duren Sawit",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-03": {
+      "relasi": "Lebak Bulus ⇄ Andara",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-04": {
+      "relasi": "Grogol ⇄ Tubagus Angke",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-05": {
+      "relasi": "Semper ⇄ Rorotan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-06": {
+      "relasi": "Kampung Rambutan ⇄ Pondok Gede",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
     "jak-07": {
-      "relasi": "Tanah Abang ⇄ Grogol",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Mikrotrans (angkot AC JakLingko): tarif Rp0, wajib tap kartu.", "sumber": ["tarifMikrotrans"] },
-      "frekuensi": { "sibuk": 8, "biasa": 12, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan waktu tunggu Mikrotrans.", "sumber": [] }
+      "relasi": "Tanah Abang ⇄ Grogol via Tawakal",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
     "jak-08": {
-      "relasi": "Roxy ⇄ Bendungan Hilir",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Mikrotrans (angkot AC JakLingko): tarif Rp0, wajib tap kartu.", "sumber": ["tarifMikrotrans"] },
-      "frekuensi": { "sibuk": 8, "biasa": 12, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan waktu tunggu Mikrotrans.", "sumber": [] }
+      "relasi": "Tanah Abang ⇄ Benhil via Roxy",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-09": {
+      "relasi": "Tanah Abang ⇄ Karet via Roxy",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
     "jak-10": {
       "relasi": "Tanah Abang ⇄ Kota",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Mikrotrans (angkot AC JakLingko): tarif Rp0, wajib tap kartu.", "sumber": ["tarifMikrotrans"] },
-      "frekuensi": { "sibuk": 8, "biasa": 12, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan waktu tunggu Mikrotrans.", "sumber": [] }
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-10a": {
+      "relasi": "Gondangdia ⇄ Cikini via Salemba Raya",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-10b": {
+      "relasi": "Gondangdia ⇄ Cikini via Kramat Raya",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
     "jak-11": {
       "relasi": "Tanah Abang ⇄ Kebayoran Lama",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Mikrotrans (angkot AC JakLingko): tarif Rp0, wajib tap kartu.", "sumber": ["tarifMikrotrans"] },
-      "frekuensi": { "sibuk": 8, "biasa": 12, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan waktu tunggu Mikrotrans.", "sumber": [] }
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-12": {
+      "relasi": "Tanah Abang ⇄ Kebayoran Lama via Pos Pengumben",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-13": {
+      "relasi": "Tanah Abang ⇄ Jembatan Lima",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
     "jak-14": {
       "relasi": "Tanah Abang ⇄ Meruya",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Mikrotrans (angkot AC JakLingko): tarif Rp0, wajib tap kartu.", "sumber": ["tarifMikrotrans"] },
-      "frekuensi": { "sibuk": 8, "biasa": 12, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan waktu tunggu Mikrotrans.", "sumber": [] }
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-15": {
+      "relasi": "Terminal Tanjung Priok ⇄ Rusun Marunda",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-16": {
+      "relasi": "Cililitan ⇄ Condet",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-17": {
+      "relasi": "Senen ⇄ Pulo Gadung",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-18": {
+      "relasi": "Kalibata ⇄ Kuningan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-19": {
+      "relasi": "Pinang Ranti ⇄ Kampung Rambutan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-20": {
+      "relasi": "Cawang Sentral ⇄ Lubang Buaya",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-21": {
+      "relasi": "Cililitan ⇄ Dwikora",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-22": {
+      "relasi": "Dwikora ⇄ Halim",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "10:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-23": {
+      "relasi": "Senen ⇄ Pisangan Baru",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-24": {
+      "relasi": "Senen ⇄ Pulo Gadung via Kelapa Gading",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-25": {
+      "relasi": "Pasar Rebo ⇄ Kalisari",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-26": {
+      "relasi": "Rawamangun ⇄ Duren Sawit",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-27": {
+      "relasi": "Pulo Gebang ⇄ Rorotan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
     "jak-28": {
-      "relasi": "LRT Harjamukti ⇄ Kampung Rambutan",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Mikrotrans (angkot AC JakLingko): tarif Rp0, wajib tap kartu.", "sumber": ["tarifMikrotrans"] },
-      "frekuensi": { "sibuk": 8, "biasa": 12, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan waktu tunggu Mikrotrans.", "sumber": [] }
+      "relasi": "Pasar Rebo ⇄ St. LRT Harjamukti via Bulak Sereh",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-29": {
+      "relasi": "Tanjung Priok ⇄ Sukapura",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-30": {
+      "relasi": "Grogol ⇄ Meruya via Roxy",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-31": {
+      "relasi": "Blok M ⇄ Andara",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-32": {
+      "relasi": "Joglo ⇄ Lebak Bulus",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-33": {
+      "relasi": "Pulo Gadung ⇄ Kota",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-34": {
+      "relasi": "Rawamangun ⇄ Klender",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-35": {
+      "relasi": "Pangkalan Jati ⇄ Rawamangun",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-36": {
+      "relasi": "Cilangkap ⇄ Cililitan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-37": {
+      "relasi": "Cililitan ⇄ Condet via Kayu Manis",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-38": {
+      "relasi": "Bulak Ringin ⇄ Kampung Rambutan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-39": {
+      "relasi": "Kalimalang ⇄ Duren Sawit",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-40": {
+      "relasi": "Harapan Baru ⇄ Pulo Gebang via Rawa Kuning",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-41": {
+      "relasi": "Kampung Melayu ⇄ Pulo Gadung",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-42": {
+      "relasi": "Kampung Melayu ⇄ Pondok Kelapa",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-43b": {
+      "relasi": "Tongtek ⇄ Tebet Eco Park (TEP) ⇄ Cililitan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-43c": {
+      "relasi": "Sarana Jaya ⇄ Tebet Eco Park (TEP) ⇄ Stasiun Cawang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-44": {
+      "relasi": "Andara ⇄ Stasiun Universitas Pancasila",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-45": {
+      "relasi": "Lebak Bulus ⇄ Ragunan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-46": {
+      "relasi": "Pasar Minggu ⇄ Jagakarsa",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-47": {
+      "relasi": "Pasar Minggu ⇄ Ciganjur via KB Ragunan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Layanan utama 05.00–22.00; malam hari tersedia layanan AMARI (24 jam).",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-48a": {
+      "relasi": "Stasiun Tebet ⇄ Karet",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-49": {
+      "relasi": "Lebak Bulus ⇄ Cipulir",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-50": {
+      "relasi": "Kalideres ⇄ Puri Kembangan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-51": {
+      "relasi": "Taman Kota ⇄ Budi Luhur",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-52": {
+      "relasi": "Kalideres ⇄ Muara Angke",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-53": {
+      "relasi": "Grogol ⇄ Pos Pengumben via Slipi",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-54": {
+      "relasi": "Grogol ⇄ Benhil",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-56": {
+      "relasi": "Pesing ⇄ Srengseng",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-58": {
+      "relasi": "Cilincing ⇄ Rusun Padat Karya",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-59": {
+      "relasi": "Rawamangun ⇄ Rawa Sengon",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-60": {
+      "relasi": "Kelapa Gading ⇄ Rusun Kemayoran",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-61": {
+      "relasi": "Cempaka Putih ⇄ Pulo Gadung via Kelapa Gading",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-64": {
+      "relasi": "Lenteng Agung ⇄ Aseli",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-71": {
+      "relasi": "Kampung Rambutan ⇄ Pinang Ranti",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-72": {
+      "relasi": "Kampung Rambutan ⇄ Pasar Rebo via Poncol",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-73": {
+      "relasi": "Pasar Rebo ⇄ St. LRT Harjamukti via Jln. Kiwi",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-74": {
+      "relasi": "Terminal Rawamangun ⇄ Cipinang Muara",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-75": {
+      "relasi": "Cililitan ⇄ Kampung Pulo",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-76": {
+      "relasi": "Jln. Industri Raya ⇄ Perintis Kemerdekaan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-77": {
+      "relasi": "Tanjung Priok ⇄ Jembatan Item",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-78a": {
+      "relasi": "Benda ⇄ Cengkareng Timur",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-78b": {
+      "relasi": "Jembatan Tiga ⇄ Teluk Gong",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-79": {
+      "relasi": "Cengkareng ⇄ Tubagus Angke",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-80": {
+      "relasi": "Rawa Buaya ⇄ Rawa Kompeni",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-84": {
+      "relasi": "Terminal Kampung Melayu ⇄ Kapin Raya",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-85": {
+      "relasi": "Bintara ⇄ Cipinang Indah",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-86": {
+      "relasi": "Term. Rawamangun ⇄ Term. Manggarai",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-87": {
+      "relasi": "Terminal Tanjung Priok ⇄ Terminal Rawamangun",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
     "jak-88": {
-      "relasi": "Tanjung Priok ⇄ Ancol Barat",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Mikrotrans (angkot AC JakLingko): tarif Rp0, wajib tap kartu.", "sumber": ["tarifMikrotrans"] },
-      "frekuensi": { "sibuk": 8, "biasa": 12, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan waktu tunggu Mikrotrans.", "sumber": [] }
+      "relasi": "Terminal Tanjung Priok ⇄ Ancol Barat",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-89": {
+      "relasi": "Terminal Tanjung Priok ⇄ Taman Kota Intan",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-90": {
+      "relasi": "Terminal Tanjung Priok ⇄ Rusun Kemayoran",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-93": {
+      "relasi": "Jeruk Purut ⇄ Kebayoran Lama",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
     "jak-95": {
-      "relasi": "Pasar Minggu ⇄ Lebak Bulus",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Mikrotrans (angkot AC JakLingko): tarif Rp0, wajib tap kartu.", "sumber": ["tarifMikrotrans"] },
-      "frekuensi": { "sibuk": 8, "biasa": 12, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan waktu tunggu Mikrotrans.", "sumber": [] }
+      "relasi": "Term. Lebak Bulus ⇄ Term. Pasar Minggu",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-98": {
+      "relasi": "Pasar Rebo ⇄ Munjul",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-99": {
+      "relasi": "Term. Pulo Gadung ⇄ Lampiri",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-100": {
+      "relasi": "Term. Pulo Gebang ⇄ Rusun Pinus Elok",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
     "jak-102": {
       "relasi": "Blok M ⇄ Lebak Bulus",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Mikrotrans (angkot AC JakLingko): tarif Rp0, wajib tap kartu.", "sumber": ["tarifMikrotrans"] },
-      "frekuensi": { "sibuk": 8, "biasa": 12, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan waktu tunggu Mikrotrans.", "sumber": [] }
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
     "jak-105": {
       "relasi": "Stasiun Tebet ⇄ Cipinang Muara",
-      "jam": { "mulai": "05:00", "selesai": "22:00", "catatan": "Mikrotrans (angkot AC JakLingko): tarif Rp0, wajib tap kartu.", "sumber": ["tarifMikrotrans"] },
-      "frekuensi": { "sibuk": 8, "biasa": 12, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan waktu tunggu Mikrotrans.", "sumber": [] }
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
-    "tayo-k1": {
-      "relasi": "Terminal Poris Plawad ⇄ Jatake",
-      "jam": { "mulai": "05:00", "selesai": "19:00", "catatan": "Bus Tayo Kota Tangerang · perkiraan jam operasional.", "sumber": ["busBodetabek"] },
-      "frekuensi": { "sibuk": 12, "biasa": 18, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan headway Bus Tayo Tangerang.", "sumber": [] }
+    "jak-106": {
+      "relasi": "Term. Kampung Melayu ⇄ Term. Klender",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
-    "tayo-k2": {
-      "relasi": "Terminal Poris Plawad ⇄ Alun-alun Cibodas",
-      "jam": { "mulai": "05:00", "selesai": "19:00", "catatan": "Bus Tayo Kota Tangerang · perkiraan jam operasional.", "sumber": ["busBodetabek"] },
-      "frekuensi": { "sibuk": 12, "biasa": 18, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan headway Bus Tayo Tangerang.", "sumber": [] }
+    "jak-107": {
+      "relasi": "Jembatan Garden ⇄ Puri Beta",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
-    "tayo-k3": {
-      "relasi": "Tangcity Mall ⇄ CBD Ciledug",
-      "jam": { "mulai": "05:00", "selesai": "19:00", "catatan": "Bus Tayo Kota Tangerang · tersambung ke TJ Koridor 13 Ciledug.", "sumber": ["busBodetabek"] },
-      "frekuensi": { "sibuk": 12, "biasa": 18, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan headway Bus Tayo Tangerang.", "sumber": [] }
+    "jak-108": {
+      "relasi": "Kramat Jati ⇄ Bambu Apus",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
-    "tayo-k4": {
-      "relasi": "Bandara Soetta ⇄ Periuk",
-      "jam": { "mulai": "05:00", "selesai": "19:00", "catatan": "Bus Tayo Kota Tangerang · perkiraan jam operasional.", "sumber": ["busBodetabek"] },
-      "frekuensi": { "sibuk": 15, "biasa": 20, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan headway Bus Tayo Tangerang.", "sumber": [] }
+    "jak-110a": {
+      "relasi": "Rusun Marunda ⇄ Terminal Terpadu Pulo Gebang",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
-    "depok-k1": {
-      "relasi": "Terminal Depok ⇄ Stasiun LRT Harjamukti",
-      "jam": { "mulai": "05:00", "selesai": "21:00", "catatan": "BisKita Trans Depok · menghubungkan KRL Depok Baru & LRT Harjamukti.", "sumber": ["busBodetabek"] },
-      "frekuensi": { "sibuk": 10, "biasa": 15, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan headway BisKita Trans Depok.", "sumber": [] }
+    "jak-112": {
+      "relasi": "Terminal Tanah Merah ⇄ Pulo Gadung",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
-    "depok-d10a": {
-      "relasi": "Terminal Depok ⇄ Terminal Jatijajar",
-      "jam": { "mulai": "05:00", "selesai": "21:00", "catatan": "Mikro Trans Depok D10A · perkiraan jam operasional.", "sumber": ["busBodetabek"] },
-      "frekuensi": { "sibuk": 10, "biasa": 15, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan headway Trans Depok.", "sumber": [] }
+    "jak-113": {
+      "relasi": "Tanah Merdeka ⇄ Kampung Sawah",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
-    "bekasi-k1": {
-      "relasi": "Stasiun LRT Jati Mulya ⇄ Stasiun Cikarang",
-      "jam": { "mulai": "05:00", "selesai": "21:00", "catatan": "BisKita Trans Wibawa Mukti Kab. Bekasi · menghubungkan LRT Jati Mulya & KRL Cikarang.", "sumber": ["busBodetabek"] },
-      "frekuensi": { "sibuk": 12, "biasa": 15, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan headway BisKita Trans Wibawa Mukti.", "sumber": [] }
+    "jak-115": {
+      "relasi": "Term. Tj. Priok ⇄ Pegangsaan II IGI",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     },
-    "bogor-k1": {
-      "relasi": "Terminal Bubulak ⇄ Cidangiang",
-      "jam": { "mulai": "05:00", "selesai": "21:00", "catatan": "BisKita Trans Pakuan Kota Bogor · perkiraan jam operasional.", "sumber": ["busBodetabek"] },
-      "frekuensi": { "sibuk": 10, "biasa": 15, "perkiraan": true, "jamSibuk": "umum", "catatan": "Perkiraan headway BisKita Trans Pakuan.", "sumber": [] }
+    "jak-117": {
+      "relasi": "Tanjung Priok ⇄ Tanah Merdeka",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-118": {
+      "relasi": "Waduk Papanggo ⇄ Kota Tua",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 20,
+        "biasa": 28,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
+    },
+    "jak-120": {
+      "relasi": "JIS ⇄ Term. Muara Angke",
+      "jam": {
+        "mulai": "05:00",
+        "selesai": "22:00",
+        "catatan": "Jam operasi resmi GTFS TransJakarta.",
+        "sumber": [
+          "gtfsTj"
+        ]
+      },
+      "frekuensi": {
+        "sibuk": 6,
+        "biasa": 8,
+        "perkiraan": false,
+        "jamSibuk": "umum",
+        "sumber": [
+          "gtfsTj"
+        ]
+      }
     }
   },
   "bandaraTerbatas": {

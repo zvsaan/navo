@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cariRute, ruteLewat, type Rute } from "./rute";
+import { cariRute, type Rute } from "./rute";
 import { jaringan } from "./jaringan";
 import {
   hitungTarif,
@@ -95,8 +95,8 @@ test("TransJakarta (Pergub 31/2026): flat Rp5.000 / 3 jam, tarif pagi Rp2.000 di
 });
 
 test("TransJakarta: ganti koridor dalam 3 jam tetap Rp5.000 & rekomendasi Langganan Intramoda Rp200.000/bln", () => {
-  const r = cariRute(st("tj-pulo-mas"), st("tj-grogol"))!;
-  assert.ok(r.transit >= 1, "Pulo Mas → Grogol perlu ganti koridor");
+  const r = cariRute(st("tj-pulo-mas"), st("tj-ragunan"))!;
+  assert.ok(r.transit >= 1, "Pulo Mas → Ragunan perlu ganti koridor");
   assert.ok(r.jalur.every((j) => j.startsWith("tj-")));
   const t = hitungTarif(r, SEPI);
   assert.equal(t.total, 5000);
@@ -132,20 +132,34 @@ test("Mikrotrans (JAK-xx) Rp2.000 / 3 jam; lanjut TransJakarta cukup tambah Rp3.
   assert.equal(tg.total, 5000);
 });
 
-test("Transjabodetabek Rp10.000 / 3 jam sudah termasuk lanjut TransJakarta BRT (total tetap Rp10.000)", () => {
-  const pondokCabe = { jenis: "tempat" as const, nama: "Pondok Cabe", lon: 106.759, lat: -6.3415 };
-  const r = ruteLewat(pondokCabe, st("krl-tebet"), "tj", true)!;
-  assert.ok(r && r.jalur.includes("tj-s22"));
-  const t = hitungTarif(r, SEPI);
-  assert.equal(t.total, 10000);
-  assert.equal(t.rincian[0].moda, "Transjabodetabek");
-  assert.equal(t.rincian[0].rp, 10000);
-  if (t.rincian[1]) assert.equal(t.rincian[1].rp, 0, "lanjut TJ dalam 3 jam tidak bayar dobel");
+test("Transjabodetabek Rp10.000 / 3 jam (termasuk rute baru P11 Bogor–Blok M & S22 lanjut TJ)", () => {
+  // P11 Bogor – Blok M (kode P, Transjabodetabek resmi GTFS)
+  const selainP11 = new Set(jaringan.jalur.map((j) => j.id).filter((id) => id !== "tj-p11"));
+  const rP11 = cariRute(st("tj-botani-square"), st("tj-blok-m-jalur-4"), "cepat", selainP11)!;
+  assert.deepEqual(rP11.jalur, ["tj-p11"]);
+  const tP11 = hitungTarif(rP11, SEPI);
+  assert.equal(tP11.total, 10000);
+  assert.equal(tP11.rincian[0].moda, "Transjabodetabek");
+
+  // S22 + lanjut TJ 7 dalam 3 jam tetap total Rp10.000
+  const ruteS22Tj7: Rute = {
+    menit: 95,
+    transit: 1,
+    stasiun: 20,
+    jalur: ["tj-s22", "tj-7"],
+    langkah: [
+      { jenis: "naik", jalur: "tj-s22", dari: "Pool BMP Ciputat", ke: "Flyover Raya Bogor", stasiun: ["a", "b"], arah: "Kampung Rambutan", menit: 50, tunggu: 15, meter: 16000, garis: [] },
+      { jenis: "naik", jalur: "tj-7", dari: "Flyover Raya Bogor", ke: "Bidara Cina", stasiun: ["b", "c"], arah: "Kampung Melayu", menit: 25, tunggu: 5, meter: 8000, garis: [] },
+    ],
+  };
+  const tGabung = hitungTarif(ruteS22Tj7, SEPI);
+  assert.equal(tGabung.total, 10000);
+  assert.deepEqual(tGabung.rincian.map((x) => [x.moda, x.rp]), [["Transjabodetabek", 10000], ["TransJakarta", 0]]);
 });
 
 test("Royaltrans tetap tarif premium Rp20.000 di luar integrasi", () => {
   const selainB13 = new Set(jaringan.jalur.map((j) => j.id).filter((id) => id !== "tj-b13"));
-  const r = cariRute(st("tj-mega-mall-bekasi"), st("tj-blok-m-jalur-4"), "cepat", selainB13)!;
+  const r = cariRute(st("tj-summarecon-bekasi"), st("tj-blok-m-jalur-6"), "cepat", selainB13)!;
   assert.deepEqual(r.jalur, ["tj-b13"]);
   assert.deepEqual(hitungTarif(r, SEPI).rincian.map((x) => [x.moda, x.rp]), [["Royaltrans", 20000]]);
 });

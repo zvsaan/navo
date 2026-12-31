@@ -16,6 +16,10 @@ export type Jalur = {
   premium?: boolean;
   /** Jenis layanan bus TransJakarta: BRT (koridor), Non-BRT (Metrotrans/Transjabodetabek), Royaltrans, atau Mikrotrans. */
   jenisBus?: JenisBus;
+  /** Rute Transjabodetabek lintas Bodetabek (tarif Rp10.000/3 jam sesuai Pergub DKI 31/2026). */
+  transjabodetabek?: boolean;
+  /** ID rute dari GTFS Statis Resmi PT Transportasi Jakarta (CC BY 4.0). */
+  sumberGtfs?: string;
 };
 export type Transit = { a: string; b: string; menit: number; catatan: string };
 export type Jaringan = { dibuat: string; sumber: string; stasiun: Stasiun[]; jalur: Jalur[]; transit: Transit[] };

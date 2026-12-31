@@ -361,7 +361,7 @@ export default function Aplikasi() {
             <button type="button" onClick={gantiTema}><Ikon nama={tema === "gelap" ? "cerah" : "bulan"} ukuran={20} /> {tema === "gelap" ? "Mode terang" : "Mode gelap"}</button>
           </nav>
           <p className="sisi-catatan">
-            Data © OpenStreetMap · Sumber cuaca: BMKG.<br />
+            Data © OpenStreetMap · GTFS TransJakarta (CC BY 4.0) · BMKG.<br />
             <button type="button" className="sisi-tautan" onClick={() => pilihNav({ j: "sumber", tab: "legal" })}>Privasi, Ketentuan & Disclaimer</button>
           </p>
         </aside>

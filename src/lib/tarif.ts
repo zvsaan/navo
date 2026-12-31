@@ -48,10 +48,11 @@ type Naik = Extract<Langkah, { jenis: "naik" }>;
 const BANDARA = "krl-bandara-soekarno-hatta";
 const T = LAYANAN.tarif;
 
-/** Rute Transjabodetabek lintas Bodetabek (kode S/D/B non-premium), bertarif Rp10.000 / 3 jam. */
+/** Rute Transjabodetabek lintas Bodetabek (tarif Rp10.000 / 3 jam sesuai Pergub DKI 31/2026). */
 export function transjabodetabek(jalurId: string): boolean {
   const j = jalurById(jalurId);
-  return Boolean(j && j.jaringan === "TJ" && !j.premium && /^tj-[sdb]\d+/i.test(jalurId));
+  if (!j || j.jaringan !== "TJ" || j.premium) return false;
+  return Boolean(j.transjabodetabek) || /^tj-[sdb]\d+/i.test(jalurId);
 }
 
 /** KRL: tarif dasar untuk sekian km pertama, lalu tambahan tiap kelipatan km (dihitung dari jarak rel). */

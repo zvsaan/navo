@@ -24,7 +24,7 @@ test("panduanStasiun & panduanPindah memberi petunjuk spesifik per simpul", () =
   const mri = panduanPindah("krl-manggarai", "krl-manggarai", "krl-bogor", "krl-cikarang");
   assert.ok(mri && /Peron 6–7/i.test(mri.teks), mri?.teks);
 
-  const csw = panduanPindah("mrt-asean-headquarters", "tj-csw", "mrt-ns", "tj-13");
+  const csw = panduanPindah("mrt-asean-headquarters", "tj-csw-1", "mrt-ns", "tj-13");
   assert.ok(csw && /Lantai 5/i.test(csw.teks), csw?.teks);
 
   const da = panduanPindah("mrt-dukuh-atas-bni", "krl-sudirman", "mrt-ns", "krl-cikarang");
