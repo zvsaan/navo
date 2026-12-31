@@ -1,6 +1,6 @@
 "use client";
 // Semua jalur & detail satu jalur (kepala sederhana, tentang, jam operasi, urutan stasiun).
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { jaringan, jalurById, jalurBus, jenisBus, INFO_JENIS_BUS, stasiunById, LABEL_JARINGAN, type Jalur as TJalur } from "@/lib/jaringan";
 import { useJalurFavorit } from "@/lib/simpanan";
 import { namaPendek } from "@/lib/skema-tata";
@@ -13,22 +13,161 @@ import { JAM, rentangJam } from "@/lib/operasional";
 import { berjadwal } from "@/lib/berjadwal";
 import type { RingkasJalur } from "@/lib/keberangkatan";
 
-/** Semua jalur per moda; dengan `moda` hanya jalur moda itu (dibuka dari baris moda di Beranda). */
+type SubTj = "semua" | "brt" | "transjabodetabek" | "nonbrt" | "royaltrans";
+const SUB_TJ: { id: SubTj; label: string }[] = [
+  { id: "semua", label: "Semua TJ" },
+  { id: "brt", label: "BRT" },
+  { id: "transjabodetabek", label: "Transjabodetabek" },
+  { id: "nonbrt", label: "Non-BRT" },
+  { id: "royaltrans", label: "Royaltrans" },
+];
+const PER_HAL_JALUR = 20;
+const normCari = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+function cocokSubTj(j: TJalur, sub: SubTj): boolean {
+  if (sub === "semua") return true;
+  if (sub === "transjabodetabek") return Boolean(j.transjabodetabek);
+  const jb = jenisBus(j);
+  if (sub === "nonbrt") return jb === "nonbrt" && !j.transjabodetabek;
+  return jb === sub;
+}
+
+function tagJalur(j: TJalur): string {
+  if (j.transjabodetabek) return "Transjabodetabek · ";
+  const jb = jenisBus(j);
+  return jb ? `${INFO_JENIS_BUS[jb].singkat} · ` : "";
+}
+
+/** Semua jalur per moda dengan kotak cari cepat, filter moda, sub-filter TJ (BRT/Transjabodetabek/Non-BRT/Royaltrans), dan pagination. */
 export function DaftarJalur({ moda, onJalur, onKembali }: { moda?: Kelompok; onJalur: (id: string) => void; onKembali: () => void }) {
-  const grup = (moda ? [moda] : DAFTAR_KELOMPOK).map((k) => ({ k, jalur: jaringan.jalur.filter((j) => kelompok(j.id) === k) }));
+  const [q, setQ] = useState("");
+  const [pilihModa, setPilihModa] = useState<"semua" | Kelompok>(moda ?? "semua");
+  const [subTj, setSubTj] = useState<SubTj>("semua");
+  const [halaman, setHalaman] = useState(1);
+
+  const modaAktif = moda ?? pilihModa;
+  const tampilSubTj = modaAktif === "tj";
+
+  const jalurTj = useMemo(() => jaringan.jalur.filter((j) => kelompok(j.id) === "tj"), []);
+
+  const tersaring = useMemo(() => {
+    const qTrim = q.trim().toLowerCase();
+    const qNorm = normCari(qTrim);
+    return jaringan.jalur.filter((j) => {
+      if (modaAktif !== "semua" && kelompok(j.id) !== modaAktif) return false;
+      if (tampilSubTj && !cocokSubTj(j, subTj)) return false;
+      if (!qTrim) return true;
+      const ujung = ujungJalur(j.id);
+      const gabung = `${j.singkat} ${j.nama} ${ujung}`.toLowerCase();
+      return gabung.includes(qTrim) || (qNorm.length > 0 && normCari(gabung).includes(qNorm));
+    });
+  }, [modaAktif, tampilSubTj, subTj, q]);
+
+  const totalHalaman = Math.max(1, Math.ceil(tersaring.length / PER_HAL_JALUR));
+  const hal = Math.min(halaman, totalHalaman);
+  const mulai = (hal - 1) * PER_HAL_JALUR;
+  const akhir = Math.min(mulai + PER_HAL_JALUR, tersaring.length);
+  const halamanIni = tersaring.slice(mulai, akhir);
+
+  const ubahCari = (v: string) => { setQ(v); setHalaman(1); };
+  const ubahModa = (m: "semua" | Kelompok) => { setPilihModa(m); setSubTj("semua"); setHalaman(1); };
+  const ubahSubTj = (s: SubTj) => { setSubTj(s); setHalaman(1); };
+
   return (
     <div className="isi">
       <Kepala judul={moda ? `Jalur ${LABEL_KELOMPOK[moda]}` : "Semua Jalur"} onKembali={onKembali} />
-      {grup.map(({ k, jalur }) => (
-        <section key={k} className="seksi">
-          {!moda && <h2 className="judul-seksi">{LABEL_KELOMPOK[k]}</h2>}
-          <ul className="jd-daftar">{jalur.map((j) => {
-            const jb = jenisBus(j);
-            const tag = jb ? `${INFO_JENIS_BUS[jb].singkat} · ` : "";
-            return <li key={j.id}><BarisJalur id={j.id} onBuka={() => onJalur(j.id)} keterangan={`${tag}${ujungJalur(j.id)} · ${j.urutan.length} ${j.jaringan === "TJ" ? "halte" : "stasiun"}`} /></li>;
-          })}</ul>
+
+      <div className="jalur-filter-susun">
+        <div className="papan-cari-kotak">
+          <Ikon nama="cari" ukuran={18} />
+          <input
+            value={q}
+            onChange={(e) => ubahCari(e.target.value)}
+            placeholder="Cari kode atau tujuan (mis. P11, JAK.79, Bogor)"
+            aria-label="Cari jalur transportasi"
+          />
+          {q && (
+            <button type="button" className="cari-hapus" onClick={() => ubahCari("")} aria-label="Hapus pencarian">
+              <Ikon nama="tutup" ukuran={16} />
+            </button>
+          )}
+        </div>
+
+        {!moda && (
+          <div className="chip-filter" role="tablist" aria-label="Filter moda jalur">
+            <button type="button" role="tab" aria-selected={pilihModa === "semua"} className={pilihModa === "semua" ? "aktif" : ""} onClick={() => ubahModa("semua")}>
+              Semua <span>{jaringan.jalur.length}</span>
+            </button>
+            {DAFTAR_KELOMPOK.map((k) => {
+              const jml = jaringan.jalur.filter((j) => kelompok(j.id) === k).length;
+              return (
+                <button key={k} type="button" role="tab" aria-selected={pilihModa === k} className={pilihModa === k ? "aktif" : ""} onClick={() => ubahModa(k)}>
+                  {LABEL_KELOMPOK[k]} <span>{jml}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {tampilSubTj && (
+          <div className="chip-filter chip-filter--sub" role="tablist" aria-label="Filter jenis layanan TransJakarta">
+            {SUB_TJ.map((s) => {
+              const jml = jalurTj.filter((j) => cocokSubTj(j, s.id)).length;
+              return (
+                <button key={s.id} type="button" role="tab" aria-selected={subTj === s.id} className={subTj === s.id ? "aktif" : ""} onClick={() => ubahSubTj(s.id)}>
+                  {s.label} <span>{jml}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {tersaring.length === 0 ? (
+        <div className="kosong">
+          <b>Jalur tidak ditemukan</b>
+          <p>Coba kata kunci lain seperti nomor koridor (1, 13E, P11, JAK.07) atau nama tujuan.</p>
+          <button type="button" className="tombol-lunak kosong-aksi" onClick={() => { ubahCari(""); ubahSubTj("semua"); }}>
+            Reset filter
+          </button>
+        </div>
+      ) : (
+        <section className="seksi">
+          <div className="sumber-subjudul-baris">
+            <h2 className="sumber-subjudul">
+              {q.trim() ? `Hasil pencarian` : modaAktif === "semua" ? "Daftar jalur" : LABEL_KELOMPOK[modaAktif]}
+            </h2>
+            <span className="sumber-hitung">{tersaring.length} jalur</span>
+          </div>
+          <ul className="jd-daftar">
+            {halamanIni.map((j) => (
+              <li key={j.id}>
+                <BarisJalur
+                  id={j.id}
+                  onBuka={() => onJalur(j.id)}
+                  keterangan={`${tagJalur(j)}${ujungJalur(j.id)} · ${j.urutan.length} ${j.jaringan === "TJ" ? "halte" : "stasiun"}`}
+                />
+              </li>
+            ))}
+          </ul>
+          {totalHalaman > 1 && (
+            <nav className="paginasi" aria-label="Navigasi halaman jalur">
+              <button type="button" className="paginasi-btn" disabled={hal <= 1} onClick={() => setHalaman(hal - 1)} aria-label="Halaman sebelumnya">
+                <Ikon nama="kembali" ukuran={15} />
+                <span>Sebelumnya</span>
+              </button>
+              <span className="paginasi-info" aria-live="polite">
+                <b>{hal} / {totalHalaman}</b>
+                <small>{mulai + 1}–{akhir} dari {tersaring.length}</small>
+              </span>
+              <button type="button" className="paginasi-btn" disabled={hal >= totalHalaman} onClick={() => setHalaman(hal + 1)} aria-label="Halaman berikutnya">
+                <span>Berikutnya</span>
+                <Ikon nama="maju" ukuran={15} />
+              </button>
+            </nav>
+          )}
         </section>
-      ))}
+      )}
     </div>
   );
 }

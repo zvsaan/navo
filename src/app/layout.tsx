@@ -11,8 +11,8 @@ const URL_SITUS = process.env.NEXT_PUBLIC_SITE_URL || "https://navo.fauzyy.my.id
 export const metadata: Metadata = {
   metadataBase: new URL(URL_SITUS),
   title: { default: "Navo — Rute KRL, MRT, LRT, TransJakarta & Bus Bodetabek", template: "%s · Navo" },
-  description: "Cari rute tercepat & termurah, jadwal KRL, panduan peron transit, peta wilayah, tarif JakLingko, dan cuaca Jabodetabek (KRL, MRT, LRT, TransJakarta, Mikrotrans, Bus Tayo, BisKita).",
-  keywords: ["rute KRL", "rute MRT Jakarta", "LRT Jabodebek", "LRT Jakarta", "TransJakarta", "Mikrotrans", "JakLingko", "Bus Tayo", "BisKita Depok", "peta transportasi Jabodetabek", "Navo"],
+  description: "Cari rute tercepat & termurah di 239 jalur resmi Jabodetabek: KRL, MRT, LRT, TransJakarta, Mikrotrans, Transjabodetabek & Bus Kota Bodetabek. Lengkap dengan jadwal GAPEKA, tarif Pergub DKI 31/2026, panduan transit & cuaca BMKG.",
+  keywords: ["rute KRL", "rute MRT Jakarta", "LRT Jabodebek", "LRT Jakarta", "TransJakarta", "Transjabodetabek", "Mikrotrans", "JakLingko", "Bus Tayo", "BisKita Depok", "peta transportasi Jabodetabek", "Navo"],
   applicationName: "Navo",
   appleWebApp: { capable: true, title: "Navo", statusBarStyle: "default" },
   icons: { icon: [{ url: "/favicon-32.png", sizes: "32x32" }, { url: "/icon-192.png", sizes: "192x192" }], apple: "/apple-touch-icon.png" },
@@ -22,14 +22,12 @@ export const metadata: Metadata = {
     url: URL_SITUS,
     siteName: "Navo",
     title: "Navo — Rute KRL, MRT, LRT, TransJakarta & Bus Bodetabek",
-    description: "Perencana rute multi-moda Jabodetabek: KRL, MRT, LRT, TransJakarta, Mikrotrans, Bus Kota Bodetabek, panduan peron transit & info cuaca.",
-    images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Navo Jabodetabek" }],
+    description: "Perencana rute multi-moda Jabodetabek (239 jalur resmi): KRL, MRT, LRT, TransJakarta, Mikrotrans, Bus Kota Bodetabek, tarif Pergub DKI 31/2026 & info cuaca BMKG.",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Navo — Rute KRL, MRT, LRT & TransJakarta Jabodetabek",
-    description: "Cari rute tercepat & termurah, jadwal KRL, panduan peron transit & peta transportasi Jabodetabek.",
-    images: ["/icon-512.png"],
+    description: "Cari rute tercepat & termurah di 239 jalur resmi Jabodetabek, jadwal KRL, panduan peron transit & info cuaca BMKG.",
   },
   robots: { index: true, follow: true },
 };
