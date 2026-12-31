@@ -41,7 +41,7 @@ const RINGKAS = [
   ...jalurRel.map((j) => `${j.nama} (${LABEL_JARINGAN[j.jaringan]}): ${j.urutan.map((id) => stasiunById(id)!.nama).join(" – ")} | ${jamFrek(j.id)}`),
   "BUS TRANSJAKARTA, MIKROTRANS (JAK-xx) & BUS KOTA BODETABEK (rute | jam operasi | jarak antar-bus):",
   ...jaringan.jalur.filter(jalurBus).map((j) => `${j.nama} | ${jamFrek(j.id)}`),
-  "ATURAN TARIF:",
+  "ATURAN TARIF (Pergub DKI 31/2026 berlaku 2 Jan 2027 — intramoda TJ Rp5.000/3 jam, Mikrotrans Rp2.000/3 jam, Transjabodetabek Rp10.000/3 jam, antarmoda Rp2.500+Rp250/km maks Rp10.000/3 jam, langganan bulanan Rp200rb intramoda / Rp400rb antarmoda, 21 golongan tetap gratis; tarif pagi Rp2.000 dihapus):",
   ...ATURAN_TARIF.map((t) => `${t.moda}: ${t.harga} (${t.rinci})`),
 ].join("\n");
 const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
@@ -84,9 +84,9 @@ export function teksRute(r: Rute): string {
   const t = hitungTarif(r);
   const tarif = t.rincian.map((x) => `${x.moda} ${x.rp === 0 ? "Rp0" : rupiah(x.rp)}${x.catatan ? ` (${x.catatan})` : ""}`).join(" + ");
   const jak = t.jaklingko
-    ? ` Hemat jadi ${rupiah(t.jaklingko.total)} pakai kartu/aplikasi JakLingko (gabungan ${t.jaklingko.moda.join(" + ")} maks ${rupiah(t.jaklingko.batas)}/3 jam, hemat ${rupiah(t.jaklingko.hemat)}).`
-    : " (perkiraan, tiap moda bayar terpisah).";
-  const totalTeks = t.total === 0 ? "Rp0 (gratis, tetap wajib tap kartu)" : rupiah(t.total);
+    ? ` Hemat jadi ${rupiah(t.jaklingko.total)} pakai Tarif Integrasi Antarmoda (gabungan ${t.jaklingko.moda.join(" + ")} ±${t.jaklingko.km} km = ${rupiah(t.jaklingko.batas)}, rumus Rp2.500+Rp250/km maks ${rupiah(t.jaklingko.maks)}/3 jam, hemat ${rupiah(t.jaklingko.hemat)}).`
+    : " (perkiraan sesuai Pergub DKI 31/2026 & aturan operator).";
+  const totalTeks = t.total === 0 ? "Rp0" : rupiah(t.total);
   const jam = cekJamOperasi(r).map((p) => p.pesan).join(" ");
   return `${jam ? `PERINGATAN JAM OPERASI: ${jam}\n` : ""}${baris.join("\n")}\nTotal ±${r.menit} menit termasuk menunggu, ${r.transit}x transit.\nPerkiraan tarif ${totalTeks}: ${tarif}.${jak}`;
 }
@@ -195,7 +195,7 @@ export async function tanyaAsisten(riwayat: PesanAI[], lokasi?: { lon: number; l
         [
           "Kamu asisten rute kereta & TransJakarta Jabodetabek yang ramah. Jawab dalam bahasa Indonesia santai, singkat (maks 5 kalimat, boleh pakai daftar bernomor pendek).",
           "Gunakan HANYA rute di FAKTA. Jangan menambah stasiun, jalur, tarif, atau jadwal yang tidak ada di fakta.",
-          "Sebut naik apa, turun di mana, pindah di mana, dan perkiraan tarif total dari FAKTA (bilang itu perkiraan; kalau FAKTA menyebut hemat JakLingko atau Mikrotrans Rp0 wajib tap kartu, ikut sebutkan). Kalau ada PERINGATAN JAM OPERASI, sebut paling awal. Beri satu tips praktis singkat kalau relevan (mis. ikuti petunjuk transit).",
+          "Sebut naik apa, turun di mana, pindah di mana, dan perkiraan tarif total dari FAKTA (bilang itu perkiraan sesuai tarif baru 2 Jan 2027; kalau FAKTA menyebut hemat Tarif Integrasi Antarmoda atau bebas pindah intramoda 3 jam, ikut sebutkan). Kalau ada PERINGATAN JAM OPERASI, sebut paling awal. Beri satu tips praktis singkat kalau relevan (mis. ikuti petunjuk transit atau tap kartu yang sama).",
           "Kalau FAKTA memuat CUACA, tutup jawaban dengan satu kalimat pendek tentang itu (menurut BMKG, mis. bawa payung). Jangan buka jawaban dengan cuaca.",
           `Asal: ${asal.label}${asal.jenis === "tempat" ? " (tempat)" : ""}. Tujuan: ${tujuan.label}${tujuan.jenis === "tempat" ? " (tempat)" : ""}.`,
           catatanMinta,

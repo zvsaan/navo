@@ -34,7 +34,7 @@ const MODA = DAFTAR_KELOMPOK.map((k) => {
   const nama = k === "tj" || k === "mikrotrans" || k === "bodetabek" ? [] : jalur.map((j) => (k === "lrt" && j.jaringan === "LRTJ" ? "Jakarta" : j.singkat));
   const ket = jalur.length === 1 ? ujungJalur(jalur[0].id)
     : k === "tj" ? `${jalur.length} koridor BRT & Non-BRT`
-    : k === "mikrotrans" ? `${jalur.length} trayek · Rp0 (tap kartu)`
+    : k === "mikrotrans" ? `${jalur.length} trayek · Rp2.000 / 3 jam`
     : k === "bodetabek" ? `${jalur.length} rute · Tangerang, Depok, Bekasi, Bogor`
     : `${jalur.length} jalur · ${nama.slice(0, 3).join(", ")}${nama.length > 3 ? ", …" : ""}`;
   return { k, jalur, ket };

@@ -32,10 +32,10 @@ export const LABEL_JARINGAN: Record<NamaJaringan, string> = {
 
 /** Penjelasan singkat tiap jenis bus TransJakarta supaya pengguna tidak tertukar BRT / Non-BRT / Mikrotrans. */
 export const INFO_JENIS_BUS: Record<JenisBus, { singkat: string; label: string; caraTap: string }> = {
-  brt: { singkat: "BRT", label: "BRT · Jalur khusus", caraTap: "Tap di gate halte · pindah koridor di halte sama gratis" },
-  nonbrt: { singkat: "Non-BRT", label: "Non-BRT · Jalan biasa", caraTap: "Naik dari trotoar · tap kartu di dalam bus" },
-  royaltrans: { singkat: "Premium", label: "Royaltrans · Premium", caraTap: "Bus premium duduk semua · Rp20.000" },
-  mikrotrans: { singkat: "Mikrotrans", label: "Mikrotrans · Rp0", caraTap: "Angkot AC pengumpan · gratis tapi wajib tap kartu" },
+  brt: { singkat: "BRT", label: "BRT · Jalur khusus", caraTap: "Tap di gate halte · Rp5.000/3 jam bebas pindah TJ & Mikrotrans" },
+  nonbrt: { singkat: "Non-BRT", label: "Non-BRT · Jalan biasa", caraTap: "Naik dari trotoar · tap di bus · bebas pindah TJ 3 jam" },
+  royaltrans: { singkat: "Premium", label: "Royaltrans · Premium", caraTap: "Bus premium duduk semua · Rp20.000 (di luar integrasi)" },
+  mikrotrans: { singkat: "Mikrotrans", label: "Mikrotrans · Rp2.000", caraTap: "Angkot AC · Rp2.000/3 jam · lanjut TJ tambah Rp3.000 (maks Rp5.000)" },
   bodetabek: { singkat: "Bus Kota", label: "Bus Kota Penyangga", caraTap: "Naik dari halte/plang kota · bayar kartu uang elektronik / QRIS" },
 };
 

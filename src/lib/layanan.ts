@@ -37,8 +37,21 @@ export const skemaLayanan = z.object({
     krl: z.object({ dasar: rupiah, kmDasar: z.number().positive(), tambah: rupiah, tiapKm: z.number().positive() }),
     mrt: z.object({ dasar: rupiah, perStasiun: rupiah, maks: rupiah }),
     lrtJakarta: z.object({ flat: rupiah }),
-    transjakarta: z.object({ flat: rupiah, pagi: rupiah, jamPagi: rentang, royaltrans: rupiah, mikrotrans: rupiah }),
-    jaklingko: z.object({ maks: rupiah, jam: z.number().positive() }),
+    transjakarta: z.object({
+      flat: rupiah,
+      mikrotrans: rupiah,
+      transjabodetabek: rupiah,
+      royaltrans: rupiah,
+      jamIntegrasi: z.number().positive(),
+    }),
+    jaklingko: z.object({
+      dasar: rupiah,
+      perKm: rupiah,
+      maks: rupiah,
+      jam: z.number().positive(),
+      langgananIntramoda: rupiah,
+      langgananAntarmoda: rupiah,
+    }),
     bodetabek: z.object({ tayo: rupiah, depok: rupiah, bekasi: rupiah, bogor: rupiah }),
     lrtJabodebek: z.object({ dasar: rupiah, perKm: rupiah, maksSibuk: rupiah, maksBiasa: rupiah }),
     kaBandara: z.object({

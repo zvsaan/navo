@@ -1,6 +1,6 @@
 {
   "$catatan": "Data jadwal, jam operasi & tarif. Edit file ini kalau ada perubahan dari operator, lalu perbarui src/data/sumber.json. Divalidasi saat aplikasi jalan (src/lib/layanan.ts).",
-  "diperiksa": "9 Desember 2026",
+  "diperiksa": "31 Desember 2026",
   "gapeka": {
     "nama": "GAPEKA 2026",
     "berlaku": "1 Desember 2026"
@@ -960,23 +960,28 @@
       },
       {
         "moda": "TransJakarta",
-        "harga": "Rp3.500",
-        "rinci": "BRT (tap di halte) & Non-BRT (tap di bus) · Rp2.000 pukul 05.00–07.00"
+        "harga": "Rp5.000",
+        "rinci": "BRT & Non-BRT dalam kota · berlaku 3 jam bebas pindah antar-TJ/Mikrotrans (Pergub 31/2026)"
       },
       {
         "moda": "Mikrotrans",
-        "harga": "Rp0",
-        "rinci": "Angkot AC pengumpan (JAK-xx), gratis tapi wajib tap kartu"
+        "harga": "Rp2.000",
+        "rinci": "Angkot AC (JAK-xx) berlaku 3 jam · lanjut bus TJ cukup tambah Rp3.000 (total Rp5.000)"
       },
       {
-        "moda": "Integrasi JakLingko",
+        "moda": "Transjabodetabek",
+        "harga": "Rp10.000",
+        "rinci": "Rute lintas Bodetabek (S/D/B) berlaku 3 jam · sudah termasuk lanjut TJ, MRT, atau LRT Jakarta"
+      },
+      {
+        "moda": "Integrasi Antarmoda",
         "harga": "Maks Rp10 rb",
-        "rinci": "Gabungan TJ/Mikrotrans + MRT + LRT Jakarta dalam 3 jam"
+        "rinci": "TJ/Mikrotrans + MRT + LRT Jakarta: Rp2.500 + Rp250/km (maks Rp10.000 / 3 jam)"
       },
       {
         "moda": "Royaltrans",
         "harga": "Rp20.000",
-        "rinci": "Bus premium S12 & B13"
+        "rinci": "Bus premium S12 & B13 (di luar tarif integrasi & langganan)"
       },
       {
         "moda": "Bus Kota Bodetabek",
@@ -985,18 +990,19 @@
       }
     ],
     "transjakarta": {
-      "flat": 3500,
-      "pagi": 2000,
-      "jamPagi": [
-        "05:00",
-        "07:00"
-      ],
+      "flat": 5000,
+      "mikrotrans": 2000,
+      "transjabodetabek": 10000,
       "royaltrans": 20000,
-      "mikrotrans": 0
+      "jamIntegrasi": 3
     },
     "jaklingko": {
+      "dasar": 2500,
+      "perKm": 250,
       "maks": 10000,
-      "jam": 3
+      "jam": 3,
+      "langgananIntramoda": 200000,
+      "langgananAntarmoda": 400000
     },
     "bodetabek": {
       "tayo": 2000,

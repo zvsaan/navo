@@ -244,9 +244,10 @@
       "url": "https://ekonomi.bisnis.com/read/20260108/98/1942749/tarif-transjakarta-batal-naik-anggaran-bakal-dikerek-jadi-rp48-triliun"
     },
     "tarifTj2027": {
-      "judul": "Tarif Transjakarta disesuaikan mulai 2027",
-      "penerbit": "Kompas.id",
-      "url": "https://www.kompas.id/artikel/tarif-transjakarta-disesuaikan-mulai-2027-akses-transportasi-gratis-diperluas"
+      "judul": "Pergub DKI Jakarta No. 31/2026: Tarif baru TransJakarta, Mikrotrans, Transjabodetabek & Integrasi mulai 2 Januari 2027",
+      "penerbit": "Pemprov DKI / Kompas.id",
+      "url": "https://www.kompas.id/artikel/tarif-transjakarta-disesuaikan-mulai-2027-akses-transportasi-gratis-diperluas",
+      "tanggal": "Des 2026"
     },
     "jamTjWiki": {
       "judul": "Transjakarta: jam layanan & AMARI",
@@ -264,12 +265,12 @@
       "url": "https://transjakarta.co.id"
     },
     "tarifJaklingko": {
-      "judul": "Tarif Integrasi JakLingko maks Rp10.000 (TJ, MRT, LRT Jakarta)",
+      "judul": "Tarif Integrasi Antarmoda Rp2.500 + Rp250/km maks Rp10.000 (TJ, MRT, LRT Jakarta)",
       "penerbit": "TransJakarta / JakLingko",
       "url": "https://transjakarta.co.id/produk-dan-layanan/info-tiket/"
     },
     "tarifMikrotrans": {
-      "judul": "Layanan Mikrotrans (angkot AC JakLingko) tarif Rp0 dengan kartu uang elektronik",
+      "judul": "Layanan Mikrotrans (angkot AC JakLingko) tarif Rp2.000 / 3 jam mulai 2 Jan 2027",
       "penerbit": "TransJakarta",
       "url": "https://transjakarta.co.id/produk-dan-layanan/layanan-bus/mikrotrans/"
     },
@@ -298,7 +299,7 @@
     {
       "id": "tarif",
       "judul": "Tarif",
-      "keterangan": "Tarif dihitung dari aturan yang diberitakan: KRL Rp3.000 untuk 25 km pertama lalu +Rp1.000 per 10 km; MRT Rp3.000 + Rp1.000 per stasiun (maks Rp14.000); LRT Jakarta flat Rp5.000; LRT Jabodebek Rp5.000 + Rp700/km (maks Rp20.000 jam sibuk, Rp10.000 di luar itu); KA Bandara Rp35.000–Rp85.000 tergantung stasiun. TransJakarta Rp3.500 (Rp2.000 pukul 05.00–07.00), pindah koridor BRT di dalam halte tidak bayar lagi; Mikrotrans Rp0 (wajib tap kartu); Royaltrans Rp20.000. Kombinasi TransJakarta/Mikrotrans + MRT + LRT Jakarta dengan kartu/aplikasi JakLingko maksimal Rp10.000 dalam 3 jam.",
+      "keterangan": "Tarif dihitung dari Pergub DKI No. 31/2026 (berlaku 2 Jan 2027) dan aturan operator: TransJakarta BRT & Non-BRT Rp5.000/3 jam (bebas pindah antar-TJ/Mikrotrans, tarif pagi Rp2.000 dihapus); Mikrotrans Rp2.000/3 jam (lanjut bus TJ cukup tambah Rp3.000); Transjabodetabek Rp10.000/3 jam (termasuk lanjut TJ/MRT/LRT Jakarta); Integrasi Antarmoda TJ/Mikrotrans + MRT + LRT Jakarta Rp2.500 + Rp250/km maks Rp10.000/3 jam; tersedia langganan bulanan Rp200.000 (intramoda) & Rp400.000 (antarmoda); 21 golongan tetap gratis. KRL Rp3.000 (25 km pertama) + Rp1.000/10 km; MRT Rp3.000 + Rp1.000/stasiun (maks Rp14.000); LRT Jakarta Rp5.000; LRT Jabodebek Rp5.000 + Rp700/km; KA Bandara Rp35.000–Rp85.000; Royaltrans Rp20.000.",
       "sumber": [
         "tarifKrlDetik",
         "tarifKrlPanduan",

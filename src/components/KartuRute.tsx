@@ -39,8 +39,10 @@ export function KartuTarif({ r, waktu, onSumber }: { r: Rute; waktu?: Date; onSu
       </button>
       {buka && t.jaklingko && (
         <div className="jaklingko-kotak">
-          <b>Hemat {rupiah(t.jaklingko.hemat)} pakai kartu/aplikasi JakLingko</b>
-          <small>Gabungan {t.jaklingko.moda.join(" + ")} dibatasi maksimal {rupiah(t.jaklingko.batas)} dalam 3 jam (total jadi {rupiah(t.jaklingko.total)}).</small>
+          <b>Hemat {rupiah(t.jaklingko.hemat)} pakai Tarif Integrasi Antarmoda</b>
+          <small>
+            Gabungan {t.jaklingko.moda.join(" + ")} (±{t.jaklingko.km} km) jadi {rupiah(t.jaklingko.batas)} (rumus Rp2.500 + Rp250/km, maks {rupiah(t.jaklingko.maks)} / 3 jam; total perjalanan {rupiah(t.jaklingko.total)}).
+          </small>
         </div>
       )}
       {buka && (t.rincian.length > 1 || t.rincian[0]?.catatan) ? (
@@ -64,13 +66,18 @@ export function KartuTarif({ r, waktu, onSumber }: { r: Rute; waktu?: Date; onSu
             <small>Bulanan ({km.hariKerja} hari kerja)</small>
             <b>{rupiah(km.jaklingkoBulanan ?? km.bulanan)}{km.jaklingkoBulanan !== undefined && <s>{rupiah(km.bulanan)}</s>}</b>
           </div>
-          {km.hematBulanan ? <p className="tarif-komuter-hemat">Hemat {rupiah(km.hematBulanan)}/bulan pakai JakLingko</p> : null}
+          {km.hematBulanan ? <p className="tarif-komuter-hemat">Hemat {rupiah(km.hematBulanan)}/bulan pakai Integrasi Antarmoda</p> : null}
+          {km.langganan ? (
+            <p className="tarif-komuter-langganan">
+              Tips: <b>{km.langganan.nama}</b> {rupiah(km.langganan.harga)}/bln lebih hemat {rupiah(km.langganan.hemat)}/bln (unlimited).
+            </p>
+          ) : null}
         </div>
       )}
       {buka && (
         <>
-          <p className="catatan-kecil">Perkiraan dari aturan tarif yang diberitakan (Des 2026). Tanpa JakLingko, tiap moda dibayar terpisah.</p>
-          <button type="button" className="tautan-sumber" onClick={onSumber}><Ikon nama="buku" ukuran={15} /> Sumber tarif & panduan kartu</button>
+          <p className="catatan-kecil">Perkiraan sesuai Pergub DKI 31/2026 (berlaku 2 Jan 2027) & aturan operator. Pakai kartu yang sama saat tap-in/tap-out agar integrasi 3 jam berlaku.</p>
+          <button type="button" className="tautan-sumber" onClick={onSumber}><Ikon nama="buku" ukuran={15} /> Penjelasan tarif Pergub 31/2026 & panduan kartu</button>
         </>
       )}
     </section>

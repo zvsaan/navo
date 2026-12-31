@@ -235,10 +235,19 @@ const RESMI: { id: IdSumber; nama: string }[] = [
 ];
 
 const PANDUAN_MODA: { judul: string; tag: string; isi: string }[] = [
-  { judul: "BRT (Koridor 1–14)", tag: "Tap di halte", isi: "Bus besar di jalur khusus busway. Naik dari halte tinggi; pindah koridor di halte transit yang sama tidak bayar lagi." },
-  { judul: "Non-BRT (Metrotrans / Transjabodetabek)", tag: "Tap di bus", isi: "Bus TJ kode berhuruf (1P, 6H, D11, S21, B11). Naik dari plang trotoar, tap kartu di dalam bus dekat pintu." },
-  { judul: "Mikrotrans (JAK-xx)", tag: "Rp0 · Tap kartu", isi: "Angkot AC pengumpan yang sering disebut angkot JakLingko. Tarif gratis Rp0, tetapi tetap wajib tap kartu saat naik & turun." },
-  { judul: "JakLingko (Sistem Integrasi)", tag: "Maks Rp10.000", isi: "Bukan nama kendaraan, melainkan kartu/aplikasi integrasi. Gabungan TJ/Mikrotrans + MRT + LRT Jakarta dalam 3 jam dibatasi maks Rp10.000." },
+  { judul: "BRT (Koridor 1–14)", tag: "Rp5.000 · 3 jam", isi: "Bus besar di jalur khusus busway (tap di halte). Bebas pindah antar-BRT, Non-BRT, dan Mikrotrans dalam 3 jam tanpa bayar lagi." },
+  { judul: "Non-BRT (Metrotrans & Transjabodetabek)", tag: "Tap di bus", isi: "Dalam kota (1P, 4C, 6H, 6N) Rp5.000/3 jam; lintas Bodetabek (S/D/B) Rp10.000/3 jam (sudah termasuk lanjut TJ, MRT, atau LRT Jakarta)." },
+  { judul: "Mikrotrans (JAK-xx)", tag: "Rp2.000 · 3 jam", isi: "Angkot AC pengumpan (wajib tap kartu). Khusus Mikrotrans Rp2.000/3 jam; jika lanjut bus TJ dalam 3 jam cukup tambah Rp3.000 (total Rp5.000)." },
+  { judul: "Integrasi Antarmoda & Langganan", tag: "Maks Rp10.000", isi: "Gabungan TJ/Mikrotrans + MRT + LRT Jakarta dihitung Rp2.500 + Rp250/km (maks Rp10.000/3 jam). Tersedia juga langganan Rp200 rb/bln (TJ) & Rp400 rb/bln (antarmoda)." },
+];
+
+const MEKANISME_PERGUB: { ikon: NamaIkon; judul: string; pil: string; jenis: "lokal" | "opsional" | "luar"; isi: string }[] = [
+  { ikon: "bus", judul: "Intramoda TJ (BRT & Non-BRT)", pil: "Rp5.000 / 3 jam", jenis: "opsional", isi: "Menggantikan tarif flat Rp3.500 & menghapus tarif pagi Rp2.000 (05.00–07.00). Selama 3 jam bebas pindah BRT ↔ Non-BRT ↔ Mikrotrans tanpa bayar lagi." },
+  { ikon: "bus", judul: "Mikrotrans (JAK-xx)", pil: "Rp2.000 / 3 jam", jenis: "opsional", isi: "Tidak lagi Rp0 untuk umum. Jika lanjut naik TransJakarta dalam 3 jam cukup bayar selisih +Rp3.000 (total tetap Rp5.000); sebaliknya dari TJ ke Mikrotrans Rp0 tambahan." },
+  { ikon: "rute", judul: "Transjabodetabek (S/D/B)", pil: "Rp10.000 / 3 jam", jenis: "opsional", isi: "Berlaku untuk rute lintas Bodetabek (di luar Transbandara). Sudah mencakup perpindahan ke layanan TransJakarta, MRT Jakarta, maupun LRT Jakarta dalam 3 jam." },
+  { ikon: "lapis", judul: "Integrasi Antarmoda DKI", pil: "Rp2.500 + 250/km", jenis: "lokal", isi: "Gabungan TransJakarta/Mikrotrans + MRT Jakarta + LRT Jakarta dihitung per jarak (10 km = Rp5.000, 20 km = Rp7.500), dibatasi maksimal Rp10.000 selama 3 jam." },
+  { ikon: "bintang", judul: "Langganan Bulanan (Unlimited)", pil: "Rp200–400 rb", jenis: "lokal", isi: "Paket Intramoda Rp200.000/bulan (unlimited TJ + Mikrotrans) dan Paket Antarmoda Rp400.000/bulan (unlimited TJ + Mikrotrans + MRT + LRT Jakarta)." },
+  { ikon: "info", judul: "21 Golongan Gratis & Royaltrans", pil: "Pengecualian", jenis: "luar", isi: "Pemegang KJP Plus, KJMU, lansia, disabilitas, penghuni rusunawa, Kartu Pekerja Jakarta, dll tetap Rp0. Royaltrans tetap layanan premium terpisah (Rp20.000)." },
 ];
 
 const PRIVASI_RINGKAS: { ikon: NamaIkon; judul: string; sub: string; aksen?: "hijau" | "biru" }[] = [
@@ -297,11 +306,19 @@ export default function Sumber({ onKembali, tabAwal = "tarif" }: { onKembali: ()
       <div className="sumber-isi" key={tab}>
         {tab === "tarif" && (
           <>
+            <div className="legal-banner">
+              <span className="legal-banner-ikon"><Ikon nama="info" ukuran={18} /></span>
+              <div>
+                <b>Tarif Baru DKI · Mulai 2 Januari 2027 (Pergub 31/2026)</b>
+                <p>Tarif flat Rp3.500 & tarif pagi Rp2.000 diganti sistem integrasi 3 jam. Bebas pindah antar-TransJakarta & Mikrotrans tanpa bayar dobel, plus opsi langganan bulanan.</p>
+              </div>
+            </div>
+
             <div className="tarif-grid">
               {ATURAN_TARIF.map((a) => (
                 <div key={a.moda} className="tarif-kotak">
                   <span className="tarif-kotak-ikon">
-                    <Ikon nama={a.moda === "KA Bandara" ? "pesawat" : a.moda === "Integrasi JakLingko" ? "lapis" : /TransJakarta|Mikrotrans|Royaltrans/.test(a.moda) ? "bus" : "kereta"} ukuran={18} />
+                    <Ikon nama={a.moda === "KA Bandara" ? "pesawat" : /Integrasi/.test(a.moda) ? "lapis" : /TransJakarta|Transjabodetabek|Mikrotrans|Royaltrans|Bus Kota/.test(a.moda) ? "bus" : "kereta"} ukuran={18} />
                   </span>
                   <small>{a.moda}</small>
                   <b>{a.harga}</b>
@@ -309,6 +326,25 @@ export default function Sumber({ onKembali, tabAwal = "tarif" }: { onKembali: ()
                 </div>
               ))}
             </div>
+
+            <div className="sumber-daftar">
+              <h3 className="sumber-subjudul">Cara kerja tarif baru · Pergub DKI 31/2026</h3>
+              <ul className="legal-daftar">
+                {MEKANISME_PERGUB.map((m) => (
+                  <li key={m.judul} className="legal-item">
+                    <span className="legal-item-ikon"><Ikon nama={m.ikon} ukuran={18} /></span>
+                    <div className="legal-item-isi">
+                      <div className="legal-item-atas">
+                        <b>{m.judul}</b>
+                        <span className={`legal-pil legal-pil--${m.jenis}`}>{m.pil}</span>
+                      </div>
+                      <p>{m.isi}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
             <div className="sumber-daftar">
               <h3 className="sumber-subjudul">Pahami beda moda & kartu bayar</h3>
               <div className="panduan-moda">
@@ -319,7 +355,7 @@ export default function Sumber({ onKembali, tabAwal = "tarif" }: { onKembali: ()
                   </div>
                 ))}
               </div>
-              <p className="catatan-kecil">Kartu yang umum diterima: e-Money Mandiri, Flazz BCA, Brizzi BRI, TapCash BNI, kartu JakLingko, dan KMT (khusus KRL/KA Bandara). Pastikan selalu tap-in dan tap-out dengan kartu yang sama.</p>
+              <p className="catatan-kecil">Kartu yang umum diterima: e-Money Mandiri, Flazz BCA, Brizzi BRI, TapCash BNI, kartu JakLingko, dan KMT (khusus KRL/KA Bandara). Pastikan selalu tap-in dan tap-out dengan kartu yang sama agar tarif integrasi 3 jam terbaca.</p>
             </div>
             <DaftarSumber id="tarif" />
           </>

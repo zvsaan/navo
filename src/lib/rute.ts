@@ -197,10 +197,11 @@ function biayaNaikMurah(jalurId: string): number {
   if (j.jaringan === "LRTJ") return 11;
   if (j.jaringan === "LRTJBD") return 32;
   const jb = jenisBus(j);
-  if (jb === "mikrotrans") return 0;
+  if (jb === "mikrotrans") return 4; // Rp2.000 / 3 jam (Pergub 31/2026)
   if (jb === "royaltrans") return 55;
   if (jb === "bodetabek") return j.id.startsWith("tayo-") ? 4 : 9;
-  return 6; // TransJakarta BRT & Non-BRT Rp3.500
+  if (/^tj-[sdb]\d+/i.test(j.id)) return 16; // Transjabodetabek Rp10.000 / 3 jam
+  return 9; // TransJakarta BRT & Non-BRT Rp5.000 / 3 jam
 }
 
 function faktorRuasMurah(jalurId: string): number {
