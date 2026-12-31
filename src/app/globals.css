@@ -738,6 +738,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 
 .jadwal-catatan { margin: 0; padding: 0 4px; font-size: 12px; line-height: 1.5; color: var(--redup); }
 
+.jd-baru-susun { display: flex; flex-direction: column; gap: 12px; }
 .jd-baru { border-radius: 22px; background: var(--kartu); box-shadow: var(--bayang-kecil); }
 .jd-baru summary { list-style: none; display: flex; align-items: center; gap: 14px; padding: 16px 18px; cursor: pointer; }
 .jd-baru summary::-webkit-details-marker { display: none; }
@@ -745,6 +746,8 @@ button:active:not(:disabled) { transform: scale(.97); }
 .jd-baru summary b { font-size: 15px; font-weight: 700; }
 .jd-baru summary small { font-size: 12.5px; color: var(--redup); }
 .jd-baru-ikon { flex: none; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: #fff6e2; color: #f2a93b; }
+.jd-baru-ikon--biru { background: var(--biru-muda); color: var(--biru-teks); }
+.jd-baru-angka { color: var(--biru-teks) !important; }
 .jd-baru-panah { flex: none; color: var(--redup); transition: transform .25s var(--lentur); }
 .jd-baru[open] .jd-baru-panah { transform: rotate(180deg); }
 .jd-baru ul { list-style: none; margin: 0; padding: 0 18px; display: flex; flex-direction: column; animation: muncul .3s both; }
@@ -1233,6 +1236,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 :root[data-tema="gelap"] .chat-tulis { background: linear-gradient(transparent, var(--latar) 35%); }
 :root[data-tema="gelap"] .jam-catatan li { background: #2c2416; color: #f4d799; }
 :root[data-tema="gelap"] .jd-baru-ikon { background: #2f2515; color: #f6bd60; }
+:root[data-tema="gelap"] .jd-baru-ikon--biru { background: var(--biru-muda); color: var(--biru-teks); }
 :root[data-tema="gelap"] .pa-status { background: #13342a; color: #6ee7b7; }
 :root[data-tema="gelap"] .pa-status--3,
 :root[data-tema="gelap"] .cuaca-rute--waspada,

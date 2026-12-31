@@ -299,7 +299,7 @@ export default function Aplikasi() {
   } else if (h.j === "jadwal") {
     isi = h.id
       ? <PapanJadwal key={h.id} id={h.id} onKembali={kembali} onDetail={(id) => buka({ j: "stasiun", id })} onSumber={() => buka({ j: "sumber", tab: "jam" })} />
-      : <Jadwal onStasiun={(id) => buka({ j: "jadwal", id })} onSumber={() => buka({ j: "sumber", tab: "jam" })} />;
+      : <Jadwal onStasiun={(id) => buka({ j: "jadwal", id })} onSumber={() => buka({ j: "sumber", tab: "jam" })} onTarif={() => buka({ j: "sumber", tab: "tarif" })} />;
   } else if (h.j === "sumber") {
     isi = <Sumber onKembali={kembali} tabAwal={h.tab} />;
   } else if (h.j === "cuaca") {

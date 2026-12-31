@@ -20,6 +20,16 @@ const RESMI: { id: IdSumber; nama: string }[] = [
   { id: "resmiMrt", nama: "MRT" },
   { id: "resmiKai", nama: "LRT Jabodebek" },
   { id: "resmiLrtj", nama: "LRT Jakarta" },
+  { id: "resmiTj", nama: "TransJakarta" },
+];
+
+const INFO_TARIF_2027: { angka: string; judul: string; teks: string }[] = [
+  { angka: "Rp5 rb", judul: "TransJakarta BRT & Non-BRT", teks: "Berlaku 3 jam, bebas pindah antar-TJ & Mikrotrans; tarif pagi Rp2.000 dihapus." },
+  { angka: "Rp2 rb", judul: "Mikrotrans (JAK-xx)", teks: "Berlaku 3 jam; lanjut bus TJ cukup tambah Rp3.000 (total tetap Rp5.000)." },
+  { angka: "Rp10 rb", judul: "Transjabodetabek (S/D/B)", teks: "Berlaku 3 jam, sudah termasuk lanjut TJ, MRT, atau LRT Jakarta." },
+  { angka: "≤Rp10 rb", judul: "Integrasi Antarmoda", teks: "TJ/Mikrotrans + MRT + LRT Jakarta: Rp2.500 + Rp250/km selama 3 jam." },
+  { angka: "Rp200 rb", judul: "Langganan Bulanan", teks: "Unlimited Rp200.000/bln (Intramoda TJ) atau Rp400.000/bln (Antarmoda DKI)." },
+  { angka: "Rp0", judul: "21 Golongan Gratis", teks: "KJP Plus, KJMU, lansia, disabilitas, rusunawa & KPJ tetap gratis; Royaltrans tetap Rp20.000." },
 ];
 const POPULER = ["krl-manggarai", "krl-tanah-abang", "krl-sudirman", "krl-jakarta-kota", "krl-bekasi", "krl-depok", "krl-bogor", "krl-tangerang"];
 const KUNCI_TERAKHIR = "navo:jadwal-terakhir";
@@ -216,7 +226,7 @@ export function PapanJadwal({ id, onKembali, onDetail, onSumber }: {
 }
 
 /** Halaman utama Jadwal: pilih stasiun (cari, terdekat, kartu stasiun), lalu papannya dibuka di halaman sendiri. */
-export default function Jadwal({ onStasiun, onSumber }: { onStasiun: (id: string) => void; onSumber: () => void }) {
+export default function Jadwal({ onStasiun, onSumber, onTarif }: { onStasiun: (id: string) => void; onSumber: () => void; onTarif?: () => void }) {
   const kini = useKini();
   const w = kini ? waktuWib(kini) : null;
   const k = PERJALANAN_KRL.kerja;
@@ -230,23 +240,42 @@ export default function Jadwal({ onStasiun, onSumber }: { onStasiun: (id: string
 
       <PilihStasiun onPilih={onStasiun} />
 
-      <details className="jd-baru">
-        <summary>
-          <span className="jd-baru-ikon"><Ikon nama="bintang" ukuran={18} /></span>
-          <span><b>Yang baru di {GAPEKA.nama}</b><small>Berlaku {GAPEKA.berlaku} · {PERUBAHAN.length + 1} perubahan</small></span>
-          <Ikon nama="bawah" ukuran={18} className="jd-baru-panah" />
-        </summary>
-        <ul>
-          <li><b>{k.baru.toLocaleString("id-ID")}</b><span>perjalanan KRL per hari kerja (sebelumnya {k.lama.toLocaleString("id-ID")})</span></li>
-          {PERUBAHAN.map((p) => (
-            <li key={p.judul}>
-              <b style={{ color: jalurById(p.jalur)!.warna }}>{p.angka}</b>
-              <span><em>{p.judul}.</em> {p.teks}</span>
-            </li>
-          ))}
-        </ul>
-        <button type="button" className="tautan-sumber" onClick={onSumber}><Ikon nama="buku" ukuran={15} /> Lihat sumbernya</button>
-      </details>
+      <div className="jd-baru-susun">
+        <details className="jd-baru">
+          <summary>
+            <span className="jd-baru-ikon jd-baru-ikon--biru"><Ikon nama="info" ukuran={18} /></span>
+            <span><b>Penyesuaian Tarif DKI 2027</b><small>Berlaku 2 Januari 2027 · Pergub 31/2026</small></span>
+            <Ikon nama="bawah" ukuran={18} className="jd-baru-panah" />
+          </summary>
+          <ul>
+            {INFO_TARIF_2027.map((t) => (
+              <li key={t.judul}>
+                <b className="jd-baru-angka">{t.angka}</b>
+                <span><em>{t.judul}.</em> {t.teks}</span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="tautan-sumber" onClick={onTarif ?? onSumber}><Ikon nama="buku" ukuran={15} /> Lihat rincian & panduan tarif</button>
+        </details>
+
+        <details className="jd-baru">
+          <summary>
+            <span className="jd-baru-ikon"><Ikon nama="bintang" ukuran={18} /></span>
+            <span><b>Yang baru di {GAPEKA.nama}</b><small>Berlaku {GAPEKA.berlaku} · {PERUBAHAN.length + 1} perubahan</small></span>
+            <Ikon nama="bawah" ukuran={18} className="jd-baru-panah" />
+          </summary>
+          <ul>
+            <li><b>{k.baru.toLocaleString("id-ID")}</b><span>perjalanan KRL per hari kerja (sebelumnya {k.lama.toLocaleString("id-ID")})</span></li>
+            {PERUBAHAN.map((p) => (
+              <li key={p.judul}>
+                <b style={{ color: jalurById(p.jalur)!.warna }}>{p.angka}</b>
+                <span><em>{p.judul}.</em> {p.teks}</span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="tautan-sumber" onClick={onSumber}><Ikon nama="buku" ukuran={15} /> Lihat sumbernya</button>
+        </details>
+      </div>
 
       <div className="jd-resmi">
         <small>Situs resmi:</small>
